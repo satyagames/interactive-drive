@@ -48,7 +48,8 @@ hosting** below.
 ## Sharing without hosting
 
 ```bash
-npm run package:share   # -> share/ and pursuit-arena-share.zip
+npm run package:share   # -> share/ and pursuit-arena-share-<yyyymmdd>-<shortsha>.zip
+npm run package:clean   # removes share/ and every pursuit-arena-share*.zip
 ```
 
 This builds fresh, then packages the build so a non-technical recipient can
@@ -67,13 +68,16 @@ fetches its 3D files, which browsers refuse from a bare `file://` page, so a
   packages; both serve the folder on `127.0.0.1` (this computer only) on a
   free port, with fixed MIME types, and open the browser. Nothing is
   downloaded and nothing is exposed to the network.
-- **`pursuit-arena-share.zip`**: `share/` zipped, ready to attach or drop in
-  a shared folder. It's written by the script itself, so it works on Windows
+- **`pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`**: `share/` zipped, ready to attach or drop in
+  a shared folder. The name says which build it is: the date and the commit,
+  plus `-dirty` if there were uncommitted changes (e.g.
+  `pursuit-arena-share-20261128-56a4ad1.zip`). Each run removes older share
+  zips first, so there is only ever one. It's written by the script itself, so it works on Windows
   too, and records the Mac launcher as executable.
 
 **What to tell the recipient:**
 
-1. Unzip `pursuit-arena-share.zip` anywhere.
+1. Unzip the `pursuit-arena-share-….zip` anywhere.
 2. Double-click **Start Pursuit Arena** (`.bat` on Windows, `.command` on
    Mac). A small window opens and the arena opens in the browser a moment
    later.
@@ -162,7 +166,7 @@ tools/
   content-check.mjs     npm run content:check -- schema + image-path checks
   site-export/          the 2D-site importer (Python) + build-exhibits.mjs (npm run content:exhibits)
 scripts/
-  package-share.mjs    npm run package:share -> share/ + pursuit-arena-share.zip (own zip writer)
+  package-share.mjs    npm run package:share -> share/ + pursuit-arena-share-<date>-<sha>.zip (own zip writer)
   launchers/           the double-click launchers + serve.py / serve.mjs it
                         copies into share/ -- see Sharing without hosting
 docs/

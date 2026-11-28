@@ -4,7 +4,8 @@
  * on their own computer with one double-click: no hosting, no internet, no
  * terminal.
  *
- *   npm run package:share   ->  share/  and  pursuit-arena-share.zip
+ *   npm run package:share   ->  share/  and  pursuit-arena-share-<yyyymmdd>-<shortsha>.zip
+ *   npm run package:clean   ->  removes share/ and every pursuit-arena-share*.zip
  *
  * `dist/` alone isn't enough: the page loads ES modules and fetches its 3D
  * files, and browsers refuse both from a bare `file://` page, so the
@@ -17,12 +18,16 @@
  * (Windows has none), and records the macOS launcher as executable so Finder
  * will run it on a double-click.
  *
+ * The zip name says which build it is (date + commit, "-dirty" when the work
+ * tree had uncommitted changes). Only one zip is kept: older ones are removed
+ * first, so the newest file in the folder is always the one to hand over.
+ *
  * Safe to re-run: share/ and the zip are rebuilt from scratch each time.
  */
 
 import { execSync } from 'node:child_process'
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, sep } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 
@@ -30,7 +35,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const DIST_DIR = join(ROOT, 'dist')
 const SHARE_DIR = join(ROOT, 'share')
 const LAUNCHERS_DIR = join(ROOT, 'scripts', 'launchers')
-const ZIP_PATH = join(ROOT, 'pursuit-arena-share.zip')
+const ZIP_PREFIX = 'pursuit-arena-share'
 
 const MAC_LAUNCHER = 'Start Pursuit Arena.command'
 const WIN_LAUNCHER = 'Start Pursuit Arena.bat'
@@ -58,6 +63,40 @@ function files(dir) {
   })
 }
 
+/** Every generated share zip in the repo root (versioned names and the old fixed one). */
+function shareZips() {
+  return readdirSync(ROOT).filter((name) => name.startsWith(ZIP_PREFIX) && name.endsWith('.zip')).map((name) => join(ROOT, name))
+}
+
+function removeOutputs() {
+  rmSync(SHARE_DIR, { recursive: true, force: true })
+  for (const path of shareZips()) rmSync(path, { force: true })
+}
+
+/** `pursuit-arena-share-20261128-56a4ad1.zip`; `-dirty` when the tree has uncommitted changes. */
+function zipName() {
+  const now = new Date()
+  const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`
+  let commit = 'nogit'
+  let dirty = false
+  try {
+    commit = execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim()
+    dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim() !== ''
+  } catch {
+    // Not a git checkout: the name still carries the date.
+  }
+  return `${ZIP_PREFIX}-${date}-${commit}${dirty ? '-dirty' : ''}.zip`
+}
+
+if (process.argv.includes('--clean')) {
+  removeOutputs()
+  log('removed share/ and every pursuit-arena-share*.zip')
+  process.exit(0)
+}
+
+// Named before the build, so the stamp describes the sources that were built.
+const ZIP_PATH = join(ROOT, zipName())
+
 // ---- 1. Fresh build: what the recipient gets has to be today's. -----------
 log('building...')
 // Through the shell: npm is npm.cmd on Windows, which Node won't spawn directly.
@@ -66,7 +105,7 @@ if (!existsSync(DIST_DIR)) throw new Error(`Expected ${DIST_DIR} after the build
 
 // ---- 2. Assemble share/ -----------------------------------------------------
 log('assembling share/...')
-rmSync(SHARE_DIR, { recursive: true, force: true })
+removeOutputs()
 mkdirSync(SHARE_DIR, { recursive: true })
 cpSync(DIST_DIR, SHARE_DIR, { recursive: true })
 rmSync(join(SHARE_DIR, '.DS_Store'), { force: true })
@@ -82,7 +121,6 @@ chmodSync(join(SHARE_DIR, MAC_LAUNCHER), 0o755)
 
 // ---- 3. Zip it ----------------------------------------------------------------
 log('zipping...')
-rmSync(ZIP_PATH, { force: true })
 writeFileSync(ZIP_PATH, zip(files(SHARE_DIR).map((full) => ({
   name: relative(SHARE_DIR, full).split(sep).join('/'),
   data: readFileSync(full),
@@ -94,9 +132,9 @@ const shareBytes = files(SHARE_DIR).reduce((sum, f) => sum + statSync(f).size, 0
 console.log()
 log('done.')
 console.log(`  share/                    ${formatSize(shareBytes)}`)
-console.log(`  pursuit-arena-share.zip   ${formatSize(statSync(ZIP_PATH).size)}`)
+console.log(`  ${basename(ZIP_PATH)}   ${formatSize(statSync(ZIP_PATH).size)}`)
 console.log()
-console.log('  Hand over pursuit-arena-share.zip. After unzipping:')
+console.log(`  Hand over ${basename(ZIP_PATH)}. After unzipping:`)
 console.log(`    Windows: double-click "${WIN_LAUNCHER}"`)
 console.log(`    macOS:   double-click "${MAC_LAUNCHER}"`)
 

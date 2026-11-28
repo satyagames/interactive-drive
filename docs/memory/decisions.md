@@ -75,3 +75,10 @@ numbers; `engine.js` and `sounds.js` only make the sound. Why: the rules can be 
 The reference's 0.03 units per frame per frame equals about 173 m/s², which driving never reaches; it fires
 there on frame-time noise. Ours is a measured launch threshold (18 m/s²) below 6 m/s, plus handbrake slides,
 with the reference's 5 s limit.
+
+## 2026-11-28 — One versioned share zip, no stable copy
+`npm run package:share` writes only `pursuit-arena-share-<yyyymmdd>-<shortsha>[-dirty].zip` and removes older share
+zips first. A second, fixed-name copy would double 17 MB on disk and makes "which file is current?" ambiguous once it
+is forwarded; a versioned name tells a reviewer which build they ran. `share/` is the only generated folder; every
+`*.zip` and `pursuit-arena-share*/` is git-ignored. The stale Phase 11 folder/zip and the September `dist.zip`
+(tracked since the initial commit) were deleted on the owner's instruction (S1).

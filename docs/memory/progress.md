@@ -96,6 +96,10 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
     fence and floor key label, reset pads, board approach fade, paving tiles, in-world start, warm bounce, shader
     reveal. See doc 08 §A.
 
+- 2026-11-28: **S1 (doc 14) done**: stale `pursuit-arena-share/`, `pursuit-arena-share.zip` and `dist.zip` deleted
+  (owner's call); `*.zip` and `pursuit-arena-share*/` ignored; versioned zip name; `npm run package:clean`. README,
+  AGENTS.md and the editing guide use the new name. QA §8 still quotes the old name: S5.
+
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
 into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh
@@ -106,9 +110,9 @@ folder outside the repo named `Test Folder ü 测试`, and tested there.
 |---|---|---|---|
 | `dist/` | 2026-11-13 15:05 | `index-CGnMvj6d.js` | **HEAD** (`diff -rq` against a fresh HEAD build: identical) |
 | `share/` (git-ignored) | 2026-10-25 21:11 | `index-C5zLSVTT.js` | `fae80fd` Phase 11 |
-| `pursuit-arena-share/` (untracked, **not** ignored) | extracted 2026-11-28 10:25, content 25 Oct | `index-C5zLSVTT.js` | identical to `share/` |
+| `pursuit-arena-share/` (untracked, **not** ignored; deleted in S1) | extracted 2026-11-28 10:25, content 25 Oct | `index-C5zLSVTT.js` | identical to `share/` |
 | `pursuit-arena-share.zip` (ignored) | 2026-10-25 21:11 | `index-C5zLSVTT.js` | `fae80fd`, 60 entries |
-| `dist.zip` (**not** ignored) | 2026-09-22 19:46 | `index-lHHz82y-.js` | older than any commit; entries under `dist/` |
+| `dist.zip` (**tracked in git** since `7577994` initial commit; deleted in S1) | 2026-09-22 19:46 | `index-lHHz82y-.js` | older than any commit; entries under `dist/` |
 
 HEAD holds R0 `9563bbf`, R1 `abdc09c`, R2 `b2b05b6` and `3282788` "g2" (area markers, reset pads, board reveal, +205
 lines of navTest). There is **no CHANGELOG or progress entry calling g2 "R3"**, so "R3 is in the build" is unconfirmed.

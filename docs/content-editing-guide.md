@@ -166,7 +166,10 @@ It names the exact line of any problem. Then:
 npm run package:share
 ```
 
-This builds the arena and writes `pursuit-arena-share.zip`. Unzip it
+This builds the arena and writes `pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`
+in the project folder: the date and commit in its name tell you which version
+it is (`-dirty` at the end means it has edits that were not committed yet;
+commit them first). It replaces any older share zip. Unzip it
 anywhere and double-click **Start Pursuit Arena** (`.bat` on Windows,
 `.command` on Mac). It runs on that computer only and needs no internet. To
 look at changes while editing, run `npm run dev` instead: the page reloads
