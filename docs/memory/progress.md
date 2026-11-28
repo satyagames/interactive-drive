@@ -96,6 +96,83 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
     fence and floor key label, reset pads, board approach fade, paving tiles, in-world start, warm bounce, shader
     reveal. See doc 08 §A.
 
+## Share baseline 2026-11-28
+S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
+into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh
+folder outside the repo named `Test Folder ü 测试`, and tested there.
+
+### 1. Repo and artefacts
+| Artefact | Date | Bundle | Matches |
+|---|---|---|---|
+| `dist/` | 2026-11-13 15:05 | `index-CGnMvj6d.js` | **HEAD** (`diff -rq` against a fresh HEAD build: identical) |
+| `share/` (git-ignored) | 2026-10-25 21:11 | `index-C5zLSVTT.js` | `fae80fd` Phase 11 |
+| `pursuit-arena-share/` (untracked, **not** ignored) | extracted 2026-11-28 10:25, content 25 Oct | `index-C5zLSVTT.js` | identical to `share/` |
+| `pursuit-arena-share.zip` (ignored) | 2026-10-25 21:11 | `index-C5zLSVTT.js` | `fae80fd`, 60 entries |
+| `dist.zip` (**not** ignored) | 2026-09-22 19:46 | `index-lHHz82y-.js` | older than any commit; entries under `dist/` |
+
+HEAD holds R0 `9563bbf`, R1 `abdc09c`, R2 `b2b05b6` and `3282788` "g2" (area markers, reset pads, board reveal, +205
+lines of navTest). There is **no CHANGELOG or progress entry calling g2 "R3"**, so "R3 is in the build" is unconfirmed.
+`content:check` OK (43 nodes, **23** placeholder); `probe:feel` 19/19 + 2 axis checks; build OK (JS 3,942.16 kB, gzip 1,426.31 kB).
+
+### 2. Fresh package (HEAD)
+Raw **21.6 MB**, zip **16.6 MB** (Phase 11: 9.3 / 4.9 MB). 124 files: 44 webp, 19 pdf, 19 glb, 16 jpg, 13 png, 3 js,
+1 each of wasm, svg, css, html, json, md, py, mjs, bat, command. Folders: content 13 MB (docs 11 MB, site 2.0 MB),
+assets 3.8 MB, textures 2.7 MB (bake 2.2, matcaps 0.5), models 2.0 MB, draco 1.1 MB. 0 `.DS_Store` this time (the
+packager only strips the top-level one). Python `zipfile.testzip()` clean. **No top-level folder**: 11 entries at root.
+
+### 3. Content-Type (curl, both servers from the unzipped copy)
+| ext | serve.py (py 3.11, Windows) | serve.mjs (Node 24) | correct? |
+|---|---|---|---|
+| html js mjs css json wasm glb png jpg svg md | as in TYPES | as in TYPES | yes |
+| **webp** | application/octet-stream | application/octet-stream | **no, both** |
+| **pdf** | application/pdf (from OS mimetypes) | application/octet-stream | **node no** |
+| py / bat / command | text/x-python / text/plain / octet-stream | octet-stream ×3 | harmless |
+
+Chrome still shows the webp images (all 14 in the gallery loaded) only because it sniffs them: adding `nosniff` without
+adding webp to TYPES would break every picture. PDF in headless Chrome: Python **displays** it (`document.contentType`
+application/pdf); Node **downloads** it (`Browser.downloadWillBegin`). Python's non-TYPES answers come from the
+Windows registry, so they can differ on a Mac.
+
+### 4. Robustness
+| Case | serve.py | serve.mjs |
+|---|---|---|
+| `GET /%E0%A4%A` (malformed) | 404 | **crash: URIError at serve.mjs:31, process exits** |
+| `/../py.log`, `/%2e%2e/py.log` (real escape) | 404 | 404 |
+| `/..%5cpy.log` | 301 to `…/`, then serves index.html (odd, no leak) | 403 |
+| `/assets/` (no index) | **200 directory listing** | 404 |
+| HEAD / | 200, correct length | 200 |
+| `Range: bytes=0-99` on 222 KB glb | **200, full body** | **200, full body** |
+| 50 parallel GETs of the 3.9 MB bundle | 50 × 200 | 50 × 200 |
+| install path with spaces + ü + CJK | starts and serves | starts and serves |
+| Cache-Control / nosniff | none | none |
+
+### 5. Headless Chrome, all off-machine requests blocked (CDP Fetch + host-resolver rules)
+Both servers: Start button after **843–1164 ms** (Node) / **868 ms** (Python) from navigate (warm disk, SwiftShader);
+Start → HUD; 10 s of `W` (HUD speed 56); panels opened through Explore: roster `audit_managers`, PDF list
+`innovation_2` (13 PDFs), gallery `culture_4` (14 images, 0 broken), feed `culture_1` (birthday feed: 0 rows today,
+1 entry in the seed), metrics `lnd_3`. **0 off-machine requests, 0 exceptions, 0 console errors** in the app. Only
+error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict console gate in S3 would trip on it.
+
+### 6. Privacy (whole package; PDFs via pdftotext **and** decompressed PDF streams)
+- Bundle `index-CGnMvj6d.js`: **10** distinct addresses, all `@deloitte.com`: 8 list-like mailboxes and **2 on the
+  people list** (`abo…`, `ric…`). The seed has 10 distinct addresses (doc 14 says 11). All 103 people-list names are
+  in the bundle.
+- **PDFs: pdftotext finds 0 addresses, but 16 of 19 PDFs carry them in link annotations** (`mailto:`): 4 people-list
+  addresses (`smo…` and `abo…` in 13 PDFs, `kum…` 7, `kas…` 3) plus `uso…`, `exp…`, `tim…`, `usi…` (not on the list,
+  may be mailboxes). Doc 14's "two contain emails" undercounts. A pdftotext-only scan (as S4 suggests) would pass them.
+- People-list names in PDF text: 1–2 in each of 9 PDFs (Intelligence Updates, PCoE guidance).
+- Phone patterns: 3 hits, all false positives (sRGB constants in the bundle).
+- Tooling: MSYS `pdftotext` can't open a path with non-ASCII characters (exit 1, no message).
+
+### 7. Doc claims the audit contradicts
+- README "Sharing": "fixed MIME types" (webp/pdf wrong); "Unzip anywhere" (no root folder, so files scatter).
+- Content-editing guide §6: same unzip step; it doesn't say the package is internal-only or that it now runs ~17 MB.
+- QA §8: header "Phase 11 (2026-10-25)"; "9.3 MB / 4.9 MB" (now 21.6 / 16.6); "Runs offline ✅" evidence is from
+  `fae80fd`, not HEAD. QA elsewhere: "40 still placeholder" (23). "First load < 10 MB" and "< 150 draw calls" match
+  CLAUDE.md rule 5; **doc 14 says the rules are 5 MB / < 100, which contradicts CLAUDE.md** (owner to decide).
+  First load was not measured in S0.
+- AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
+
 ## Next
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.
