@@ -2,6 +2,27 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V0 — Look audit and target board, measure only (2026-11-28)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V0. HEAD `3d52765`; no app code changed. Board, method and the
+ranked defect list: `docs/pursuit-arena/lookdev/V0/README.md`; data in `lookdev/V0/data/`, throwaway scripts in
+`lookdev/V0/scripts/`.
+
+- **Reference values read from folio-2019's source** (bounce `#d04500` 1.75 / 0.5 / 2, angle 1.5 / 0.6 / 1; floor
+  corners; shadow colour `#d04500`; blur strength 1; glow `#ffcfe0` at UV (0, 0.25) r 0.7 a 0.55; DPR 2; far 80).
+  Four claims in docs 08/16 corrected: 13 matcaps not 8; tilt-shift stays on for touch; the glow sits lower-left, not
+  upper centre; the reveal raises geometry from under the floor rather than colouring it in.
+- **Text:** all 861 in-world text instances are under 14 px cap height at 1280 × 720 default zoom (max 9.1, median
+  1.8); 408 face away from the camera; newsstand covers 1.27–3.61:1 contrast. System font, anisotropy 4.
+- **Colliders:** 2 statics without a proxy (Studio easel, Catalyst near pier); 9 invisible walls > 20 cm and 236 at
+  10–20 cm (tree trunks); car clips into tree-c canopies, the HQ portal ring, Champions posts, R&R trays, mascots.
+  Scripted drive (1305 runs): 24 stuck (10 at the Catalyst bridge ramp ends), 4 flips, the arena edge holds (136.28 m),
+  roads clear. Impact contact depth is 6 cm median / 37 cm max, so V3's 5 cm gate needs a definition.
+- **Alignment / clutter:** RFP gate lines float 1.1 m, HQ "0" 0.24 m; a light pole through the Culture bandstand;
+  every district uses 5–13 colours (target ≤ 4).
+- **Not re-measured:** draw calls (F1 stands: worst 182). Console clean on high; low still prints the FXAA warnings.
+- Reference screenshots kept outside the repo (`../_reference/lookdev-V0/`, CLAUDE.md rule 1).
+
 ## F1 — Ground-truth refresh, measure only (2026-11-28)
 
 Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F1. HEAD `e41bae2`; no app code changed. Full tables and the ranked

@@ -138,6 +138,9 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   drafted (`docs/pursuit-arena/handover-message.md`, not sent). QA §8 has the S6 rows and a human-checks table.
   Stale items listed for the owner, nothing deleted.
 
+- 2026-11-28: **V0 (doc 16) done, measure only**: look audit and target board in `docs/pursuit-arena/lookdev/V0/`
+  (reference values from the folio-2019 source, 861 text instances all < 14 px, collider gaps and 24 stuck spots,
+  alignment and clutter counts, ranked defects per V-phase). No app code changed.
 - 2026-11-28: **F1 (doc 15) done, measure only**: see "Baseline F1 2026-11-28" below. Headline: draw calls are worse
   than S5 said once the camera is really at each position (worst **182**, **33** of 101 at ≥ 150, 5 of 13 district
   views fail); Rapier's inline WASM is **73 %** of the JS gzip; Lighthouse mobile perf 47, a11y 100; FXAA prints a
@@ -415,7 +418,8 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
+0. Doc 16: V0 done; next V1 (render stack) after the owner answers the V0 open points (lookdev/V0 §6, doc 16
+   corrections in decisions.md). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.

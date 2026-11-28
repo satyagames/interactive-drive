@@ -140,3 +140,17 @@ F1 measured with the camera allowed to settle at each position (headless Chrome,
 position's view when frames are throttled. F3 and F4 start from F1's numbers. District "views" in F1 put the car at
 each district's centre (doc 02 coordinates) with its rotation reset; LD-C's "4 m inside the gateway" views are not
 comparable. QA §7 is left as it was (F1 is measure-only); F3's verify script should own the sweep and its wait.
+
+## 2026-11-28 — V0: reference screenshots stay outside the repo
+Doc 16 asks for side-by-side boards with the reference. A screenshot of the 2019 site is its art, and CLAUDE.md rule 1
+bars copying the reference's images into the repo, so the reference frames live in `../_reference/lookdev-V0/` next
+to the clone and the board in `lookdev/V0/README.md` cites source values instead. Our own frames are committed (JPEG).
+
+## 2026-11-28 — V0: doc 16 claims the folio-2019 source contradicts (owner to confirm before V1)
+1. V1.5 "reveal colours the world in": the source's reveal moves vertices (rise from up to 3.2 u under the floor in a
+   radial wave, fragments below the floor discarded), then fades the shadows in.
+2. V1.6 "glow at upper centre": the source's centre is UV (0, 0.25), the left edge a quarter up.
+3. §1 and doc 08 #28 "tilt-shift off on touch": `touchstart` sets the blur strength to 1, so it stays on.
+4. "Static shadows tinted warm umber": the source uses the saturated floor orange `#d04500` for shadows and the bounce.
+5. Doc 08 #24 "8 matcaps": the source has 13 shades plus 3 pure colours.
+Doc 16 itself is left as written; V1 should follow the source values unless the owner prefers the doc's.
