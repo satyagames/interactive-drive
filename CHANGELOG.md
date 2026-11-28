@@ -2,6 +2,24 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## S4 — Privacy gate for the share package (2026-11-28)
+
+Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S4. Decisions and inventory: `docs/memory/privacy-status.md`.
+
+- **Inventory**: every runtime file with names, designations, photos, mailboxes or internal documents, with
+  audience, basis and owner. Found that 16 of 19 PDFs carry addresses only in their link annotations.
+- **Approved by the release owner (A–D)**, internal reviewers only: 12 team/function mailboxes kept; the two
+  personal addresses removed (`innovation_4`, `toolkit_4` now say a shared mailbox is coming; the importer drops
+  any mailto to someone on the people list); all 19 PDFs in the full package, the 13 Intelligence Updates out of
+  `--lite` (S3); rosters and event photos stay for internal review, counts/confirmation before anything wider.
+- **`npm run privacy:scan`** (`tools/privacy-scan.mjs`, allow-list `tools/privacy/allowlist.json`): emails,
+  phone patterns (separators required in code) and people-list names; PDFs as text, decompressed streams and raw
+  bytes. **`npm run test:privacy`**: 12 synthetic cases. Real build: 70 approved, 0 other; a planted address fails.
+- **Checks**: `content:check` OK (23 placeholder), `probe:feel` 19/19, `test:serve` OK, build OK
+  (`index-B3E43RO2.js`, the seed change only).
+- **Not done**: the "INTERNAL" stamp in BUILD-INFO / READ ME FIRST and the `--lite` variant (both S3); the remote
+  branch already holds the pre-S4 seed and PDFs (owner to check the repository is private).
+
 ## S2 — Offline server hardening (2026-11-28)
 
 Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S0–S2 (S0 measurements in `docs/memory/progress.md`).

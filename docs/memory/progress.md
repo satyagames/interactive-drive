@@ -106,8 +106,11 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
 
 - 2026-11-28: **S4 (doc 14) tooling done, data decisions open**: `docs/memory/privacy-status.md` (inventory,
   owners, proposals A–D), `tools/privacy-scan.mjs` + `tools/privacy/allowlist.json` (all entries `proposed`),
-  `npm run privacy:scan` / `test:privacy` (12/12). The scan fails on dist/ today: 70 proposed, 2 personal
-  addresses. No data changed. "INTERNAL" stamp waits for S3 (BUILD-INFO / READ ME FIRST don't exist yet).
+  `npm run privacy:scan` / `test:privacy` (12/12). Release owner approved A–D the same day: the two personal
+  addresses removed (seed + importer), everything else approved for internal reviewers; the scan now passes on
+  dist/ and share/ (70 approved, 0 other) and fails on a planted address. "INTERNAL" stamp and the `--lite`
+  exclusion of the 13 Intelligence Updates are S3's (BUILD-INFO / READ ME FIRST don't exist yet; the allow-list
+  carries `"audience": "internal"` for them).
 
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`

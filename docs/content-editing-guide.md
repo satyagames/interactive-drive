@@ -184,4 +184,5 @@ on every save, and content mistakes appear in the browser console.
 | Add new fields | They are rejected by `content:check` |
 | Link to `http://` pages or files on a shared drive | Only `https://` and `mailto:` are allowed, and they open in a new tab |
 | Put a year of birth in a birthday | Not stored, by design |
+| Link to a person's own email address | Use a team or shared mailbox. Every address must be approved in `tools/privacy/allowlist.json`, or `npm run privacy:scan` fails the release (see `docs/memory/privacy-status.md`) |
 | Invent a name, number or date to fill a gap | Leave it `placeholder`; the arena shows "coming soon" |

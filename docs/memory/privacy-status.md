@@ -28,7 +28,7 @@ cleaning once the data decisions below are made.** Nothing in S4 pushes anything
 | Birthday feed | `feeds.birthdays` | 1 entry, a sample name, day/month only | `placeholder` | none needed (sample) | COE content: real feed needs consent per person |
 | Service awards, events | `feeds.serviceAwards`, `feeds.events` | 0 | — | — | COE content |
 | Team mailboxes | `toolkit_3` links, Toolkit signposts → bundle | 8 | `final` | team distribution lists | release owner: approve |
-| **Personal addresses** | `innovation_4` link "Contact the Innovate to Evolve team" (`abo…`), `toolkit_4` "Site contact" (`ric…`) → bundle | 2 | `final` | business contact, but a personal mailbox | release owner: decide (proposal A) |
+| **Personal addresses** (removed 2026-11-28, A) | `innovation_4` link "Contact the Innovate to Evolve team" (`abo…`), `toolkit_4` "Site contact" (`ric…`) → bundle | 2 | `final` | business contact, but a personal mailbox | release owner: decide (proposal A) |
 | Event and group photos (identifiable colleagues) | `public/content/site/culture-3-*`, `culture-4-*` (15), `hq-leadership-leadership-visit`, `lnd-1-leadership-visit`, `rnr-2-*` → `content/site/*.webp` | 22 of 44 images (two checked by eye; the rest by file name) | imported | shown on the internal 2D site | COE content: confirm photos may be reused |
 | Internal PDFs | `public/content/docs/*.pdf` → `content/docs/` | 19 (11 MB) | linked from stations | internal documents | release owner + COE (proposal B) |
 | ↳ personal addresses in PDF links | 13 Intelligence Updates (2024-06 to 2025-06): `smo…`, `abo…` (13 each), `kum…` (7), `kas…` (3) | 4 people | as published | internal newsletter contacts | proposal B |
@@ -69,6 +69,16 @@ The alternative is counts only now, which hides the very rosters the reviewers a
 confirmation first.
 
 ## Approvals log
-| Date | Item | Decision | By |
-|---|---|---|---|
-| — | A, B, C, D | awaiting the release owner | — |
+All four approved as proposed, in writing in the S4 session (Claude Code, 2026-11-28). Audience: internal Pursuits
+COE reviewers; anything wider needs a new entry here first.
+
+| Date | Item | Decision | By | Done |
+|---|---|---|---|---|
+| 2026-11-28 | A. Mailboxes | Keep the 12 team/function mailboxes; remove the two personal addresses | release owner | seed: `innovation_4` and `toolkit_4` links removed, body says "Contact address coming soon: the team will supply a shared mailbox."; importer drops any mailto to someone on the people list (`PERSONAL_CONTACT_NOTE`); allow-list `approved` |
+| 2026-11-28 | B. PDFs | Full package ships all 19 as published; `--lite` and anything wider leaves out the 13 Intelligence Updates; no redaction | release owner | allow-list `approved` for the full build; the `--lite` exclusion is built in S3 |
+| 2026-11-28 | C. Rosters | Names and designations stay for internal reviewers, marked "awaiting confirmation"; any wider audience gets counts only until consent is recorded | release owner | no change for this build; a counts-only mode is needed before any wider build |
+| 2026-11-28 | D. Photos | Event and group photos ship to internal reviewers only; wider needs the COE's confirmation | release owner | no change for this build |
+
+Still open after these: the COE supplies shared mailboxes for `innovation_4` and `toolkit_4` (whose body still says
+"click here" with no link until then); consent and team confirmation for all 103 people; the repository's
+visibility and history (see "Already outside this machine").

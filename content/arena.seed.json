@@ -912,14 +912,9 @@
         {
           "id": "innovation_4",
           "title": "Calling all Proposal Ninjas",
-          "body": "Calling all Proposal Ninjas Calling all creative thinkers and problem solvers! We’re on the lookout for bright ideas that can take our proposal game to the next level. If you have come up with a clever hack, a time-saving process, or even a unique design sprinkle that’s made a difference in our proposals, we want to hear about it! And wait… if you are battling “Is-my-idea-good-enough” syndrome, then please remember— sometimes, it’s the tiniest tweak that makes the biggest impact!\nPlease contact the USI Pursuit COE Innovate to Evolve team member ( Aastha , Vinnu , Deepak , Ben , Sephin and Bharti ) to contribute.",
+          "body": "Calling all Proposal Ninjas Calling all creative thinkers and problem solvers! We’re on the lookout for bright ideas that can take our proposal game to the next level. If you have come up with a clever hack, a time-saving process, or even a unique design sprinkle that’s made a difference in our proposals, we want to hear about it! And wait… if you are battling “Is-my-idea-good-enough” syndrome, then please remember— sometimes, it’s the tiniest tweak that makes the biggest impact!\nPlease contact the USI Pursuit COE Innovate to Evolve team member ( Aastha , Vinnu , Deepak , Ben , Sephin and Bharti ) to contribute.\n\nContact address coming soon: the team will supply a shared mailbox.",
           "image": "content/site/innovation-4-7-innovation-ninja-bg.webp",
-          "links": [
-            {
-              "label": "Contact the Innovate to Evolve team",
-              "url": "mailto:aboora@deloitte.com"
-            }
-          ],
+          "links": [],
           "status": "final",
           "roles": [
             {
@@ -1285,14 +1280,9 @@
         {
           "id": "toolkit_4",
           "title": "Site contact",
-          "body": "Please click here to provide comments/suggestions to this site, or to notify of any updates, which are addressed quarterly.",
+          "body": "Please click here to provide comments/suggestions to this site, or to notify of any updates, which are addressed quarterly.\n\nContact address coming soon: the team will supply a shared mailbox.",
           "image": "content/site/toolkit-4-6-toolkit-final-layout-for-the-bg-06.webp",
-          "links": [
-            {
-              "label": "click here",
-              "url": "mailto:ricsaxena@deloitte.com? Subject=People%20of%20Pursuits%20community%20updates/feedback"
-            }
-          ],
+          "links": [],
           "status": "final"
         }
       ]

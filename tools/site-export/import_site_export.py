@@ -184,6 +184,10 @@ TEAM_BODY = {
 
 
 # ---------------------------------------------------------------- loading
+
+# Shown where a personal contact address was removed (docs/memory/privacy-status.md, proposal A).
+PERSONAL_CONTACT_NOTE = 'Contact address coming soon: the team will supply a shared mailbox.'
+
 def load_export(export):
     html = (export / 'index.html').read_text(encoding='utf-8')
     i = html.find('window.serverData = JSON.parse(') + len('window.serverData = JSON.parse(')
@@ -796,11 +800,22 @@ def merge_seed(ex, people, metrics, events, issues, links):
     if 'innovation_4' in stations:
         stations['innovation_4']['roles'] = [dict(name=n, role='Innovate to Evolve team') for n in
                                              ('Aastha Boora', 'Vinnu Priya', 'Deepak Pandey', 'Ben', 'Sephin Alexander', 'Bharti')]
-        stations['innovation_4']['links'] = [dict(label='Contact the Innovate to Evolve team', url='mailto:aboora@deloitte.com')]
+        stations['innovation_4']['links'] = []  # the site's contact was a personal address (see the filter below)
     leader = next((p for p in people if p['key'] == 'karora'), None)
     if leader:
         seed['hq']['leader'].update(name=leader['name'], title=leader['role'], role='USI Pursuits COE Lead')
 
+    # Personal addresses never go into the arena (release owner, 2026-11-28, docs/memory/privacy-status.md A):
+    # drop any mailto link to someone on the people list and say a shared mailbox is coming.
+    personal = {(p.get('email') or '').lower() for p in people if p.get('email')}
+    for s in stations.values():
+        links = s.get('links', [])
+        kept = [l for l in links if not (l['url'].lower().startswith('mailto:') and
+                re.sub(r'^mailto:', '', l['url'], flags=re.I).split('?')[0].strip().lower() in personal)]
+        if len(kept) != len(links) or s is stations.get('innovation_4'):
+            s['links'] = kept
+            if PERSONAL_CONTACT_NOTE not in s.get('body', ''):
+                s['body'] = (s.get('body', '').rstrip() + '\n\n' + PERSONAL_CONTACT_NOTE).strip()
     SEED.write_text(json.dumps(seed, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     return seed
 
