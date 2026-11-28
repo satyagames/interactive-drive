@@ -2,11 +2,13 @@
 
 Run before every hand-over. Status as of **2026-11-28, commit `08dbea9`** (S5 of
 `docs/pursuit-arena/14-share-handover-prompt.md`). Re-measured that day: §1 (build, content:check, probe:feel, the two
-test scripts), the badge, nav and audio tests (§3, §4), §7 and §8. Every other row says when its evidence is from.
+test scripts), the badge, nav and audio tests (§3, §4), §7 and §8. F0 of doc 15 (same day, HEAD `3ad0f0f`, app code
+unchanged since `08dbea9`) re-ran probe:feel, content:check and the nav test (67/68) and added the S6 Windows rows and the
+human checks in §8. Every other row says when its evidence is from.
 Statuses:
 ✅ passed · ⚠️ passed with a caveat · ❌ open, with an owner · ⏳ not testable here, with an owner.
 
-Owners are roles, not people: **Dev** (whoever maintains this repo),
+Owners are roles, not people: **Dev** (whoever maintains this repo), **Owner** (the release owner),
 **COE content** (the USI Pursuits COE content owner), **Brand** (Deloitte brand
 approval), **QA-Mac** (anyone with a Mac + iPhone), **QA-Android** (anyone
 with an Android phone), **QA-laptop** (anyone with a 2020-era
@@ -111,11 +113,24 @@ packager's own report (`share/<variant>/package-report.txt`), which reruns all o
 | Runs offline from an unzipped copy | ✅ | Unzipped into a temp folder whose path has a space. `serve.py` and `serve.mjs` `--selftest` 56/56 each; headless Chrome through each with every off-machine request blocked: Start button after 844–968 ms, 10 s drive, Credits stamp "Build 08dbea9 · 2026-11-28", five station panels, a PDF opens in the browser (not downloaded). 0 off-machine requests, 0 console errors, 0 HTTP errors, every Content-Type as expected. 30/30 checks per package |
 | Privacy | ✅ | `privacy:scan` of exactly what ships: full 70 approved, 0 other; lite 9 approved, 0 other. `READ ME FIRST.txt` and `BUILD-INFO.txt` say INTERNAL, "please don't forward". Decisions: `docs/memory/privacy-status.md` |
 | Recipient instructions | ✅ | `READ ME FIRST.txt` (one screen): unzip first, which file to double-click on Windows / Mac, Gatekeeper and SmartScreen, missing Python/Node, how to stop, phones can't open it |
-| Windows: Explorer extract into a path with spaces, double-click the `.bat` | ⏳ | **Dev** (S6): Python only, Node only, neither, the Microsoft Store `python` stub. Phase 11 showed the stub skipped and `py -3` used, on the old package |
-| Cold start, double-click to first interactive frame | ⏳ | **Dev** (S6) |
+| Windows: extract into a path with spaces, run the `.bat` (S6, 2026-11-28, F0) | ✅ | Both `08dbea9` zips extracted with PowerShell `Expand-Archive` into `…\scratchpad\S6 Test Folder ü\{full,lite}` (full 1.5 s, 129 files; lite 0.8 s, 110 files); the real `Start Pursuit Arena.bat` run through `cmd /c` with PATH limited per case. **(a) Python only** (Python 3.11.7): `Pursuit Arena is running at http://127.0.0.1:54381/` after 703 ms. **(b) Node only** (v24.22.0, lite copy): URL after 263 ms; Start, world renders, 0 console errors. **(c) neither**: the "Could not start Pursuit Arena … neither Python 3 nor Node.js … python.org / nodejs.org" box, then `pause`. **(d) Store stub** (a stand-in `python.exe`/`py.exe` that prints the Store message and exits 9009, as the real stub does): alone → the same clear box as (c); with Node on PATH → falls through to Node, URL after 238 ms. Not covered: Explorer's own Extract All and a real double-click (see the next row) |
+| Windows: Explorer *Extract All* + a real double-click; browser opens by itself; SmartScreen box | ⏳ | **Owner** (this PC, 2 min): the automated run can't see the default browser open or the SmartScreen prompt |
+| Cold start, launcher to first interactive frame (Start enabled) | ✅ | This PC, warm disk, page timed in a same-origin iframe: launcher → URL 238–703 ms (Node fastest); page → Start enabled, first load per origin **798 ms** (Node, full), 577 ms (Python, full), 319 ms (Node, lite), repeats 263–375 ms. About **1–1.5 s** from launch to a usable Start, plus the browser's own start-up (not measured) |
 | Mac launcher and Safari on a real Mac | ⏳ | **QA-Mac**: unzip, double-click `Start Pursuit Arena.command` (first time: right-click → Open, it's unsigned) |
 | Firefox | ⏳ | **QA-Mac** or **Dev** (not installed here) |
 | Phones and tablets | n/a | By design: the server listens on this computer only. `READ ME FIRST.txt` says so; phone testing uses the dev or hosted route (§4, §5) |
+
+### Human checks owed (F0, 2026-11-28)
+Things no script here can prove; each needs a person at a real device.
+
+| Check | Owner | What to do | Status |
+|---|---|---|---|
+| Mac `.command` launcher + Safari | QA-Mac | Unzip on a Mac, double-click `Start Pursuit Arena.command` (first time: right-click → Open); drive a lap in Safari, open three panels and a PDF | ⏳ |
+| Firefox | QA-Mac or Dev | Same lap in Firefox (not installed on the dev PC) | ⏳ |
+| Map drag with real hardware | Owner / QA | Drag-to-pan (R1) with a real mouse, a trackpad and a phone finger (dev or hosted route): the grabbed point stays under the pointer, no pan starts on the HUD, minimap, panels or joystick, `F` re-centres | ⏳ |
+| Listening pass, R2 audio | Owner | 5 min with headphones: engine rise/fall with speed and boost, tyre screech on hard starts and handbrake (at most once per 5 s), nothing clips or drones | ⏳ |
+| Hand playtest, R1 | Owner | 10 min of normal play: respawn, district reveals, prop resets, Deadline Dash countdown, menu pause/resume, tab away and back, chase camera; watch for streaks, jumps or stutter | ⏳ |
+| Windows Explorer double-click | Owner | See §8 row above | ⏳ |
 
 ## Open items (owners)
 
@@ -127,7 +142,7 @@ packager's own report (`share/<variant>/package-report.txt`), which reruns all o
 6. **Dev**: draw calls over the 150 budget (worst 175, §7); the Toolkit reset pad leaves a prop 2.2 m off home (nav test F7:toolkit, §4); gamepad menu navigation; KTX2 textures once `toktx` is installed (JPEG bakes are within budget meanwhile); Firefox pass; NVDA pass; real audio files (`public/audio/MANIFEST.md`) once supplied.
 7. **Dev + COE**: the placeholder theme and sounds are synthesised; replace with commissioned audio (`CREDITS.md` logs each file).
 8. **Release owner**: confirm the GitHub repository is private (`docs/memory/privacy-status.md`).
-9. **Dev (S6)**: the Windows hand-over rehearsal rows in §8.
+9. **Owner**: the human checks under §8 (Explorer double-click, map drag on real hardware, R2 listening pass, R1 playtest); S6's automated Windows rows are done (F0).
 
 ## Re-running
 

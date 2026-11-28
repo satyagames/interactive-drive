@@ -64,3 +64,12 @@
   folder; the same scan run by hand on the same folder took 1.8 s, and the rerun of the whole package took 60 s. Not
   reproduced, cause unknown. Every child step of the packager now has a 5-minute limit and fails with "stopped: no
   result after 300 s" instead of waiting forever.
+- Launcher rehearsal (F0, 2026-11-28): to fake the Microsoft Store `python` stub, use an **.exe** (a 3-line C# file
+  built with the .NET Framework `csc.exe` that prints the Store message and exits 9009). A `python.cmd` stand-in is
+  wrong: a batch file that calls another `.cmd` without `call` never returns, so the launcher just stops. Running the
+  `.bat` through `cmd /c` with PATH cut down per case covers the runtime matrix; it can't see the default browser
+  open or SmartScreen, so those stay a human double-click.
+- Timing a page from the in-app browser: `performance.now()` after a navigate includes the tool round-trip (it read
+  5.9 s for a page that is ready in 0.8 s). Load the page in a same-origin iframe and poll from the parent instead.
+  Wiping the running app's DOM to host that iframe throws a `null.style` TypeError from the old app: ignore it, and
+  check console errors on a clean load only.

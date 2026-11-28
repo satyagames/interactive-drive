@@ -118,3 +118,8 @@ CLAUDE.md rule 5 says first load < 10 MB, < 150 draw calls and < 250k triangles;
 project rules. S5 first showed both in QA §7; the release owner then chose CLAUDE.md's (same day). Doc 14's figures
 are not a rule. Against them today: first load 8.74 MB passes; draw calls fail (worst 175 of 101 positions, 27 at
 150 or more); triangles pass (116k).
+
+## 2026-11-28 — Commit `3282788` ("g2") is R3
+Its content matches doc 11 R3 item for item (fence with back.out overshoot, ENTER/TAP floor labels in one batch,
+reset pads for the wall and the pins, power4 board reveal on three boards) and its nav-test rows F1–F9 cover them.
+Logged as R3 in CHANGELOG and doc 08 rather than rewriting history. R3 is not fully green: F7:toolkit fails.

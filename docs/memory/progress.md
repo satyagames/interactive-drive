@@ -129,6 +129,15 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   (no CHANGELOG entry names it). Next: S6; the draw calls and F7:toolkit are Dev items. Owner, same day: CLAUDE.md's 10 MB / 150 is the
   budget (QA §7 now shows only those; draw calls fail it, first load passes).
 
+- 2026-11-28: **F0 (doc 15) done**: commit `3282788` ("g2") **is R3** of doc 11 and is now logged as such (CHANGELOG
+  "R3", doc 08 rows 34, 36–39). On HEAD `3ad0f0f`: probe:feel 19/19 + 2 axis checks (V13 -6.5%), content:check OK
+  (23 placeholder), nav test **67/68**: F1–F6, F8 ×3, F9 and F7:rnr pass; **F7:toolkit still fails** (a Red Tape Wall
+  brick lands 2.217 m from home after a reset, limit 0.05 m), same as S5. S6 Windows rehearsal from both `08dbea9`
+  zips extracted into `S6 Test Folder ü`: Python only, Node only, neither, Store stub (alone and with Node) all
+  behave as READ ME FIRST says; launcher → URL 238–703 ms, page → Start 319–798 ms first load. Hand-over message
+  drafted (`docs/pursuit-arena/handover-message.md`, not sent). QA §8 has the S6 rows and a human-checks table.
+  Stale items listed for the owner, nothing deleted.
+
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
 into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh
@@ -207,6 +216,8 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
+0. Doc 15: the owner answers its three decisions (budget text, GitHub privacy/history, audience), then F1 (ground-truth
+   refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.
 3. Layer 2 leftovers: Leadership balcony (needs consent for photos), Studio follow-the-sun clock, Research
@@ -219,4 +230,5 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - 9 colleagues placed with low confidence ("team to confirm"); the Israel Catalyst roster (3) is inferred from creation order.
 - Birthday/service names exist only inside banner images in the export (not imported).
 - `_to_delete/` holds temporary PNGs, superseded script copies and build-check zips: safe to delete.
-- Not yet from the reference: area "fence" pop-up, paving tiles along paths, in-world start label, warm indirect bounce in the matcap shader.
+- Not yet from the reference: paving tiles along paths, in-world start label (R4), warm indirect bounce in the matcap shader (R5). The area fence, floor key labels, reset pads and board reveal are R3 (`3282788`).
+- Red Tape Wall reset pad: one brick lands 2.2 m from home (nav test F7:toolkit).

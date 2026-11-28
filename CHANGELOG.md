@@ -2,6 +2,40 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## F0 — Close-out: R3 logged, S6 rehearsal, human checks (2026-11-28)
+
+Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F0. Commands run 2026-11-28 on HEAD `3ad0f0f`; no code changed.
+
+- **R3 confirmed and logged** (work landed in `3282788` "g2", 2026-11-13, see the R3 entry below). Doc 08 parity:
+  #34 Area ✅, #37 Bowling ✅, #38 Project boards ✅, #36 Walls 🟡 (reset works, one brick misses), #39 In-world labels
+  🟡 (district labels still don't fade in the reveal).
+- **Checks**: probe:feel all 19 in tolerance + 2 axis checks; content:check OK (23 placeholder); nav test 67/68,
+  F7:toolkit fails (a brick 2.217 m from home after a Red Tape Wall reset; was 2.217 m in S5 too).
+- **S6 Windows rehearsal** (QA §8): both `08dbea9` zips extracted into a path with a space and `ü`; the real `.bat` with
+  Python only, Node only, neither, and a Microsoft Store stub stand-in (alone and with Node). Each case did what
+  READ ME FIRST says; launcher → URL 238–703 ms; page → Start 319–798 ms on first load. Lite via Node: 0 console errors.
+- **Hand-over message** drafted: `docs/pursuit-arena/handover-message.md` (not sent).
+- **QA §8**: S6 rows filled; new "Human checks owed" table (Mac + Safari, Firefox, map drag on real mouse/trackpad/
+  phone, R2 listening pass, R1 playtest, Explorer double-click). Doc 15 added to the repo.
+
+## R3 — Interaction areas like the reference (2026-11-13, commit `3282788`, logged 2026-11-28)
+
+Plan: `docs/pursuit-arena/11-reference-features-prompt.md` R3. Committed as "g2"; logged in F0.
+
+- **Area fence** (`src/world/areaMarkers.js`): one InstancedMesh of open boxes; an active station area or exhibit
+  hotspot gets a fence that rises 0 → 0.8 m (the reference's 0.5 u × our world scale) with back.out(2) in 0.25 s,
+  fades upwards, carries slow stripes, and drops on leave. Reduced motion: full height, no stripe motion.
+- **Floor key labels**: ENTER (TAP on touch) written on the floor beside the active area on the camera's side, in one
+  label batch over a canvas atlas (`content/ui.json` `areas.enterHint` / `tapHint` / `resetPlate`). The floating
+  ENTER sprite in `world/areas.js` is gone; the HUD hint and announcer stay the accessible mirror.
+- **Reset pads** (`src/showcase/resetPads.js`, `rebuild.showcase.resetPads`): a RESET plate in front of the Red Tape
+  Wall and the Strike-a-Win pins; Enter rebuilds the set with the reveal's drop-in tween, bottom rows first
+  (`world/dynamicProps.js` `dropIn` with a group, so nothing goes dynamic until all have landed).
+- **Board reveal** (`src/showcase/boardReveal.js`): Memory Lane, the newsstand and the wins board fade their pictures
+  in from a blank colour within 24 m over 1 s (power4 in/out) and out on leaving (`createAtlasMaterial({ blank })`).
+- **Tunables**: `settings.areas.fence`, `settings.areas.label`, `settings.showcase.boardReveal*`, `resetPad*`.
+- **Nav test** rows F1–F9 (`src/debug/navTest.js`); F9: the fence + label add at most 2 draw calls.
+
 ## S5 — Share package docs and QA records (2026-11-28)
 
 Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S5. Numbers from commands run 2026-11-28 on `08dbea9`.
