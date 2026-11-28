@@ -133,3 +133,10 @@ Logged as R3 in CHANGELOG and doc 08 rather than rewriting history. R3 is not fu
    by an agent (doc 15 master prompt rule 6).
 3. **Audience: internal reviewers only.** The approvals in privacy-status.md (A–D) and the internal-only share
    package stand; F4 does not need to strip PDFs, names or photos. A wider audience would need new approvals first.
+
+## 2026-11-28 — F1's draw-call numbers replace S5's as the budget baseline
+F1 measured with the camera allowed to settle at each position (headless Chrome, real GPU) and found worst 182 and
+33 of 101 positions at 150 or more, against S5's 175 / 27 from the QA snippet, which can render the previous
+position's view when frames are throttled. F3 and F4 start from F1's numbers. District "views" in F1 put the car at
+each district's centre (doc 02 coordinates) with its rotation reset; LD-C's "4 m inside the gateway" views are not
+comparable. QA §7 is left as it was (F1 is measure-only); F3's verify script should own the sweep and its wait.

@@ -2,6 +2,26 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## F1 — Ground-truth refresh, measure only (2026-11-28)
+
+Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F1. HEAD `e41bae2`; no app code changed. Full tables and the ranked
+defect list: `docs/memory/progress.md` "Baseline F1 2026-11-28".
+
+- **Build**: one JS chunk 3,943 kB / 1,426.6 kB gzip, CSS 22.2 / 5.1 kB. Sourcemap analysis: Rapier's inline WASM
+  (one base64 string) is 2.69 MB raw / 1.05 MB gzip, **73 %** of the gzip; three 557 kB raw; our `src/` ~95 kB gzip.
+- **Draw calls** (headless, camera allowed to settle): 101-position sweep worst **182**, median 139, **33** ≥ 150
+  (S5 reported 175 / 27 with a snippet that can measure the previous position's view when frames are throttled).
+  District views: 5 of 13 ≥ 150 (pace 181). Low tier changes no draw calls. ~66 calls are drawn everywhere (cart 20,
+  never-culled RFP letters 12, mascots + champions 12, base 14, sky/shadows/markers ~8). Triangles worst 116.8k (pass).
+- **GPU** (RTX 4080 SUPER, timer query): scene 0.30–0.48 ms, full post frame 0.56–0.99 ms high, 0.26–0.52 ms low.
+- **First load**, production build, cold cache, Fast 4G: Start enabled 6.46 s, 9.17 MB raw / 6.58 MB wire within 15 s
+  (7.99 MB before Start); unthrottled 0.97 s.
+- **Console**: clean on load (high), after 2 min of driving and over a 10-minute district loop; medium/low print an FXAA shader warning (X3595, ANGLE D3D11). No leak: geometries 322, textures 53, programs 37, heap 38.8 MB flat from lap 2 to lap 11.
+- **Lighthouse 13.6** (load screen): mobile 47 / 100 / 100 / 82, desktop 80 / 100 / 100 / 82 (perf / a11y / BP / SEO).
+- **Code**: 102 JS, 0 TS, no tsconfig; 9 modules over 400 lines; 3 `onBeforeCompile`, 11 `ShaderMaterial`, 2
+  `EffectComposer` (one debug-only); no TODO/FIXME; `assets.md`, `design-system.md`, `GEMINI.md` missing.
+- Gates on HEAD: probe:feel 19/19 (V13 -6.5 %), content:check OK (23 placeholder), build OK, privacy:scan 70 approved.
+
 ## F0 — Close-out: R3 logged, S6 rehearsal, human checks (2026-11-28)
 
 Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F0. Commands run 2026-11-28 on HEAD `3ad0f0f`; no code changed.

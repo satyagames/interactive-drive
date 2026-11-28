@@ -138,6 +138,205 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   drafted (`docs/pursuit-arena/handover-message.md`, not sent). QA §8 has the S6 rows and a human-checks table.
   Stale items listed for the owner, nothing deleted.
 
+- 2026-11-28: **F1 (doc 15) done, measure only**: see "Baseline F1 2026-11-28" below. Headline: draw calls are worse
+  than S5 said once the camera is really at each position (worst **182**, **33** of 101 at ≥ 150, 5 of 13 district
+  views fail); Rapier's inline WASM is **73 %** of the JS gzip; Lighthouse mobile perf 47, a11y 100; FXAA prints a
+  shader warning on medium/low. No code changed.
+
+## Baseline F1 2026-11-28
+Doc 15 F1, HEAD `e41bae2`, clean tree. Measured only, no fixes. Machine: this dev PC (RTX 4080 SUPER, Chrome 155
+headless with the real GPU through ANGLE D3D11, `EXT_disjoint_timer_query_webgl2` available), **not** the 2020 iGPU
+laptop. Throwaway scripts lived in the session scratchpad (a CDP harness, a sourcemap analyser, Lighthouse 13.6.0
+installed there); nothing was added to `package.json`.
+
+**Method warning (new).** The QA "Re-running" sweep snippet waits 250 ms per position and assumes frames run. In the
+desktop app's hidden Browser pane requestAnimationFrame ran at **2.3 fps**, so the camera was still at the *previous*
+position when `render()` was called (checked: car at (44, 44), camera at (-26, 18, 133), the previous point's view).
+The S5 numbers (worst 175, 27 ≥ 150) came from the same snippet and may carry the same lag. This run waited until the
+camera had stopped moving (5 still frames) in headless Chrome at ~85 fps, with the car's rotation reset each time.
+
+### 1. Build (`npm run build`, Vite 8.3.0, 129 modules, 644 ms)
+| File | Raw | Gzip |
+|---|---:|---:|
+| `assets/index-B1iWd5g9.js` (the only JS chunk) | 3,943.00 kB | 1,426.62 kB |
+| `assets/index-lgKw6QDm.css` | 22.18 kB | 5.10 kB |
+| `index.html` | 8.56 kB | 2.86 kB |
+| `build-info.json` | 0.10 kB | 0.10 kB |
+
+What is in the one JS file (sourcemap build into the scratchpad, bytes attributed per source; "gzip alone" is each
+group compressed on its own, so the column doesn't add up to the bundle):
+| Group | Raw | Share | Gzip alone |
+|---|---:|---:|---:|
+| `@dimforge/rapier3d-compat` `rapier.mjs` | 2,785.6 kB | 72.3 % | 1,051.3 kB |
+| of which: one base64 string (the inline WASM, 2,021 kB decoded) | 2,694.9 kB | 68.4 % | 1,047.0 kB |
+| three core (`three.core.js` 245 kB + `three.module.js` 197 kB) | 441.8 kB | 11.5 % | 119.3 kB |
+| three/examples (SMAAPass 46 kB, GLTFLoader 43 kB, DRACOLoader 7 kB, UnrealBloom 6 kB, …) | 115.4 kB | 3.0 % | 53.8 kB |
+| our `src/` (showcase 41, vfx 24, world 23, debug 21, content 21, audio 20, ui 19, game 16, vehicle 13, …) | 233 kB | 5.9 % | ~95 kB |
+| lil-gui (debug panel, shipped in production) | 18.7 kB | 0.5 % | 4.6 kB |
+| unmapped (inlined `arena.seed.json` 72 kB + `ui.json` 15 kB, bundler glue) | 250.8 kB | 6.4 % | — |
+Everything except the base64 WASM: 1,247.8 kB raw, **358 kB gzip**. Excluding three as well, our code + content +
+lil-gui is roughly 140–150 kB gzip, so the "≤ 300 KB excluding three and physics" aim is already met; the 1.43 MB is
+Rapier's WASM shipped as base64 text inside JS (≈ 33 % larger than the binary, parsed as a JS string on the main thread).
+`src/debug/*` and lil-gui are imported statically by `src/main.js:15–24`, so production carries ~40 kB of debug tools.
+
+### 2. Runtime: 13 district views and 3 bookmarks (dev server, 1024 × 768, scene render only for calls/tris)
+Car at the district centre (doc 02 coordinates; LD-C used "4 m inside the gateway", so its numbers are not
+comparable), rotation reset, default iso camera, every district revealed. Bookmarks (★): RFP Gate = `spawn_rfp_gate`
+(0, 112), HQ plaza = (0, 14), R&R Arena = district centre (90.9, -52.5). GPU = timer query, mean of 20 renders:
+"scene" is `renderer.render`, "frame" is the full post chain (`post.render`). Tiers applied as `applyQualityTier` does.
+Draw calls split: world · car · area triggers · showcase · rest (markers, sky, floor, shadows, glow).
+
+| View | Calls high / low | Tris high / low | Tex | Geo | GPU scene ms h / l | GPU frame ms h / l | Split (high) | fps h / l |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| hq | 148 / 148 | 114.2k / 109.4k | 45 | 188 | 0.36 / 0.36 | 0.75 / 0.38 | 107 · 20 · 3 · 12 · 7 | |
+| rfp_gate | **160** / 160 | 110.1k / 105.8k | 45 | 192 | 0.41 / 0.41 | 0.59 / 0.44 | 108 · 20 · 13 · 12 · 8 | |
+| audit | 130 / 130 | 104.4k / 102.5k | 45 | 195 | 0.33 / 0.41 | 0.61 / 0.26 | 88 · 20 · 3 · 12 · 8 | |
+| tax | 141 / 141 | 107.6k / 106.8k | 46 | 217 | 0.39 / 0.31 | 0.61 / 0.32 | 96 · 20 · 6 · 12 · 8 | |
+| consulting | **160** / 160 | 109.8k / 106.0k | 47 | 229 | 0.39 / 0.38 | 0.74 / 0.42 | 118 · 20 · 3 · 12 · 8 | |
+| pace | **181** / 181 | 115.0k / 107.9k | 48 | 245 | 0.41 / 0.40 | 0.66 / 0.45 | 132 · 20 · 10 · 12 · 8 | |
+| studio | **165** / 165 | 108.3k / 107.8k | 49 | 259 | 0.38 / 0.37 | 0.58 / 0.48 | 122 · 20 · 4 · 12 · 8 | |
+| catalyst | 139 / 139 | 103.4k / 103.2k | 49 | 271 | 0.40 / 0.39 | 0.56 / 0.30 | 95 · 20 · 5 · 12 · 8 | |
+| innovation | 123 / 123 | 102.8k / 102.6k | 50 | 278 | 0.36 / 0.36 | 0.57 / 0.27 | 80 · 20 · 4 · 12 · 8 | |
+| rnr | 135 / 135 | 106.3k / 104.3k | 52 | 296 | 0.41 / 0.41 | 0.59 / 0.31 | 93 · 20 · 3 · 12 · 8 | |
+| lnd | **165** / 165 | 109.0k / 105.1k | 54 | 314 | 0.40 / 0.40 | 0.60 / 0.32 | 122 · 20 · 4 · 12 · 8 | |
+| toolkit | 133 / 133 | 101.6k / 100.6k | 54 | 324 | 0.36 / 0.37 | 0.61 / 0.31 | 90 · 20 · 4 · 12 · 8 | |
+| culture | 119 / 119 | 100.5k / 100.4k | 54 | 326 | 0.37 / 0.42 | 0.73 / 0.34 | 76 · 20 · 4 · 12 · 8 | |
+| ★ RFP Gate | **152** / 152 | 108.6k / 101.2k | 54 | 330 | 0.30 / 0.40 | 0.77 / 0.38 | 101 · 20 · 12 · 12 · 8 | 85 / 85 |
+| ★ HQ plaza | **153** / 152 | 112.0k / 107.8k | 54 | 330 | 0.48 / 0.41 | 0.87 / 0.44 | 108 · 20 · 5 · 12 · 8 | 84 / 85 |
+| ★ R&R Arena | 135 / 134 | 106.2k / 104.3k | 54 | 335 | 0.38 / 0.33 | 0.99 / 0.52 | 93 · 20 · 3 · 12 · 8 | 85 / 85 |
+
+- Tier changes triangles (LOD distance) and post cost, **not draw calls**: low saves 0–7k triangles and ~0.3 ms of GPU
+  frame on this GPU, zero calls. Draw calls are the budget that fails, and no tier helps it.
+- 5 of 13 district views and 2 of 3 bookmarks are ≥ 150 on high tier (F3's gate will fail on these).
+- GPU is far inside budget here (< 1 ms a frame); fps 84–85 is headless Chrome's cap, not the GPU. The 2020 iGPU is
+  still unmeasured.
+- Textures 45 → 54 and geometries 188 → 335 over the 16 views: first visits create them (labels, LOD twins); see §4
+  for whether they keep growing.
+
+**101-position sweep, high tier** (22 m grid within 125 m, camera settled): worst **182**, median 139, p90 164, min
+101; **33** positions ≥ 150 (S5: worst 175, 27); triangles worst 116.8k (budget 250k, pass). Every position ≥ 150,
+with the world calls and the three districts adding most besides the always-on ones:
+
+(22, 44) 182 [world 135, triggers 9: pace 18, hq 16, tax 12]; (0, 44) 179 [131, 10: hq 17, studio 15, catalyst 13];
+(22, 22) 178 [135, 5: hq 17, tax 15, pace 15]; (44, 22) 176 [132, 6: tax 17, hq 16, consulting 15];
+(44, 44) 176 [131, 7: pace 17, tax 13, consulting 13]; (-22, 22) 172 [129, 5: catalyst 19, audit 17, hq 15];
+(22, 88) 170 [119, 13: studio 20, rfp_gate 18, pace 18]; (66, 44) 169 [125, 6: consulting 18, pace 16, lnd 12];
+(44, 66) 165 [117, 10: pace 19, studio 13, tax 10]; (66, 66) 164 [120, 6: pace 18, consulting 15, lnd 11];
+(88, 44) 164 [121, 4: consulting 19, lnd 18, rnr 13]; (88, 66) 164 [120, 6: lnd 18, pace 17, consulting 14];
+(-44, 66) 163 [119, 6: studio 23, toolkit 18, catalyst 14]; (66, 0) 163 [122, 3: consulting 20, tax 18, audit 13];
+(-44, 44) 162 [122, 2: studio 21, catalyst 19, culture 13]; (44, 0) 162 [120, 4: tax 18, consulting 17, audit 17];
+(-22, 88) 161 [120, 3: studio 23, rfp_gate 19, toolkit 13]; (-22, 44) 160 [120, 2: audit 17, studio 16, catalyst 16];
+(22, -22) 160 [117, 5: tax 17, audit 17, culture 14]; (22, 110) 160 [111, 11: rfp_gate 22, pace 18, studio 14];
+(88, 0) 159 [117, 4: rnr 21, consulting 17, tax 15]; (88, 22) 158 [115, 5: consulting 20, rnr 14, tax 11];
+(44, -22) 157 [114, 5: tax 19, audit 17, consulting 13]; (44, 88) 157 [109, 10: pace 18, studio 15, rfp_gate 14];
+(66, 88) 157 [111, 8: pace 18, studio 12, consulting 11]; (0, -44) 155 [110, 7: innovation 18, audit 18, tax 11];
+(66, -22) 155 [115, 2: tax 19, audit 16, rnr 14]; (44, 110) 154 [107, 9: rfp_gate 20, pace 18, studio 11];
+(88, -22) 154 [111, 5: rnr 24, tax 18, audit 9]; (88, 88) 154 [111, 5: lnd 17, pace 17, consulting 10];
+(0, 110) 153 [102, 13: rfp_gate 22, studio 16, toolkit 9]; (22, -44) 152 [105, 9: tax 17, audit 17, innovation 14];
+(66, 22) 152 [111, 3: consulting 19, tax 14, hq 9].
+
+**What draws them** (per-object trace of `renderBufferDirect` at (88, -22), plus the split above):
+- **~66 calls are drawn at every position**, whatever is in view: the cart **20** (`cart_body`, `_rollbar`, `_lamps`,
+  `_seats`, `_trim`, 4 × `wheel_*` + 4 × `wheel_*_hub`, 3 antenna parts, 4 `light_*`, 1 unnamed MeshBasicMaterial);
+  base **14** (one merged static mesh per material, the ground, and instanced trees/lamps/collectables whose instance
+  bounds span the arena); the RFP Gate's **12** dynamic letter/cone batches (`rfp_gate:dyn:letter-*`, `cone`:
+  `frustumCulled = false`, `src/world/dynamicProps.js:72`) seen even from (88, -22), 120 m away; showcase **12**
+  (mascots 10, `src/showcase/mascots.js:68`; champion plates/posts 2, `src/showcase/champions.js:70,74`, all
+  `frustumCulled = false`); sky, floor-outer, blob and car shadows, glow, fence, floor labels **~8**.
+- **The iso camera sees 5–8 districts at once** from most points (each district is 15–24 calls: one merged mesh per
+  material plus its own batches), e.g. (22, 44) draws pace, hq, tax, rfp_gate, base and more.
+- **Area triggers are one draw call each** (`src/world/areas.js`, one ShaderMaterial mesh per area): up to 13 at the
+  RFP Gate (Decade Drive `year_1…8`, gate pads).
+
+### 3. First load (production build via `vite preview`, cold cache, cache disabled, headless Chrome)
+| Network | Start enabled | DOMContentLoaded | load | Before Start | Within 15 s |
+|---|---:|---:|---:|---|---|
+| Fast 4G (9 Mbps down, 1.5 up, 60 ms RTT) | **6.46 s** | 1.60 s | 2.35 s | 46 files, 7.99 MB raw / 5.37 MB on the wire | 54 files, **9.17 MB raw** / 6.58 MB wire |
+| unthrottled (localhost) | 0.97 s | 0.33 s | 0.36 s | same 46 files | same 54 |
+`vite preview` gzips JS/CSS/JSON (1.41 MB for the bundle on the wire); the offline share servers don't, so a
+recipient reads raw bytes. Budget: 9.17 MB raw < 10 MB **pass** (S5 8.74 MB; the 0.43 MB gap is the outer ring
+counted here, as on fast 4G 8 files (outer-ring GLBs/bakes) arrive after Start). Largest: JS 3.94 MB, HQ bake 0.44 MB,
+Draco decoder 0.29 MB, `district_base.glb` 0.22 MB. 0 HTTP errors, 0 console messages. "Time to interactive" here =
+Start enabled; Lighthouse's TTI is below.
+
+### 4. Console and leaks (dev server, headless, GPU)
+- **On load** (high tier, default): no errors, no warnings (only Vite's debug lines).
+- **Medium and low tier on load** (`?quality=medium|low`, production build): one warning, `THREE.WebGLProgram:
+  Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration` (FXAA,
+  the medium/low AA mode, compiled by ANGLE D3D11). High tier (SMAA) prints none.
+- **After 2 minutes of driving** (W held, A/D alternating every 2.5 s, Shift bursts, a respawn every 20 s): 0 errors,
+  0 warnings, 0 messages.
+- **10-minute district loop** (11 laps over the 14 spawns, 2.5 s of W at each; GC forced before every sample): only
+  22 `[trigger] entered …` dev logs, 0 warnings/errors. No leak:
+
+  | Sample | t (s) | Geometries | Textures | Programs | Scene objects | JS heap MB |
+  |---|---:|---:|---:|---:|---:|---:|
+  | after Start | 0 | 94 | 33 | 31 | 538 | 39.5 |
+  | after 2 min drive | 121 | 134 | 36 | 33 | 538 | 40.6 |
+  | lap 1 | 174 | 313 | 53 | 37 | 538 | 41.4 |
+  | lap 2 | 229 | 322 | 53 | 37 | 538 | 38.6 |
+  | laps 3–11 | 284–722 | 322 | 53 | 37 | 538 | 38.7–38.8 |
+
+  The growth up to lap 2 is first visits (labels, LOD twins, district reveals), then flat for 8 minutes. fps at the
+  end 85 (p99 11.9 ms, headless cap). Nothing is ever disposed either (doc 15 F4.4 "dispose on unload" has no unload
+  to hook yet: all 15 districts stay resident).
+
+### 5. Lighthouse 13.6.0 (production build via `vite preview`, headless, default throttling)
+| | Performance | Accessibility | Best practices | SEO |
+|---|---:|---:|---:|---:|
+| Mobile | **47** | 100 | 100 | 82 |
+| Desktop | 80 | 100 | 100 | 82 |
+Mobile: FCP 0.8 s, LCP 8.5 s, TBT 1,790 ms, Speed Index 3.4 s, TTI 10.0 s, CLS 0.014, JS boot-up 4.0 s, 6,423 KiB
+transferred, "unused JavaScript" 178 KiB. Desktop: FCP 0.2 s, LCP 1.5 s, TBT 350 ms, TTI 1.9 s. SEO fails: no
+`<meta name="description">` in `index.html`, and `robots.txt` (the preview server answers it with index.html, so
+Lighthouse finds "140 errors"; no robots.txt exists). This was the load screen only; QA §6's per-screen a11y flow was
+not re-run.
+
+### 6. Code
+- **JS vs TS**: 102 JS modules in `src/`, 11 `.mjs` tools/scripts, **0 TS**; no `tsconfig.json` or `jsconfig.json`.
+- **Modules over 400 lines**: `src/config.js` 1,289; `src/debug/navTest.js` 1,141; `src/main.js` 612;
+  `src/camera/isoFollowCamera.js` 553; `src/vfx/index.js` 497; `tools/generate-matcaps.mjs` 487;
+  `src/vehicle/simVehicle.js` 486; `src/debug/audioTest.js` 438; `src/world/areaMarkers.js` 420.
+- **WebGPU migration surface**:
+  - `onBeforeCompile` patches (3): `src/render/materials.js:175` (matcap effects, every world material),
+    `src/render/floorGradient.js:93` (ground), `src/showcase/labels.js:212` (atlas rect + reveal).
+  - `ShaderMaterial` (11): `src/render/sky.js`, `src/world/areas.js`, `src/world/areaMarkers.js` (fence, labels),
+    `src/vfx/{particles,fireworks,ribbon,speedLines,portal}.js`, `src/vfx/stamp.js` (2).
+  - `EffectComposer` chains (2): `src/render/post.js:119` (RenderPass, UnrealBloomPass, SMAAPass/FXAA, 2 × TiltShift
+    ShaderPass, Glow ShaderPass, Vignette ShaderPass, OutputPass, MSAA `WebGLRenderTarget`) and
+    `src/debug/benchmark.js:154` (debug only).
+- **TODO / FIXME / HACK / XXX**: none in `src/`, `tools/`, `scripts/`, `blender/scripts/`.
+- **Files doc 15 expects**: `docs/memory/assets.md` missing, `docs/memory/design-system.md` missing, `GEMINI.md`
+  missing, `tsconfig.json` missing.
+
+### 7. Ranked defects (F1)
+**Blocker** (fails a CLAUDE.md rule 5 budget)
+1. Draw calls over 150: worst 182, 33 of 101 positions, 5 of 13 district views (pace 181, studio 165, lnd 165,
+   rfp_gate 160, consulting 160) and the RFP Gate / HQ plaza bookmarks. Causes: ~66 always-drawn calls (cart 20 in
+   `public/models/cart.glb` via `src/vehicle/arcadeVehicle.js`; never-culled batches in `src/world/dynamicProps.js:72`,
+   `src/showcase/mascots.js:68`, `src/showcase/champions.js:70,74`; arena-wide instanced base props), one call per area
+   trigger (`src/world/areas.js`), and 5–8 districts in the iso frustum at once. (F4.1)
+
+**Major**
+2. JS bundle 1.43 MB gzip, one chunk; 73 % is Rapier's WASM inlined as base64 (`@dimforge/rapier3d-compat`,
+   `src/core/physics.js`). Lighthouse mobile perf 47 (TBT 1.8 s, LCP 8.5 s, boot-up 4.0 s). (F4.2)
+3. The QA "Re-running" sweep snippet (`docs/pursuit-arena/QA-checklist.md`) can measure the previous position's view
+   when frames are throttled; S5's 175 / 27 are suspect and QA §7 understates the debt. (F3 should own the sweep.)
+4. Console warning on medium and low tiers (FXAA X3595 under ANGLE D3D11, `src/render/post.js` FXAA pass): breaks
+   "no console warnings" on two of three tiers.
+5. Nav test F7:toolkit (a Red Tape Wall brick 2.217 m from home after a reset; F0, not re-run here):
+   `src/showcase/resetPads.js`, `src/world/dynamicProps.js`.
+6. Doc 15 F2 files missing: `docs/memory/assets.md`, `docs/memory/design-system.md`, `GEMINI.md`.
+
+**Minor**
+7. Debug tools and lil-gui ship in production (~40 kB raw, static imports `src/main.js:15–24`).
+8. No KTX2 / meshopt; Draco decoder (0.29 MB) is on the first-load path.
+9. SEO 82: no meta description in `index.html`; no `robots.txt` (internal audience, so low priority).
+10. Over-400-line modules (list in §6), led by `src/config.js` 1,289 and `src/debug/navTest.js` 1,141; 0 % TypeScript.
+11. Fast 4G: Start appears at 6.5 s, the outer ring (8 files) still streams after Start (fine by design, but the
+    S5 note "finishes before Start" holds only on a fast link).
+12. Low tier saves no draw calls (`src/config.js` `qualityTiers`), only triangles and post cost.
+
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
 into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh
@@ -216,7 +415,7 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 15: the owner answers its three decisions (budget text, GitHub privacy/history, audience), then F1 (ground-truth
+0. Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.
