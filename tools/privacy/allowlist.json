@@ -1,0 +1,25 @@
+{
+  "$comment": "Privacy allow-list for tools/privacy-scan.mjs. Only \"status\": \"approved\" counts; \"proposed\" still fails the scan. Approvals are the release owner's, recorded in docs/memory/privacy-status.md with a date. Never add a personal address here: approve the document that contains it instead (documents), or remove it from the content.",
+  "audience": "internal",
+  "emails": {
+    "ushydtrhelpdesk@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (Hyderabad helpdesk)" },
+    "usauditpursuitcop@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (Audit pursuit community)" },
+    "usadvisorypursuitcop@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (Advisory pursuit community)" },
+    "ustaxpursuitcoe@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (Tax pursuit COE)" },
+    "usconsultingpursuitcop@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (Consulting pursuit community)" },
+    "uspursuitwritersnetwork@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (writers network)" },
+    "usipursuitresearch@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (USI pursuit research)" },
+    "rfaresearch@deloitte.com": { "status": "proposed", "where": "toolkit_3 links, Toolkit signposts", "basis": "team mailbox (RFA research)" },
+    "usofficeofgenerativeai@deloitte.com": { "status": "proposed", "where": "13 Intelligence Update PDFs", "basis": "function mailbox" },
+    "expensecompliance@deloitte.com": { "status": "proposed", "where": "FY26 time and expense guide PDF", "basis": "function mailbox" },
+    "timecompliance@deloitte.com": { "status": "proposed", "where": "FY26 time and expense guide PDF", "basis": "function mailbox" },
+    "usicmglearning@deloitte.com": { "status": "proposed", "where": "PY27 bare-minimum guidelines PDF", "basis": "function mailbox" }
+  },
+  "nameFiles": {
+    "assets/index-*.js": { "status": "proposed", "basis": "rosters (103 names + designations), leadership (5), champions (20), HQ leader: shown to internal reviewers as on the internal 2D site" },
+    "content/docs/pcoe-guidance-*.pdf": { "status": "proposed", "basis": "internal guidance as published: contacts named" }
+  },
+  "documents": {
+    "content/docs/intelligence-update-*.pdf": { "status": "proposed", "basis": "internal newsletter as published to the same audience; names its editors/contributors and has 4 personal business contacts in its links (full build only, excluded from --lite)" }
+  }
+}

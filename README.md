@@ -29,6 +29,8 @@ npm run probe:feel # arcade car vs docs/pursuit-arena/07-feel-targets.md (Node, 
 npm run content:check # validate content/*.json against their schemas
 npm run content:exhibits # rebuild the seed's `exhibits` from docs/content-backup/data (after a site re-import)
 npm run test:serve # both offline servers' self-tests, and that they answer identically
+npm run privacy:scan # emails, phone numbers and listed names in dist/ vs tools/privacy/allowlist.json (needs pdftotext)
+npm run test:privacy # the scan against synthetic fixtures
 ```
 
 On Windows the dev server **polls** for file changes (`vite.config.js`):

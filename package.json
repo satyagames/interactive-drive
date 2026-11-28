@@ -10,6 +10,8 @@
     "package:share": "node scripts/package-share.mjs",
     "package:clean": "node scripts/package-share.mjs --clean",
     "test:serve": "node tests/serve-parity.mjs",
+    "test:privacy": "node tests/privacy-scan.mjs",
+    "privacy:scan": "node tools/privacy-scan.mjs",
     "probe:feel": "node tools/feel-probe.mjs",
     "content:check": "node tools/content-check.mjs",
     "content:exhibits": "node tools/site-export/build-exhibits.mjs",
