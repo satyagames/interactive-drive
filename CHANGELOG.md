@@ -2,6 +2,27 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## S2 — Offline server hardening (2026-11-28)
+
+Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S0–S2 (S0 measurements in `docs/memory/progress.md`).
+
+- **S1**: stale `pursuit-arena-share/`, its zip and the tracked `dist.zip` deleted; every `*.zip` ignored; the zip is
+  now `pursuit-arena-share-<yyyymmdd>-<shortsha>[-dirty].zip` (one at a time); `npm run package:clean`.
+- **Servers** (`scripts/launchers/serve.py`, `serve.mjs`, rewritten to one spec): one 28-entry MIME table (adds
+  webp, pdf, woff/woff2, ktx2, basis, gltf/bin, ogg/mp3/wav, webm/mp4, txt, ico, map, jpeg); `nosniff` and
+  `Cache-Control: no-cache` on every response; GET/HEAD only (405 otherwise); single byte ranges (206, 416);
+  strict decoding (malformed `%` or invalid UTF-8 → 400, the Node server used to crash); dot-only segments,
+  backslashes and `:` → 403; folders without `index.html` → 404 (Python used to list them); the browser-open
+  fallback prints the address. Python skips the reverse-DNS lookup at bind and needs 3.7+.
+- **`--selftest`** on each (56 cases on generated sample files) and **`npm run test:serve`**
+  (`tests/serve-parity.mjs`): both pass and give identical answers; a planted MIME mismatch fails it.
+- **Checks**: from an unzipped package in a path with spaces, `ü` and CJK: every S0 row correct on both servers,
+  50 parallel requests fine; headless Chrome with off-machine requests blocked: boot ~0.85 s, drive, five panels,
+  14 gallery webp images with `nosniff`, PDF opens in the viewer on both (Node used to download it); 0 off-machine
+  requests, 0 app errors. `probe:feel` 19/19, `content:check` OK, build unchanged (`index-CGnMvj6d.js`).
+- **Not done**: launchers untouched and not re-run by double-click (S6); Mac and Firefox (by hand). The PDF viewer
+  asks for `/favicon.ico` (404, one console line): decide in S3 whether the gate ignores it or the build ships one.
+
 ## R2 — Reference audio micro-features (2026-11-13)
 
 Plan: `docs/pursuit-arena/11-reference-features-prompt.md` R2. Techniques and tuning numbers from folio-2019

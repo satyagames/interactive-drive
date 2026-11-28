@@ -100,6 +100,10 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   (owner's call); `*.zip` and `pursuit-arena-share*/` ignored; versioned zip name; `npm run package:clean`. README,
   AGENTS.md and the editing guide use the new name. QA §8 still quotes the old name: S5.
 
+- 2026-11-28: **S2 (doc 14) done**: both servers rewritten to one spec, `--selftest` (56 cases), `npm run
+  test:serve` parity test. Every S0 table row now correct on both; headless smoke green on both. Next: S3 waits for
+  doc 13 Q3 (lite size target); S4 before anything leaves this machine.
+
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
 into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh

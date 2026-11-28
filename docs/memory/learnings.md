@@ -45,3 +45,10 @@
 - Debug tests that respawn the car "where it was" must flatten y, or back-to-back runs stack the drop height.
 - A trusted click (the browser tool's own click, not `element.click()`) is what unlocks the AudioContext;
   OfflineAudioContext renders the mixer chain with no gesture at all, which is how clipping is measured.
+- Share servers (2026-11-28): Chrome shows `.webp` served as `application/octet-stream` only because it sniffs; with
+  `nosniff` every picture would break, so the MIME table and `nosniff` must change together. Python's
+  `SimpleHTTPRequestHandler` falls back to the OS registry on Windows (pdf right, webp wrong on 3.11), so its answers
+  differ per machine: the servers now use only their own table. Headless Chrome downloads a PDF served as
+  octet-stream instead of opening it, and its PDF viewer always asks for `/favicon.ico`.
+- PDF privacy scans: `pdftotext` misses addresses that live only in link annotations (`mailto:`); 16 of 19 packaged
+  PDFs have them. Decompress the streams (or read annotations) too. MSYS `pdftotext` can't open non-ASCII paths.

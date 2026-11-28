@@ -28,6 +28,7 @@ npm run serve:dist # same thing, spelled out for anyone just here to demo it
 npm run probe:feel # arcade car vs docs/pursuit-arena/07-feel-targets.md (Node, no browser)
 npm run content:check # validate content/*.json against their schemas
 npm run content:exhibits # rebuild the seed's `exhibits` from docs/content-backup/data (after a site re-import)
+npm run test:serve # both offline servers' self-tests, and that they answer identically
 ```
 
 On Windows the dev server **polls** for file changes (`vite.config.js`):
@@ -66,8 +67,14 @@ fetches its 3D files, which browsers refuse from a bare `file://` page, so a
   [`serve.py`](scripts/launchers/serve.py) (Python 3) or
   [`serve.mjs`](scripts/launchers/serve.mjs) (Node.js). Neither needs any
   packages; both serve the folder on `127.0.0.1` (this computer only) on a
-  free port, with fixed MIME types, and open the browser. Nothing is
-  downloaded and nothing is exposed to the network.
+  free port and open the browser. Nothing is downloaded and nothing is
+  exposed to the network. They behave identically: the same fixed MIME table
+  (including `.webp`, `.pdf`, fonts, `.ktx2` and audio), `nosniff` and
+  `no-cache` on every answer (a reload never shows an old build), GET/HEAD
+  and single byte ranges, 400 for malformed URLs, 403 for anything that tries
+  to leave the folder, and no folder listings. If the browser can't be opened
+  the window prints the address to open. `--selftest` on either checks it
+  against sample files; `npm run test:serve` runs both and diffs them.
 - **`pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`**: `share/` zipped, ready to attach or drop in
   a shared folder. The name says which build it is: the date and the commit,
   plus `-dirty` if there were uncommitted changes (e.g.
