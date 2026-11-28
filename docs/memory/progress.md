@@ -126,7 +126,8 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   (**worst 175**, median 138; 27 positions at 150 or more; Phase 11 worst 117), first load **8.74 MB** raw / 4.74 MB
   gzipped (outer ring included, it finishes before Start). Commit `3282788` ("g2", the R3 candidate) is an ancestor of
   `08dbea9`, so its work and its nav-test rows are in today's packages; whether it is "R3" is still unconfirmed
-  (no CHANGELOG entry names it). Next: S6; the draw calls and F7:toolkit are Dev items.
+  (no CHANGELOG entry names it). Next: S6; the draw calls and F7:toolkit are Dev items. Owner, same day: CLAUDE.md's 10 MB / 150 is the
+  budget (QA §7 now shows only those; draw calls fail it, first load passes).
 
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
@@ -201,7 +202,7 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - Content-editing guide §6: same unzip step; it doesn't say the package is internal-only or that it now runs ~17 MB.
 - QA §8: header "Phase 11 (2026-10-25)"; "9.3 MB / 4.9 MB" (now 21.6 / 16.6); "Runs offline ✅" evidence is from
   `fae80fd`, not HEAD. QA elsewhere: "40 still placeholder" (23). "First load < 10 MB" and "< 150 draw calls" match
-  CLAUDE.md rule 5; **doc 14 says the rules are 5 MB / < 100, which contradicts CLAUDE.md** (owner to decide).
+  CLAUDE.md rule 5; **doc 14 says the rules are 5 MB / < 100, which contradicts CLAUDE.md** (owner to decide; decided 2026-11-28: CLAUDE.md's 10 MB / 150).
   First load was not measured in S0.
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 

@@ -113,8 +113,8 @@ photos of identifiable colleagues, internal PDFs and team mailboxes. All of that
 audience as the internal 2D site (privacy-status.md, A–D). Anything wider (other teams, clients, public hosting)
 needs a new approval in privacy-status.md, a counts-only roster mode, and the COE's confirmation for the photos.
 
-## 2026-11-28 — Two budget sets shown side by side until the owner picks one
-CLAUDE.md rule 5 says first load < 10 MB and < 150 draw calls; doc 14 S5 calls "≤ 5 MB, < 100" the project rules.
-QA §7 shows today's number against both rather than choosing, because picking either would quietly pass or fail
-the build on a question that is the release owner's. Today the build fails both draw-call limits (worst 175) and
-meets only the 10 MB first-load limit (8.74 MB).
+## 2026-11-28 — Performance limits are CLAUDE.md rule 5 (10 MB / 150 draw calls)
+CLAUDE.md rule 5 says first load < 10 MB, < 150 draw calls and < 250k triangles; doc 14 S5 called "≤ 5 MB, < 100" the
+project rules. S5 first showed both in QA §7; the release owner then chose CLAUDE.md's (same day). Doc 14's figures
+are not a rule. Against them today: first load 8.74 MB passes; draw calls fail (worst 175 of 101 positions, 27 at
+150 or more); triangles pass (116k).

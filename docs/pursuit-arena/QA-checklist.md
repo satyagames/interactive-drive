@@ -84,18 +84,18 @@ How to re-run the automated parts: see "Re-running" at the end.
 
 ## 7. Performance budgets (rule 5)
 
-Two sets of limits are on record and they disagree: CLAUDE.md rule 5 says first load under 10 MB and under 150 draw
-calls; doc 14 (S5) says "≤ 5 MB first load, < 100 draw calls". Both are shown until the **release owner** decides
-which is the rule. Measured 2026-11-28 on commit `08dbea9`.
+Limits are CLAUDE.md rule 5: first load < 10 MB, < 150 draw calls and < 250k triangles in view. The release owner
+confirmed on 2026-11-28 that these are the rule (doc 14's "≤ 5 MB, < 100" is not). Measured 2026-11-28 on commit
+`08dbea9`.
 
-| Check | Current | CLAUDE.md limit | Doc 14 limit | Evidence |
-|---|---|---|---|---|
-| First load (everything fetched before Start can be pressed) | **8.74 MB** raw, 4.74 MB gzipped, 54 files | < 10 MB ✅ | ≤ 5 MB ❌ (raw) | Full package served by `serve.mjs`, headless Chrome, cache off, bytes per file from the CDP network log. The outer ring now finishes streaming before Start appears (Phase 10: 7.8 MB, then 1.2 MB after). Station pictures and PDFs load only when opened. The offline servers don't compress, so raw is what a recipient's browser reads. Largest: JS bundle 3.94 MB, HQ AO bake 0.44 MB, Draco decoder 0.29 MB |
-| Draw calls in view, worst of 101 positions | **175** (median 138) | < 150 ❌ (27 of 101 positions at 150 or more) | < 100 ❌ (all 101) | Dev build, High tier, 1024 × 768, every district revealed, the car placed on a 22 m grid within 125 m of the centre, camera recentred, one `renderer.render(scene, camera)` per position (post-processing passes not counted). Worst at (44, 44): world 129, car 20, exhibits 12, area triggers 7, the rest 7. Phase 11: worst 117; LD-C (13 views): 142. **Dev** |
-| Triangles in view, worst of 101 | 116k (median 105k) | < 250k ✅ | — | Same sweep |
-| VFX < 1 ms, no GC spikes > 2 ms | — | ✅ | — | Phase 7 measurements (not re-run) |
-| Dynamic bodies sleep when idle | — | ✅ | — | Phase 7 (not re-run); see the F7:toolkit row in §4 |
-| 60 fps on the 2020 integrated-GPU laptop | — | ⏳ | — | **QA-laptop** (§5) |
+| Check | Status | Current vs limit | Evidence |
+|---|---|---|---|
+| First load (everything fetched before Start can be pressed) | ✅ | **8.74 MB** raw (4.74 MB gzipped, 54 files) vs < 10 MB | Full package served by `serve.mjs`, headless Chrome, cache off, bytes per file from the CDP network log. The outer ring now finishes streaming before Start appears (Phase 10: 7.8 MB, then 1.2 MB after). Station pictures and PDFs load only when opened. The offline servers don't compress, so raw is what a recipient's browser reads. Largest: JS bundle 3.94 MB, HQ AO bake 0.44 MB, Draco decoder 0.29 MB |
+| Draw calls in view, worst of 101 positions | ❌ | **175** (median 138) vs < 150; 27 of 101 positions at 150 or more | Dev build, High tier, 1024 × 768, every district revealed, the car placed on a 22 m grid within 125 m of the centre, camera recentred, one `renderer.render(scene, camera)` per position (post-processing passes not counted). Worst at (44, 44): world 129, car 20, exhibits 12, area triggers 7, the rest 7. Phase 11: worst 117; LD-C (13 views): 142. **Dev** |
+| Triangles in view, worst of 101 | ✅ | 116k (median 105k) vs < 250k | Same sweep |
+| VFX < 1 ms, no GC spikes > 2 ms | ✅ | — | Phase 7 measurements (not re-run) |
+| Dynamic bodies sleep when idle | ✅ | — | Phase 7 (not re-run); see the F7:toolkit row in §4 |
+| 60 fps on the 2020 integrated-GPU laptop | ⏳ | — | **QA-laptop** (§5) |
 
 ## 8. Offline share package
 
@@ -124,9 +124,9 @@ packager's own report (`share/<variant>/package-report.txt`), which reruns all o
 3. **QA-laptop**: frame rate on the target laptop, per quality tier.
 4. **QA-Mac**: Safari, iOS Safari, VoiceOver, the Mac launcher, real touch.
 5. **QA-Android**: Android Chrome, real touch.
-6. **Dev**: draw calls over budget (worst 175, §7); the Toolkit reset pad leaves a prop 2.2 m off home (nav test F7:toolkit, §4); gamepad menu navigation; KTX2 textures once `toktx` is installed (JPEG bakes are within budget meanwhile); Firefox pass; NVDA pass; real audio files (`public/audio/MANIFEST.md`) once supplied.
+6. **Dev**: draw calls over the 150 budget (worst 175, §7); the Toolkit reset pad leaves a prop 2.2 m off home (nav test F7:toolkit, §4); gamepad menu navigation; KTX2 textures once `toktx` is installed (JPEG bakes are within budget meanwhile); Firefox pass; NVDA pass; real audio files (`public/audio/MANIFEST.md`) once supplied.
 7. **Dev + COE**: the placeholder theme and sounds are synthesised; replace with commissioned audio (`CREDITS.md` logs each file).
-8. **Release owner**: which performance limits are the rule, CLAUDE.md (10 MB, 150 calls) or doc 14 (5 MB, 100 calls); confirm the GitHub repository is private (`docs/memory/privacy-status.md`).
+8. **Release owner**: confirm the GitHub repository is private (`docs/memory/privacy-status.md`).
 9. **Dev (S6)**: the Windows hand-over rehearsal rows in §8.
 
 ## Re-running
