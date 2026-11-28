@@ -123,3 +123,13 @@ are not a rule. Against them today: first load 8.74 MB passes; draw calls fail (
 Its content matches doc 11 R3 item for item (fence with back.out overshoot, ENTER/TAP floor labels in one batch,
 reset pads for the wall and the pins, power4 board reveal on three boards) and its nav-test rows F1–F9 cover them.
 Logged as R3 in CHANGELOG and doc 08 rather than rewriting history. R3 is not fully green: F7:toolkit fails.
+
+## 2026-11-28 — Doc 15's three decisions (owner, before F1)
+1. **Budgets: CLAUDE.md rule 5 is the only source of truth**: first load < 10 MB, < 150 draw calls, < 250k
+   triangles in view. The claude.ai project text (5 MB / 300 KB JS / < 100 draw calls) is to be updated by the owner
+   to match; it is not a rule. JS gzip ≤ 300 KB (excluding three and physics) stays a tracked aim (F3 warns, F4
+   works towards it), not a gate.
+2. **GitHub**: `origin` is private (owner's statement) and its history needs no cleaning. Still: nothing is pushed
+   by an agent (doc 15 master prompt rule 6).
+3. **Audience: internal reviewers only.** The approvals in privacy-status.md (A–D) and the internal-only share
+   package stand; F4 does not need to strip PDFs, names or photos. A wider audience would need new approvals first.

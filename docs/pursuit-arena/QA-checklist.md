@@ -141,7 +141,7 @@ Things no script here can prove; each needs a person at a real device.
 5. **QA-Android**: Android Chrome, real touch.
 6. **Dev**: draw calls over the 150 budget (worst 175, §7); the Toolkit reset pad leaves a prop 2.2 m off home (nav test F7:toolkit, §4); gamepad menu navigation; KTX2 textures once `toktx` is installed (JPEG bakes are within budget meanwhile); Firefox pass; NVDA pass; real audio files (`public/audio/MANIFEST.md`) once supplied.
 7. **Dev + COE**: the placeholder theme and sounds are synthesised; replace with commissioned audio (`CREDITS.md` logs each file).
-8. **Release owner**: confirm the GitHub repository is private (`docs/memory/privacy-status.md`).
+8. ~~**Release owner**: confirm the GitHub repository is private~~: confirmed private, history fine (owner, 2026-11-28; `docs/memory/privacy-status.md`).
 9. **Owner**: the human checks under §8 (Explorer double-click, map drag on real hardware, R2 listening pass, R1 playtest); S6's automated Windows rows are done (F0).
 
 ## Re-running

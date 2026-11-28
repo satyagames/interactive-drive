@@ -13,8 +13,8 @@ the end with a date; `tools/privacy/allowlist.json` mirrors them (`"status": "ap
 ## Already outside this machine
 The branch `arena/phase-11` is pushed to `origin` (a personal GitHub account). Its last pushed commit already
 holds the seed with every name and designation below, the two personal addresses, all 19 PDFs and the event
-photos. **Owner (release owner): confirm the repository is private, and decide whether its history needs
-cleaning once the data decisions below are made.** Nothing in S4 pushes anything.
+photos. **Release owner, 2026-11-28 (doc 15 decision 2): the repository is private and its history does not need
+cleaning.** (Stated by the owner; not checked from here.) Nothing in S4 or F0 pushes anything.
 
 ## Inventory (runtime files only: what `npm run build` puts in `dist/`)
 | Data | Where (seed path → built file) | Count | Content status | Basis today | Open owner |
@@ -84,5 +84,5 @@ S3 (2026-11-28): every package is stamped INTERNAL in `BUILD-INFO.txt` and `READ
 forward"), and the packager refuses to run unless the allow-list's `audience` is `internal`.
 
 Still open after these: the COE supplies shared mailboxes for `innovation_4` and `toolkit_4` (whose body still says
-"click here" with no link until then); consent and team confirmation for all 103 people; the repository's
-visibility and history (see "Already outside this machine").
+"click here" with no link until then); consent and team confirmation for all 103 people. Repository visibility and history: settled 2026-11-28
+(private, no cleaning; see "Already outside this machine").
