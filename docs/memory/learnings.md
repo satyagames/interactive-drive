@@ -60,3 +60,7 @@
   the packager no longer needs its own CRC table. A smoke test must treat a folder URL (`/`) as its index.html, or it
   reports a type for "no extension". JS written through a shell heredoc turned `'\n'` into a real newline inside
   a string; the packager's build gate caught it. Edits to code go through a file or the Edit tool, not a heredoc.
+- Share packager (2026-11-28): one lite run hung for over 10 minutes inside `tools/privacy-scan.mjs` on the assembled
+  folder; the same scan run by hand on the same folder took 1.8 s, and the rerun of the whole package took 60 s. Not
+  reproduced, cause unknown. Every child step of the packager now has a 5-minute limit and fails with "stopped: no
+  result after 300 s" instead of waiting forever.

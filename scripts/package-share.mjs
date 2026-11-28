@@ -5,7 +5,7 @@
  * written if every gate passes and the unzipped copy has been seen to run.
  *
  *   npm run package:share            full package (every document)
- *   npm run package:share:lite       lite package (no Intelligence Update newsletters)
+ *   npm run package:share:lite       lite package (no PDF documents)
  *   npm run package:share -- --allow-dirty   package uncommitted work, stamped DIRTY
  *   npm run package:clean            removes share/ and every pursuit-arena-share*.zip
  *
@@ -62,13 +62,14 @@ const README = 'READ ME FIRST.txt'
 const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini'])
 
 /**
- * What a lite package leaves out, relative to dist/. Release owner's decision B,
- * 2026-11-28 (docs/memory/privacy-status.md): the 13 Intelligence Update issues
- * hold every personal address and most names in the PDFs; the other six
- * documents (guides, templates) stay. Their panel links become "not included in
- * this copy" (build-info.json `excluded`, src/content/buildInfo.js).
+ * What a lite package leaves out, relative to dist/: every PDF. Release owner,
+ * 2026-11-28 (docs/memory/privacy-status.md, decision B and its follow-up): the
+ * 13 Intelligence Update issues for privacy (every personal address in the PDFs),
+ * the six guides and templates for size (doc 14's 8 MB aim). Their panel links
+ * become "not included in this copy" (build-info.json `excluded`,
+ * src/content/buildInfo.js).
  */
-const LITE_EXCLUDE = [/^content\/docs\/intelligence-update-[^/]*\.pdf$/]
+const LITE_EXCLUDE = [/^content\/docs\/[^/]*\.pdf$/]
 
 const args = process.argv.slice(2)
 const VARIANT = args.includes('--lite') ? 'lite' : 'full'
@@ -105,11 +106,16 @@ function gate(name, ok, detail = '', more = '') {
   process.exit(1)
 }
 
+/** A step that takes longer than this is stuck (a full run is about 70 s): fail it rather than wait forever. */
+const STEP_TIMEOUT_MS = 5 * 60 * 1000
+
 /** Runs a command, capturing its output; returns { ok, out, ms }. */
 function run(cmd, cmdArgs, { shell = false } = {}) {
   const t = Date.now()
-  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, encoding: 'utf8', shell, maxBuffer: 64 * 1024 * 1024 })
-  return { ok: !r.error && r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? r.error.message : ''}`, ms: Date.now() - t }
+  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, encoding: 'utf8', shell, maxBuffer: 64 * 1024 * 1024, timeout: STEP_TIMEOUT_MS })
+  const timedOut = r.error?.code === 'ETIMEDOUT' || r.signal === 'SIGTERM'
+  const note = timedOut ? `\nstopped: no result after ${STEP_TIMEOUT_MS / 1000} s` : r.error ? r.error.message : ''
+  return { ok: !r.error && r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}${note}`, ms: Date.now() - t }
 }
 const tail = (text, n = 25) => text.trimEnd().split('\n').slice(-n).join('\n')
 
@@ -222,7 +228,7 @@ const buildInfoText = [
   'INTERNAL: for Deloitte USI Pursuits COE reviewers only. Please do not forward.',
   '',
   `Version          ${version}`,
-  `Variant          ${VARIANT}${VARIANT === 'lite' ? ' (Intelligence Update newsletters left out)' : ''}`,
+  `Variant          ${VARIANT}${VARIANT === 'lite' ? ' (PDF documents left out)' : ''}`,
   `Built            ${date} ${time} (local time)`,
   `Commit           ${commit}`,
   `Dirty            ${dirty ? `YES: ${dirtyFiles.length} uncommitted change(s). Not for hand-over.` : 'no'}`,

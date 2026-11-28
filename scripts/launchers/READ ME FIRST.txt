@@ -2,7 +2,7 @@ PURSUIT ARENA - INTERNAL REVIEW BUILD
 For Deloitte USI Pursuits COE reviewers only. Please don't forward this file or the zip.
 Build {{commit}} - {{date}}{{dirty}}
 [full] Full copy: every document is included.
-[lite] Lite copy: the Intelligence Update newsletters are left out (ask the Pursuits team for them).
+[lite] Lite copy: the PDF documents are left out (ask the Pursuits team for them).
 
 HOW TO START
 1. Unzip the whole download first. Windows: right-click the zip, Extract All.

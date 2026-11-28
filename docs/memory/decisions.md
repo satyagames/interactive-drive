@@ -94,11 +94,11 @@ smoke test's expected Content-Types are written out in `share-smoke.mjs`, not re
 server that is wrong about itself. `build-info.json` is written by every build (Vite plugin) so the app never asks
 for a missing file; the packager overwrites it.
 
-## 2026-11-28 — Lite keeps the six guides (decision B), even over the 8 MB aim
-Doc 14 S3 says lite has "no PDFs"; the release owner's later decision B (privacy-status.md) leaves out only the 13
-Intelligence Updates and keeps the six guides and templates. B wins as the newer, explicit decision. Result: lite zip
-9.7 MB against an aim of 8 MB; leaving out the six as well would save about 3.0 MB. Not changed without the owner,
-and doc 13 Q3 (KTX2/meshopt) is expected to shrink the rest anyway. `LITE_EXCLUDE` in the packager is the one list.
+## 2026-11-28 — Lite leaves out every PDF
+Doc 14 S3 says lite has "no PDFs"; decision B (privacy-status.md) first left out only the 13 Intelligence Updates,
+which gave a 9.7 MB lite zip against an aim of 8 MB. Shown that, the release owner chose the same day to leave out
+the six guides and templates as well ("Yes, drop all PDFs"). Every PDF link in a lite copy reads "not included in
+this copy". `LITE_EXCLUDE` in the packager is the one list; the full package still ships all 19.
 
 ## 2026-11-28 — favicon.ico ships (S3)
 The browser's PDF viewer asks for `/favicon.ico` whatever the page says, which showed as a 404 console error in the

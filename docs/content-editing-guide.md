@@ -179,7 +179,7 @@ If it stops with `FAILED at "…"`, no zip was written; the line says why:
   (often a new PDF). Remove it, or ask the release owner to approve it (`docs/memory/privacy-status.md`).
 - **build** or **smoke test**: ask a developer, and send them the report it printed.
 
-`npm run package:share:lite` makes the smaller copy without the Intelligence Update newsletters. Unzip it
+`npm run package:share:lite` makes the smaller copy without any PDF documents. Unzip it
 anywhere and double-click **Start Pursuit Arena** (`.bat` on Windows,
 `.command` on Mac). It runs on that computer only and needs no internet. To
 look at changes while editing, run `npm run dev` instead: the page reloads

@@ -17,7 +17,8 @@ Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S3.
 - **Stamps**: `READ ME FIRST.txt` (one screen, INTERNAL), `BUILD-INFO.txt`, `MANIFEST.sha256`, `build-info.json`.
   The app shows "Build <commit> · <date>" on the Credits screen (`src/content/buildInfo.js`, ui.json `credits.build*`);
   a lite copy turns links to left-out documents into "not included in this copy" (`panel.notInCopy`).
-- **Lite**: leaves out the 13 Intelligence Updates (decision B). Full zip 16.6 MB, lite 9.7 MB (aim 8 MB not met).
+- **Lite**: leaves out every PDF (decision B, then the owner's follow-up to meet the 8 MB aim). Full zip 16.6 MB;
+  lite 6.9 MB (aim 8 MB met).
 - **favicon.ico**: the PDF viewer's `/favicon.ico` request no longer 404s.
 - **Gates proven**: dirty tree, a seed missing a title, a planted email in a PDF and a wrong webp type each stop it.
 - **Checks**: `content:check` OK (23 placeholder), `probe:feel` all in tolerance, `test:serve`, `test:privacy` OK,

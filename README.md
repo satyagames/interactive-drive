@@ -52,7 +52,7 @@ hosting** below.
 
 ```bash
 npm run package:share        # -> pursuit-arena-share-<yyyymmdd>-<shortsha>.zip (every document)
-npm run package:share:lite   # -> pursuit-arena-share-lite-<yyyymmdd>-<shortsha>.zip (no Intelligence Updates)
+npm run package:share:lite   # -> pursuit-arena-share-lite-<yyyymmdd>-<shortsha>.zip (no PDFs)
 npm run package:clean        # removes share/ and every pursuit-arena-share*.zip
 ```
 

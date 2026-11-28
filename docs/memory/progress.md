@@ -116,8 +116,7 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   Python read-back → unzipped-copy smoke test → report), `scripts/share-smoke.mjs`, `npm run package:share:lite`,
   `build-info.json` (Vite plugin; Credits stamp; lite "not included in this copy" links), `READ ME FIRST.txt`,
   `BUILD-INFO.txt` (INTERNAL), `MANIFEST.sha256`, zip root `PursuitArena/`, `public/favicon.ico` (PDF tab 404 gone).
-  Full 16.6 MB, lite 9.7 MB (aim 8 MB not met: the six non-newsletter PDFs are 3.0 MB; waits on doc 13 Q3 and the
-  owner). Each gate shown failing on purpose: dirty tree, bad seed, planted email in a PDF, wrong webp type.
+  Full 16.6 MB; lite first 9.7 MB with the six guides, then (owner, same day) every PDF left out: 6.9 MB (aim met). Each gate shown failing on purpose: dirty tree, bad seed, planted email in a PDF, wrong webp type.
   Next: S5 (QA §8, budget conflict) and S6 (hand-over rehearsal).
 
 ## Share baseline 2026-11-28
