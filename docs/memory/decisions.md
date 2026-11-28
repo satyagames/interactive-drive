@@ -104,3 +104,17 @@ this copy". `LITE_EXCLUDE` in the packager is the one list; the full package sti
 The browser's PDF viewer asks for `/favicon.ico` whatever the page says, which showed as a 404 console error in the
 S2 smoke test. A 270-byte `public/favicon.ico` (the app's green disc without the "10", not the Deloitte logo) fixes it
 for every route. Rejected: answering 204 from both servers (two servers to change and keep in parity for one file).
+
+## 2026-11-28 — The share package is internal-only
+Every package says INTERNAL ("for Deloitte USI Pursuits COE reviewers only, please don't forward") in
+`READ ME FIRST.txt` and `BUILD-INFO.txt`, and the packager refuses to run unless `tools/privacy/allowlist.json` has
+`"audience": "internal"`. Why: it carries 103 colleagues' names and designations with no consent recorded, event
+photos of identifiable colleagues, internal PDFs and team mailboxes. All of that is approved only for the same
+audience as the internal 2D site (privacy-status.md, A–D). Anything wider (other teams, clients, public hosting)
+needs a new approval in privacy-status.md, a counts-only roster mode, and the COE's confirmation for the photos.
+
+## 2026-11-28 — Two budget sets shown side by side until the owner picks one
+CLAUDE.md rule 5 says first load < 10 MB and < 150 draw calls; doc 14 S5 calls "≤ 5 MB, < 100" the project rules.
+QA §7 shows today's number against both rather than choosing, because picking either would quietly pass or fail
+the build on a question that is the release owner's. Today the build fails both draw-call limits (worst 175) and
+meets only the 10 MB first-load limit (8.74 MB).

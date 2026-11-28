@@ -2,6 +2,21 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## S5 — Share package docs and QA records (2026-11-28)
+
+Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S5. Numbers from commands run 2026-11-28 on `08dbea9`.
+
+- **QA checklist**: header re-dated; placeholder count 23 (was 40); §8 rewritten from the S3 package reports
+  (full 16.6 MB and lite 6.9 MB zips with SHA-256, every gate, zip read-back, 30/30 smoke from an unzipped copy,
+  privacy); the S6 Windows rehearsal, Mac, Firefox rows owned and open; phones marked n/a by design.
+- **§7 budgets against both limit sets** (CLAUDE.md 10 MB / 150; doc 14 5 MB / 100; owner to pick): first load
+  8.74 MB raw / 4.74 MB gzipped; draw calls worst 175, median 138 over 101 positions (**over both limits**; Phase 11:
+  117); triangles worst 116k. The sweep snippet is now written down under "Re-running".
+- **Re-run**: badge test 22/22, audio test 22/22, nav test 67/68 (**F7:toolkit fails**: one reset-pad prop ends
+  2.2 m from home). Both new failures are open Dev items.
+- **docs/memory**: decisions (internal-only; both budget sets shown), progress (S5, `3282788` is in the package).
+  README, AGENTS.md and the content-editing guide were already updated in S3; every file they name exists.
+
 ## S3 — Share package v2: gates, stamps, smoke test (2026-11-28)
 
 Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S3.

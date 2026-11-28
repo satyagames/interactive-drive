@@ -119,6 +119,15 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   Full 16.6 MB; lite first 9.7 MB with the six guides, then (owner, same day) every PDF left out: 6.9 MB (aim met). Each gate shown failing on purpose: dirty tree, bad seed, planted email in a PDF, wrong webp type.
   Next: S5 (QA §8, budget conflict) and S6 (hand-over rehearsal).
 
+- 2026-11-28: **S5 (doc 14) done**: QA checklist re-dated to commit `08dbea9`; §8 rewritten from the S3 package
+  reports (both zips, SHA-256, gates, 30/30 smoke); §7 re-measured against both budget sets. Re-run the same day:
+  content:check (23 placeholder), probe:feel, test:serve, test:privacy, build, badge test 22/22, audio test 22/22,
+  nav test **67/68** (F7:toolkit: a reset-pad prop ends 2.217 m from home), draw-call sweep over 101 positions
+  (**worst 175**, median 138; 27 positions at 150 or more; Phase 11 worst 117), first load **8.74 MB** raw / 4.74 MB
+  gzipped (outer ring included, it finishes before Start). Commit `3282788` ("g2", the R3 candidate) is an ancestor of
+  `08dbea9`, so its work and its nav-test rows are in today's packages; whether it is "R3" is still unconfirmed
+  (no CHANGELOG entry names it). Next: S6; the draw calls and F7:toolkit are Dev items.
+
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
 into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh
