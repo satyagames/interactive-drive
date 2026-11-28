@@ -1,0 +1,142 @@
+# Decisions (ADR log)
+
+## 2026-10-28 — UI may use Svelte 5 + Tailwind v4
+Approved by the project owner. Planned in docs/pursuit-arena/10 (LD1 tooling, LD10 migration). Not yet implemented.
+
+## 2026-10-28 — Art shading is custom TSL, not PBR-bound
+Approved by the project owner. Custom "ArenaShade" model planned in LD2. Not yet implemented.
+
+## 2026-11-12 — 2D site content imported by a re-runnable tool, not by hand
+`tools/site-export/import_site_export.py` reads the Zoomforth export and rewrites station copy, rosters, metrics,
+links, images and PDFs in `content/arena.seed.json`, plus a Markdown/JSON backup in `docs/content-backup/`. Why: the
+export has 1,526 records and the team will keep updating; a script keeps the arena and the backup in sync.
+
+## 2026-11-12 — Team membership is inferred, shown only at high/medium confidence
+The export lacks section membership. Assignments in `tools/site-export/teams.py` cite evidence; team stations stay
+`placeholder` until a team id is added to `CONFIRMED_TEAMS`. Why: never present a guess as fact (CLAUDE.md rule 3).
+
+## 2026-11-12 — Privacy: no emails or bio details in the runtime; email-bearing backup files git-ignored
+Bio PDFs hold birth dates, family, hometown and phone numbers, so only role keywords are read and nothing is copied.
+The repo remote is a personal GitHub; `02-people-directory.md` and `data/people.*` are git-ignored by default.
+
+## 2026-11-13 — Layer 2 exhibits are runtime-built from content, not Blender-baked
+Exhibits (`src/showcase/`) are generated in Three.js at district load from `exhibits` in the seed, with layout in
+`rebuild.showcase` (district-local frames matching `_common.py Frame`). Why: the data changes (counts, rosters,
+issues) must reshape the world without an art rebuild. Only Percy and the blobs are Blender-generated
+(`art:mascots`), since they are characters, not data.
+
+## 2026-11-13 — Exhibit data is generated, with its own schema
+`npm run content:exhibits` writes `exhibits` from `docs/content-backup/data`, duplicating some numbers that also
+appear in station bodies. Why: one generator from one backup keeps both in step; the importer machine path is not
+available here. Hand edits are overwritten by a re-run (documented in the content-editing guide).
+
+## 2026-11-13 — Names on the gateway walls before consent is confirmed
+The walls show exactly the roster names and designations the Layer 1 panels already show, and say "Roster awaiting
+confirmation" while stations are placeholder. Consent (`people.csv → show_in_arena_consent`) is still open
+(doc 10 §5); if any person declines, removing them from the station roles removes them from both. Album photos are
+shown as already imported in Layer 1 (same §5 caveat).
+
+## 2026-11-13 — Covers are designed title cards, atlases are canvas, not KTX2
+No PDF renderer or KTX2 encoder is available in this environment; covers and labels are drawn into canvas atlases
+at runtime (no network, no new assets). Revisit when the importer can render PDF page 1.
+
+## 2026-11-12 — Station links may point to bundled PDFs
+Schema link pattern now also allows `content/docs/*.pdf`; content-check verifies the file exists. Panel body uses
+`white-space: pre-line` so imported paragraphs and metric lines keep their breaks.
+
+## 2026-11-13 — Camera zones change pitch and blur, never zoom
+The unused zone `zoom` field was removed rather than implemented: a zone that changed zoom would fight the
+wheel and pinch. Zoom stays the visitor's choice; the Overview key is the only thing that moves it, and it restores it.
+
+## 2026-11-13 — Toasts do not block a floor drag
+The HUD, minimap, hint and joystick area refuse a pan; toasts do not, because a stack of them would make the
+middle of the floor undraggable for seconds.
+
+## 2026-11-13 — Render interpolation instead of variable-step physics
+Keep the deterministic fixed step (feel probe, parity) and blend visuals by `step.alpha`. Why: the reference's
+smoothness came from per-frame stepping; interpolation gives the same smoothness without changing the physics.
+
+## 2026-11-13 — Reference depth post (tilt-shift + glow), DPR cap unchanged
+Own GLSL ShaderPasses in the current EffectComposer (the WebGPU/TSL port is still planned in LD1). Tilt-shift off
+on touch and on the low tier. DPR stays 1.5: the measured AA cost at 2x still exceeds the frame budget.
+
+## 2026-11-13 — Speed cap tapers instead of gating
+A deliberate departure from the reference to remove top-speed surging; top speed within 2%, probe green.
+
+## 2026-11-13 — Rosters: show everyone, mark low confidence
+Hiding low-confidence people made teams look empty. All 103 are shown; low-confidence placements say "team to confirm".
+
+## 2026-11-13 — Car sound decisions live in a model with no AudioContext
+`audio/carSoundModel.js` computes the engine progress, the screech trigger and the impact table decision as plain
+numbers; `engine.js` and `sounds.js` only make the sound. Why: the rules can be tested by stepping the game
+(no gesture, no speakers), and real files can replace the synth voices later without touching the rules.
+
+## 2026-11-13 — Screech threshold is ours, not a literal conversion
+The reference's 0.03 units per frame per frame equals about 173 m/s², which driving never reaches; it fires
+there on frame-time noise. Ours is a measured launch threshold (18 m/s²) below 6 m/s, plus handbrake slides,
+with the reference's 5 s limit.
+
+## 2026-11-28 — One versioned share zip, no stable copy
+`npm run package:share` writes only `pursuit-arena-share-<yyyymmdd>-<shortsha>[-dirty].zip` and removes older share
+zips first. A second, fixed-name copy would double 17 MB on disk and makes "which file is current?" ambiguous once it
+is forwarded; a versioned name tells a reviewer which build they ran. `share/` is the only generated folder; every
+`*.zip` and `pursuit-arena-share*/` is git-ignored. The stale Phase 11 folder/zip and the September `dist.zip`
+(tracked since the initial commit) were deleted on the owner's instruction (S1).
+
+## 2026-11-28 — The share package is gated and tests itself (S3)
+`npm run package:share` writes a zip only after a clean tree, content:check, probe:feel, an `internal` allow-list
+audience, the build, privacy:scan of the assembled folder, a Python read-back of the zip, and a smoke test on an
+unzipped copy through both servers. Doc 14 found the old packager zipped whatever the build produced; a package that
+leaves the machine has to be today's, approved and proven to run, and only a machine can check all of that every time.
+The privacy scan runs on the assembled folder rather than `dist/`, so the stamps and launchers are scanned too.
+`--allow-dirty` exists for testing, and stamps DIRTY in four places (zip name, BUILD-INFO, READ ME, Credits). The
+smoke test's expected Content-Types are written out in `share-smoke.mjs`, not read from the servers, so it can catch a
+server that is wrong about itself. `build-info.json` is written by every build (Vite plugin) so the app never asks
+for a missing file; the packager overwrites it.
+
+## 2026-11-28 — Lite leaves out every PDF
+Doc 14 S3 says lite has "no PDFs"; decision B (privacy-status.md) first left out only the 13 Intelligence Updates,
+which gave a 9.7 MB lite zip against an aim of 8 MB. Shown that, the release owner chose the same day to leave out
+the six guides and templates as well ("Yes, drop all PDFs"). Every PDF link in a lite copy reads "not included in
+this copy". `LITE_EXCLUDE` in the packager is the one list; the full package still ships all 19.
+
+## 2026-11-28 — favicon.ico ships (S3)
+The browser's PDF viewer asks for `/favicon.ico` whatever the page says, which showed as a 404 console error in the
+S2 smoke test. A 270-byte `public/favicon.ico` (the app's green disc without the "10", not the Deloitte logo) fixes it
+for every route. Rejected: answering 204 from both servers (two servers to change and keep in parity for one file).
+
+## 2026-11-28 — The share package is internal-only
+Every package says INTERNAL ("for Deloitte USI Pursuits COE reviewers only, please don't forward") in
+`READ ME FIRST.txt` and `BUILD-INFO.txt`, and the packager refuses to run unless `tools/privacy/allowlist.json` has
+`"audience": "internal"`. Why: it carries 103 colleagues' names and designations with no consent recorded, event
+photos of identifiable colleagues, internal PDFs and team mailboxes. All of that is approved only for the same
+audience as the internal 2D site (privacy-status.md, A–D). Anything wider (other teams, clients, public hosting)
+needs a new approval in privacy-status.md, a counts-only roster mode, and the COE's confirmation for the photos.
+
+## 2026-11-28 — Performance limits are CLAUDE.md rule 5 (10 MB / 150 draw calls)
+CLAUDE.md rule 5 says first load < 10 MB, < 150 draw calls and < 250k triangles; doc 14 S5 called "≤ 5 MB, < 100" the
+project rules. S5 first showed both in QA §7; the release owner then chose CLAUDE.md's (same day). Doc 14's figures
+are not a rule. Against them today: first load 8.74 MB passes; draw calls fail (worst 175 of 101 positions, 27 at
+150 or more); triangles pass (116k).
+
+## 2026-11-28 — Commit `3282788` ("g2") is R3
+Its content matches doc 11 R3 item for item (fence with back.out overshoot, ENTER/TAP floor labels in one batch,
+reset pads for the wall and the pins, power4 board reveal on three boards) and its nav-test rows F1–F9 cover them.
+Logged as R3 in CHANGELOG and doc 08 rather than rewriting history. R3 is not fully green: F7:toolkit fails.
+
+## 2026-11-28 — Doc 15's three decisions (owner, before F1)
+1. **Budgets: CLAUDE.md rule 5 is the only source of truth**: first load < 10 MB, < 150 draw calls, < 250k
+   triangles in view. The claude.ai project text (5 MB / 300 KB JS / < 100 draw calls) is to be updated by the owner
+   to match; it is not a rule. JS gzip ≤ 300 KB (excluding three and physics) stays a tracked aim (F3 warns, F4
+   works towards it), not a gate.
+2. **GitHub**: `origin` is private (owner's statement) and its history needs no cleaning. Still: nothing is pushed
+   by an agent (doc 15 master prompt rule 6).
+3. **Audience: internal reviewers only.** The approvals in privacy-status.md (A–D) and the internal-only share
+   package stand; F4 does not need to strip PDFs, names or photos. A wider audience would need new approvals first.
+
+## 2026-11-28 — F1's draw-call numbers replace S5's as the budget baseline
+F1 measured with the camera allowed to settle at each position (headless Chrome, real GPU) and found worst 182 and
+33 of 101 positions at 150 or more, against S5's 175 / 27 from the QA snippet, which can render the previous
+position's view when frames are throttled. F3 and F4 start from F1's numbers. District "views" in F1 put the car at
+each district's centre (doc 02 coordinates) with its rotation reset; LD-C's "4 m inside the gateway" views are not
+comparable. QA §7 is left as it was (F1 is measure-only); F3's verify script should own the sweep and its wait.

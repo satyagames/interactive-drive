@@ -1,0 +1,87 @@
+# Learnings
+
+- The Zoomforth export embeds all page data in `window.serverData` inside index.html (double-encoded JSON). Copy is in
+  `tile_caption`, not `caption`; asset filenames and upload dates are in `assetsByIdent`. Section membership is NOT
+  in the export (subpages loaded at runtime): only the home page is pre-rendered.
+- Each person on the Our team page = a bio-PDF tile (its thumbnail is the "photo") + a text card. Bio thumbnails show
+  personal details, so never use them as profile images.
+- "CoP Profile | A&A / Tax / Advisory / Deloitte Private" in bio PDFs is the most reliable function signal. Shift 1/2
+  tags mark the follow-the-sun Pursuits Design Studio. PACE = the agile, cross-functional pursuit team.
+- In the linked-computer shell, files in connected folders cannot be deleted; write temp files to the system temp dir.
+  The Windows node_modules cannot run vite in the Linux shell: build from a copy with its own `npm ci`.
+- The iso camera has a fixed bearing (`settings.isoCamera.azimuth`), so floor text and standing plates should be
+  oriented to it (`labels.js viewYaw`), not to the district frame, or they read sideways on screen.
+- Pillar gateways sit right on the Outer Loop road: anything "in front of the gate" lands on the road. Place
+  exhibits inside the plaza or check with `showcase.checkPlacement()` / a raycast sweep.
+- Prop batches (`dynamicProps`) are never frustum-culled: keep per-prop triangle counts small when adding many.
+- A hidden Browser pane pauses requestAnimationFrame: debug tests that await frames hang until the pane is shown.
+- Shelf-packed atlases overflow fast when mixing wide headers and small tiles: pack headers first.
+- Zoomforth: every section numbers its tiles 0..N; the cards created in one batch with (or just after) a team
+  heading, filling that section's free positions, are that team. Several headings can share one section.
+- Coplanar label quads z-fight at the iso camera distance: use polygonOffset on overlay materials, never mm lifts.
+- Judge smoothness with synthetic uneven frames through `__proto.loop.step(dt)` (headless GPU is too slow for
+  real-time tests); exclude camera-zone transitions from the measurement.
+- Dev bundle with `__proto`: `NODE_ENV=development npx vite build --mode development`.
+- Label lifts (12-40 mm) only z-fight at distance: sweep for flicker at max zoom as well as the default, and always
+  run a control (depth offsets off) to prove the sweep can see fighting at all.
+- A CV over a window still settling (the camera look-ahead, rate 3/s) measures the trend, not judder: use
+  frame-to-frame differences for the camera.
+- Synthetic `PointerEvent`s with `pointerId: 1, pointerType: 'mouse'` and `KeyboardEvent`s on `window` drive the
+  real pan and key paths; with `post.render` stubbed the whole nav test runs in about 4 s.
+- Rapier shape queries do not see colliders added since the last `world.step`: step before searching for clear
+  spots right after districts stream in.
+- A flicker "control" must plant a known coplanar pair; removing depth offsets proves nothing once depth
+  precision is good. Identical coplanar quads do not fight: turn one so its depth rounds differently.
+- Overlapping boxes of the same material still flicker: their AO bakes differ on the shared faces (HQ "1").
+- Shell heredocs fail in this environment when the text has an odd number of apostrophes: write patch scripts
+  with the Write tool instead.
+- A key in `KEY_MAP` that should fire once must also be in `EDGE_ACTIONS`, or `input.consume` never sees it.
+- The drive force is constant up to the speed cap, so forward acceleration cannot tell a launch from throttle
+  re-applied at 50% speed (both about 21.7 m/s²): gate launch effects on speed as well.
+- Handbrake slides at the normal cap only reach about 2.2 m/s sideways (6 to 8 at boost): thresholds for slide
+  effects must be measured, not guessed.
+- A requestAnimationFrame timestamp can be earlier than a `performance.now()` taken in an event handler just
+  before it: clamp frame deltas at 0.
+- Debug tests that respawn the car "where it was" must flatten y, or back-to-back runs stack the drop height.
+- A trusted click (the browser tool's own click, not `element.click()`) is what unlocks the AudioContext;
+  OfflineAudioContext renders the mixer chain with no gesture at all, which is how clipping is measured.
+- Share servers (2026-11-28): Chrome shows `.webp` served as `application/octet-stream` because it sniffs images,
+  and it still does with `nosniff` (S3 test: a planted wrong webp type left all 14 gallery images loading; `nosniff`
+  only blocks scripts and styles). So a wrong image type is invisible by eye: only the smoke test's own expected-type
+  table catches it, and a server's `--selftest` can't (it checks against its own table). Python's
+  `SimpleHTTPRequestHandler` falls back to the OS registry on Windows (pdf right, webp wrong on 3.11), so its answers
+  differ per machine: the servers now use only their own table. Headless Chrome downloads a PDF served as
+  octet-stream instead of opening it, and its PDF viewer always asks for `/favicon.ico`.
+- PDF privacy scans: `pdftotext` misses addresses that live only in link annotations (`mailto:`); 16 of 19 packaged
+  PDFs have them. Decompress the streams (or read annotations) too. MSYS `pdftotext` can't open non-ASCII paths.
+- Share package v2 (2026-11-28): a zip whose entries have no top folder scatters files on "Extract here", so every
+  entry is under `PursuitArena/`. Python's `zipfile` is the independent reader (`testzip()` re-inflates and checks
+  every CRC; `external_attr >> 16` is the Unix mode; `create_system == 3` means Unix). Node 22+ has `zlib.crc32`, so
+  the packager no longer needs its own CRC table. A smoke test must treat a folder URL (`/`) as its index.html, or it
+  reports a type for "no extension". JS written through a shell heredoc turned `'\n'` into a real newline inside
+  a string; the packager's build gate caught it. Edits to code go through a file or the Edit tool, not a heredoc.
+- Share packager (2026-11-28): one lite run hung for over 10 minutes inside `tools/privacy-scan.mjs` on the assembled
+  folder; the same scan run by hand on the same folder took 1.8 s, and the rerun of the whole package took 60 s. Not
+  reproduced, cause unknown. Every child step of the packager now has a 5-minute limit and fails with "stopped: no
+  result after 300 s" instead of waiting forever.
+- Launcher rehearsal (F0, 2026-11-28): to fake the Microsoft Store `python` stub, use an **.exe** (a 3-line C# file
+  built with the .NET Framework `csc.exe` that prints the Store message and exits 9009). A `python.cmd` stand-in is
+  wrong: a batch file that calls another `.cmd` without `call` never returns, so the launcher just stops. Running the
+  `.bat` through `cmd /c` with PATH cut down per case covers the runtime matrix; it can't see the default browser
+  open or SmartScreen, so those stay a human double-click.
+- Timing a page from the in-app browser: `performance.now()` after a navigate includes the tool round-trip (it read
+  5.9 s for a page that is ready in 0.8 s). Load the page in a same-origin iframe and poll from the parent instead.
+  Wiping the running app's DOM to host that iframe throws a `null.style` TypeError from the old app: ignore it, and
+  check console errors on a clean load only.
+- Measuring in the desktop app (F1, 2026-11-28): when the session window is not on screen, the Browser pane runs as a
+  background page and requestAnimationFrame fires about 2 times a second. Anything that waits a fixed time for the
+  camera to follow (the QA draw-call sweep waits 250 ms) then renders the previous position's view. Wait until the
+  camera has stopped moving instead, or measure in headless Chrome (`--use-angle=d3d11 --ignore-gpu-blocklist` gives
+  the real GPU, the timer-query extension and ~85 fps).
+- Per-object draw-call attribution: wrap `renderer.renderBufferDirect` on the instance, record `object` during one
+  `renderer.render`, and group by the top two scene-graph names. It counts exactly what `renderer.info.render.calls`
+  counts, including instanced batches.
+- Bundle attribution without a dependency: build once with `--sourcemap --outDir <scratch>`, decode the VLQ mappings
+  and sum generated bytes per source. Rapier's compat build is one 2.7 MB base64 string inside `rapier.mjs`.
+- Three's FXAA pass prints ANGLE D3D11 warning X3595 at compile time (gradient in a loop); SMAA does not. So a
+  "no console warnings" check must load every quality tier, not only the default.
