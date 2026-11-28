@@ -2,6 +2,27 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## S3 — Share package v2: gates, stamps, smoke test (2026-11-28)
+
+Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S3.
+
+- **One command, gated**: `npm run package:share` (and `:lite`) writes a zip only after: clean git tree (or
+  `--allow-dirty`, stamped DIRTY), `content:check`, `probe:feel`, allow-list audience `internal`, build,
+  `privacy:scan` of the assembled folder, a Python `zipfile` read-back (CRC, size, Unix mode, UTF-8, one top folder
+  `PursuitArena/`), and a smoke test from a copy unzipped into a path with a space. The first failure prints a one-line
+  reason and writes no zip.
+- **Smoke test** (`scripts/share-smoke.mjs`): both servers' `--selftest`, then headless Chrome/Edge through each
+  server with off-machine requests blocked: boot, Start, drive 10 s, Credits stamp, five panels, one PDF; fails on
+  any console error, HTTP error, off-machine request or Content-Type not in its own table.
+- **Stamps**: `READ ME FIRST.txt` (one screen, INTERNAL), `BUILD-INFO.txt`, `MANIFEST.sha256`, `build-info.json`.
+  The app shows "Build <commit> · <date>" on the Credits screen (`src/content/buildInfo.js`, ui.json `credits.build*`);
+  a lite copy turns links to left-out documents into "not included in this copy" (`panel.notInCopy`).
+- **Lite**: leaves out the 13 Intelligence Updates (decision B). Full zip 16.6 MB, lite 9.7 MB (aim 8 MB not met).
+- **favicon.ico**: the PDF viewer's `/favicon.ico` request no longer 404s.
+- **Gates proven**: dirty tree, a seed missing a title, a planted email in a PDF and a wrong webp type each stop it.
+- **Checks**: `content:check` OK (23 placeholder), `probe:feel` all in tolerance, `test:serve`, `test:privacy` OK,
+  build OK; full and lite packages 30/30 smoke checks from the unzipped copy.
+
 ## S4 — Privacy gate for the share package (2026-11-28)
 
 Plan: `docs/pursuit-arena/14-share-handover-prompt.md` S4. Decisions and inventory: `docs/memory/privacy-status.md`.

@@ -1,0 +1,31 @@
+PURSUIT ARENA - INTERNAL REVIEW BUILD
+For Deloitte USI Pursuits COE reviewers only. Please don't forward this file or the zip.
+Build {{commit}} - {{date}}{{dirty}}
+[full] Full copy: every document is included.
+[lite] Lite copy: the Intelligence Update newsletters are left out (ask the Pursuits team for them).
+
+HOW TO START
+1. Unzip the whole download first. Windows: right-click the zip, Extract All.
+   Mac: double-click the zip. Starting it from inside the zip doesn't work.
+2. Open the PursuitArena folder and double-click:
+     Windows:  Start Pursuit Arena.bat
+     Mac:      Start Pursuit Arena.command
+   Mac, first time: if macOS won't open it, right-click (or Control-click) the file,
+   choose Open, then Open again.
+   Windows: if a blue "Windows protected your PC" box appears, click More info, then Run anyway.
+3. A small window opens, then your browser shows Pursuit Arena. A green "10" fills
+   while it loads; press Start. W A S D or the arrow keys drive, Esc opens the menu.
+4. To stop: close the small window.
+
+IF IT DOESN'T START
+- The window says it needs Python 3 or Node.js: install either one
+  (python.org or nodejs.org), then double-click the Start file again.
+- The browser doesn't open by itself: copy the address shown in the small window
+  (it starts with http://127.0.0.1:) into Chrome, Edge, Firefox or Safari.
+- Double-clicking index.html shows a blank page. That's expected: use the Start file.
+
+GOOD TO KNOW
+- It runs only on this computer and makes no internet requests.
+- Phones and tablets can't open this copy (nothing is shared on the network).
+- Problems or feedback: reply to the person who sent you this file and quote the
+  build line at the top.

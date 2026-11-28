@@ -144,7 +144,10 @@
         "software",
         "reference",
         "audio",
-        "placeholderTag"
+        "placeholderTag",
+        "build",
+        "buildDirty",
+        "buildLite"
       ]
     },
     "hud": {
@@ -189,7 +192,8 @@
         "serviceNone",
         "events",
         "eventsNone",
-        "sample"
+        "sample",
+        "notInCopy"
       ]
     },
     "explore": {

@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "serve:dist": "vite preview --port 4173",
     "package:share": "node scripts/package-share.mjs",
+    "package:share:lite": "node scripts/package-share.mjs --lite",
     "package:clean": "node scripts/package-share.mjs --clean",
     "test:serve": "node tests/serve-parity.mjs",
     "test:privacy": "node tests/privacy-scan.mjs",

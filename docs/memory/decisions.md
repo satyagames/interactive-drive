@@ -82,3 +82,25 @@ zips first. A second, fixed-name copy would double 17 MB on disk and makes "whic
 is forwarded; a versioned name tells a reviewer which build they ran. `share/` is the only generated folder; every
 `*.zip` and `pursuit-arena-share*/` is git-ignored. The stale Phase 11 folder/zip and the September `dist.zip`
 (tracked since the initial commit) were deleted on the owner's instruction (S1).
+
+## 2026-11-28 — The share package is gated and tests itself (S3)
+`npm run package:share` writes a zip only after a clean tree, content:check, probe:feel, an `internal` allow-list
+audience, the build, privacy:scan of the assembled folder, a Python read-back of the zip, and a smoke test on an
+unzipped copy through both servers. Doc 14 found the old packager zipped whatever the build produced; a package that
+leaves the machine has to be today's, approved and proven to run, and only a machine can check all of that every time.
+The privacy scan runs on the assembled folder rather than `dist/`, so the stamps and launchers are scanned too.
+`--allow-dirty` exists for testing, and stamps DIRTY in four places (zip name, BUILD-INFO, READ ME, Credits). The
+smoke test's expected Content-Types are written out in `share-smoke.mjs`, not read from the servers, so it can catch a
+server that is wrong about itself. `build-info.json` is written by every build (Vite plugin) so the app never asks
+for a missing file; the packager overwrites it.
+
+## 2026-11-28 — Lite keeps the six guides (decision B), even over the 8 MB aim
+Doc 14 S3 says lite has "no PDFs"; the release owner's later decision B (privacy-status.md) leaves out only the 13
+Intelligence Updates and keeps the six guides and templates. B wins as the newer, explicit decision. Result: lite zip
+9.7 MB against an aim of 8 MB; leaving out the six as well would save about 3.0 MB. Not changed without the owner,
+and doc 13 Q3 (KTX2/meshopt) is expected to shrink the rest anyway. `LITE_EXCLUDE` in the packager is the one list.
+
+## 2026-11-28 — favicon.ico ships (S3)
+The browser's PDF viewer asks for `/favicon.ico` whatever the page says, which showed as a 404 console error in the
+S2 smoke test. A 270-byte `public/favicon.ico` (the app's green disc without the "10", not the Deloitte logo) fixes it
+for every route. Rejected: answering 204 from both servers (two servers to change and keep in parity for one file).

@@ -1,3 +1,4 @@
+import { buildInfo } from '../content/buildInfo.js'
 import { t, uiStrings } from '../content/ui.js'
 
 /**
@@ -82,7 +83,18 @@ export function createMenu({ root, launcher, gameFocus, game, getQuality, setQua
     make('p', { textContent: t('credits.intro') }), team,
     make('p', { textContent: t('credits.software') }),
     make('p', { textContent: t('credits.reference') }),
-    make('p', { textContent: t('credits.audio') }))
+    make('p', { textContent: t('credits.audio') }),
+    ...buildStamp())
+
+  /** "Build <commit> · <date>" from build-info.json (src/content/buildInfo.js); nothing when there is none. */
+  function buildStamp() {
+    const info = buildInfo()
+    if (!info?.commit) return []
+    const lines = [t('credits.build', { commit: info.commit, date: info.date ?? '' })]
+    if (info.dirty) lines.push(t('credits.buildDirty'))
+    if (info.variant === 'lite') lines.push(t('credits.buildLite'))
+    return [make('p', { className: 'menu__build', textContent: lines.join(' ') })]
+  }
 
   // ---- main list -------------------------------------------------------------
   root.querySelector('[data-action="resume"]').addEventListener('click', () => hide())

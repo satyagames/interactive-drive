@@ -166,10 +166,20 @@ It names the exact line of any problem. Then:
 npm run package:share
 ```
 
-This builds the arena and writes `pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`
+This checks everything, builds the arena and writes `pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`
 in the project folder: the date and commit in its name tell you which version
-it is (`-dirty` at the end means it has edits that were not committed yet;
-commit them first). It replaces any older share zip. Unzip it
+it is. It replaces any older share zip. It takes about a minute, because it
+also unzips its own package and runs it in a hidden browser to prove it works.
+
+If it stops with `FAILED at "…"`, no zip was written; the line says why:
+- **git work tree is clean**: commit your edits first. (`npm run package:share -- --allow-dirty`
+  makes a test package stamped DIRTY, with `-dirty` in its name; don't hand that one over.)
+- **content:check**: fix the line it names, as above.
+- **privacy:scan**: an email address, phone number or colleague's name is somewhere it isn't approved
+  (often a new PDF). Remove it, or ask the release owner to approve it (`docs/memory/privacy-status.md`).
+- **build** or **smoke test**: ask a developer, and send them the report it printed.
+
+`npm run package:share:lite` makes the smaller copy without the Intelligence Update newsletters. Unzip it
 anywhere and double-click **Start Pursuit Arena** (`.bat` on Windows,
 `.command` on Mac). It runs on that computer only and needs no internet. To
 look at changes while editing, run `npm run dev` instead: the page reloads

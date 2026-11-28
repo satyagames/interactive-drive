@@ -112,6 +112,14 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   exclusion of the 13 Intelligence Updates are S3's (BUILD-INFO / READ ME FIRST don't exist yet; the allow-list
   carries `"audience": "internal"` for them).
 
+- 2026-11-28: **S3 (doc 14) done**: `scripts/package-share.mjs` v2 (gates → assemble → stamp → privacy scan → zip →
+  Python read-back → unzipped-copy smoke test → report), `scripts/share-smoke.mjs`, `npm run package:share:lite`,
+  `build-info.json` (Vite plugin; Credits stamp; lite "not included in this copy" links), `READ ME FIRST.txt`,
+  `BUILD-INFO.txt` (INTERNAL), `MANIFEST.sha256`, zip root `PursuitArena/`, `public/favicon.ico` (PDF tab 404 gone).
+  Full 16.6 MB, lite 9.7 MB (aim 8 MB not met: the six non-newsletter PDFs are 3.0 MB; waits on doc 13 Q3 and the
+  owner). Each gate shown failing on purpose: dirty tree, bad seed, planted email in a PDF, wrong webp type.
+  Next: S5 (QA §8, budget conflict) and S6 (hand-over rehearsal).
+
 ## Share baseline 2026-11-28
 S0 of `docs/pursuit-arena/14-share-handover-prompt.md`: measured only, no fixes. Package built from HEAD `3282788`
 into a scratch folder with the packager's own steps (paths overridden, repo `share/` untouched), unzipped to a fresh

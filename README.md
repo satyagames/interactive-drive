@@ -51,17 +51,32 @@ hosting** below.
 ## Sharing without hosting
 
 ```bash
-npm run package:share   # -> share/ and pursuit-arena-share-<yyyymmdd>-<shortsha>.zip
-npm run package:clean   # removes share/ and every pursuit-arena-share*.zip
+npm run package:share        # -> pursuit-arena-share-<yyyymmdd>-<shortsha>.zip (every document)
+npm run package:share:lite   # -> pursuit-arena-share-lite-<yyyymmdd>-<shortsha>.zip (no Intelligence Updates)
+npm run package:clean        # removes share/ and every pursuit-arena-share*.zip
 ```
 
 This builds fresh, then packages the build so a non-technical recipient can
-run it on their own computer with one double-click. No hosting, no internet,
+run it on their own computer with one double-click. A zip is only written if
+every gate passes, in this order: a clean git tree (or `-- --allow-dirty`,
+which stamps the package DIRTY), `content:check`, `probe:feel`, the
+allow-list's audience being `internal`, the build, `privacy:scan` of exactly
+what ships, a read-back of the zip with Python's `zipfile` (CRC, size, mode,
+one top folder), and a smoke test on a copy unzipped into a temp folder whose
+path has a space: both servers' `--selftest`, then headless Chrome (or Edge;
+`CHROME_BIN` to choose) through each server with every off-machine request
+blocked (boot, Start, drive 10 s, the Credits stamp, five station panels, one
+PDF), failing on any console error, HTTP error, off-machine request or wrong
+Content-Type ([`scripts/share-smoke.mjs`](scripts/share-smoke.mjs)). The first
+failure stops it with a one-line reason and no zip. The report (sizes, the
+zip's SHA-256, every gate and check) is printed and kept in
+`share/<variant>/package-report.txt`. It takes about 70 s and needs Python 3,
+Chrome or Edge, and `pdftotext` (for the privacy scan) on this machine. No hosting, no internet,
 no terminal. `dist/` alone isn't enough: the page loads ES modules and
 fetches its 3D files, which browsers refuse from a bare `file://` page, so a
 *local* server is still needed. The package brings its own:
 
-- **`share/`**: the built site plus
+- **`share/<variant>/PursuitArena/`**: the built site plus
   [`Start Pursuit Arena.bat`](scripts/launchers/Start%20Pursuit%20Arena.bat)
   (Windows) and
   [`Start Pursuit Arena.command`](scripts/launchers/Start%20Pursuit%20Arena.command)
@@ -77,16 +92,29 @@ fetches its 3D files, which browsers refuse from a bare `file://` page, so a
   to leave the folder, and no folder listings. If the browser can't be opened
   the window prints the address to open. `--selftest` on either checks it
   against sample files; `npm run test:serve` runs both and diffs them.
-- **`pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`**: `share/` zipped, ready to attach or drop in
+- **Stamps**: `READ ME FIRST.txt` for the recipient (one screen, from
+  [`scripts/launchers/READ ME FIRST.txt`](scripts/launchers/READ%20ME%20FIRST.txt)),
+  `BUILD-INFO.txt` (INTERNAL, version, date, commit, dirty flag, file count,
+  size, left-out files), `MANIFEST.sha256` (every file; `sha256sum -c`), and
+  `build-info.json`, which the app reads to show "Build <commit> · <date>" on
+  the Credits screen and, in a lite copy, to turn links to left-out documents
+  into "not included in this copy, ask the Pursuits team".
+- **`pursuit-arena-share-<yyyymmdd>-<shortsha>.zip`**: that folder zipped
+  with one top-level folder, `PursuitArena/`, ready to attach or drop in
   a shared folder. The name says which build it is: the date and the commit,
   plus `-dirty` if there were uncommitted changes (e.g.
-  `pursuit-arena-share-20261128-56a4ad1.zip`). Each run removes older share
-  zips first, so there is only ever one. It's written by the script itself, so it works on Windows
+  `pursuit-arena-share-20261128-56a4ad1.zip`; `-lite-` for the lite one).
+  Each run removes the older zip of its variant first, so there is only ever
+  one of each. It's written by the script itself, so it works on Windows
   too, and records the Mac launcher as executable.
 
 **What to tell the recipient:**
 
-1. Unzip the `pursuit-arena-share-….zip` anywhere.
+It's for internal review only (`docs/memory/privacy-status.md`); the READ ME and
+BUILD-INFO say so.
+
+1. Unzip the `pursuit-arena-share-….zip` anywhere and open `PursuitArena/`
+   (`READ ME FIRST.txt` repeats these steps).
 2. Double-click **Start Pursuit Arena** (`.bat` on Windows, `.command` on
    Mac). A small window opens and the arena opens in the browser a moment
    later.
@@ -175,7 +203,8 @@ tools/
   content-check.mjs     npm run content:check -- schema + image-path checks
   site-export/          the 2D-site importer (Python) + build-exhibits.mjs (npm run content:exhibits)
 scripts/
-  package-share.mjs    npm run package:share -> share/ + pursuit-arena-share-<date>-<sha>.zip (own zip writer)
+  package-share.mjs    npm run package:share[:lite] -> gates, stamps, pursuit-arena-share[-lite]-<date>-<sha>.zip (own zip writer)
+  share-smoke.mjs      the package's smoke test (servers' self-tests + headless browser through each)
   launchers/           the double-click launchers + serve.py / serve.mjs it
                         copies into share/ -- see Sharing without hosting
 docs/

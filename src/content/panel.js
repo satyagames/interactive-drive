@@ -1,3 +1,4 @@
+import { isExcluded } from './buildInfo.js'
 import { birthdays, serviceAwards, upcomingEvents } from './feeds.js'
 import { t } from './ui.js'
 
@@ -108,6 +109,12 @@ export function createStationPanel(root, { feeds = null } = {}) {
 
     links.querySelector('ul').replaceChildren(...node.links.map(({ label, url }) => {
       const li = document.createElement('li')
+      // A lite share copy leaves some documents out (build-info.json): say so rather than link to nothing.
+      if (isExcluded(url)) {
+        li.className = 'station-panel__missing'
+        li.textContent = t('panel.notInCopy', { label })
+        return li
+      }
       const a = document.createElement('a')
       a.href = url
       a.target = '_blank'

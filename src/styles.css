@@ -258,6 +258,7 @@ html, body {
 .station-panel__links h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
 .station-panel__links ul { margin: 0; padding-left: 18px; }
 .station-panel__links a { color: #b9e07a; }
+.station-panel__missing { opacity: 0.8; font-style: italic; }
 
 /* Narrow screens: the panel becomes a bottom sheet and Explore goes full width. */
 @media (max-width: 640px) {
@@ -710,6 +711,7 @@ html, body {
 .menu__row { display: flex; flex-wrap: wrap; gap: 8px; }
 .menu__danger { border-color: #ff8a73 !important; color: #ffb3a3 !important; }
 .menu__tag { display: inline-block; padding: 0 6px; border-radius: 999px; border: 1px dashed currentColor; font-size: 11px; }
+.menu__build { margin-top: 16px; font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .menu__scroll { max-height: min(52vh, 420px); overflow: auto; border-radius: 8px; }
 .menu__controls { width: 100%; border-collapse: collapse; font-size: 13px; }
 .menu__controls th, .menu__controls td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--ui-border); vertical-align: top; }

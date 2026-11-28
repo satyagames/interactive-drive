@@ -1,3 +1,5 @@
+import { execSync } from 'node:child_process'
+
 import { defineConfig } from 'vite'
 
 /**
@@ -17,6 +19,40 @@ function dropUnusedDracoBundleAssets() {
       for (const fileName of Object.keys(bundle)) {
         if (/^assets\/draco_(decoder|wasm_wrapper)-/.test(fileName)) delete bundle[fileName]
       }
+    },
+  }
+}
+
+/**
+ * `build-info.json` next to index.html: which commit and date this build is
+ * (read by src/content/buildInfo.js for the Credits stamp). Every build gets
+ * one, so the app never asks for a file that isn't there; the share packager
+ * (scripts/package-share.mjs) overwrites it with the package's own stamp.
+ */
+function buildInfoFile() {
+  const stamp = (variant) => {
+    let commit = null
+    let dirty = false
+    try {
+      commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+      dirty = execSync('git status --porcelain', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() !== ''
+    } catch {
+      // Not a git checkout: date only.
+    }
+    const now = new Date()
+    const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    return JSON.stringify({ commit, date, dirty, variant, excluded: [] }, null, 2) + '\n'
+  }
+  return {
+    name: 'build-info-file',
+    configureServer(server) {
+      server.middlewares.use('/build-info.json', (_, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(stamp('dev'))
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'build-info.json', source: stamp('web') })
     },
   }
 }
@@ -50,7 +86,7 @@ const watch = {
 export default defineConfig({
   // Relative base so the built dist/ can be served from any sub-path.
   base: './',
-  plugins: [dropUnusedDracoBundleAssets()],
+  plugins: [dropUnusedDracoBundleAssets(), buildInfoFile()],
   server: {
     host: true,
     open: true,

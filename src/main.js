@@ -7,6 +7,7 @@ import arena from '../content/arena.seed.json'
 import { createAudio } from './audio/index.js'
 import { createCameraRig } from './camera/cameraRig.js'
 import { qualityTiers, rebuild, rendering, settings, world as worldConfig } from './config.js'
+import { loadBuildInfo } from './content/buildInfo.js'
 import { createExploreMenu } from './content/explore.js'
 import { buildContentModel } from './content/model.js'
 import { createStationPanel } from './content/panel.js'
@@ -101,6 +102,8 @@ async function bootstrap() {
   // Interface copy comes from content/ui.json; the arena tree from the seed.
   applyUiStrings()
   document.title = t('documentTitle')
+  // Which build this is (Credits stamp; a lite share copy's left-out files). Local file, read while the rest loads.
+  const buildInfoReady = loadBuildInfo()
   // Loading: the "10" fills as files arrive (matcaps, district GLBs, the car).
   const start = createStartScreen({ root: document.getElementById('start') })
   DefaultLoadingManager.onProgress = (url, loaded, total) => start.setProgress(0.08 + 0.85 * (loaded / total))
@@ -159,6 +162,7 @@ async function bootstrap() {
   const screenFade = createScreenFade(document.getElementById('fade'))
   const shadowBlob = createShadowBlob({ scene, world, RAPIER, vehicle })
 
+  await buildInfoReady
   const stationPanel = createStationPanel(document.getElementById('station-panel'), { feeds: arena.feeds })
   // "N / 43 visited": distinct stations opened, until the Phase 6 passport.
   const progress = createProgressTracker(content.exploreIds().length, {

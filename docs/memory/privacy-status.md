@@ -75,9 +75,12 @@ COE reviewers; anything wider needs a new entry here first.
 | Date | Item | Decision | By | Done |
 |---|---|---|---|---|
 | 2026-11-28 | A. Mailboxes | Keep the 12 team/function mailboxes; remove the two personal addresses | release owner | seed: `innovation_4` and `toolkit_4` links removed, body says "Contact address coming soon: the team will supply a shared mailbox."; importer drops any mailto to someone on the people list (`PERSONAL_CONTACT_NOTE`); allow-list `approved` |
-| 2026-11-28 | B. PDFs | Full package ships all 19 as published; `--lite` and anything wider leaves out the 13 Intelligence Updates; no redaction | release owner | allow-list `approved` for the full build; the `--lite` exclusion is built in S3 |
+| 2026-11-28 | B. PDFs | Full package ships all 19 as published; `--lite` and anything wider leaves out the 13 Intelligence Updates; no redaction | release owner | allow-list `approved` for the full build; S3: `npm run package:share:lite` leaves them out (`LITE_EXCLUDE`), their links read "not included in this copy" |
 | 2026-11-28 | C. Rosters | Names and designations stay for internal reviewers, marked "awaiting confirmation"; any wider audience gets counts only until consent is recorded | release owner | no change for this build; a counts-only mode is needed before any wider build |
 | 2026-11-28 | D. Photos | Event and group photos ship to internal reviewers only; wider needs the COE's confirmation | release owner | no change for this build |
+
+S3 (2026-11-28): every package is stamped INTERNAL in `BUILD-INFO.txt` and `READ ME FIRST.txt` ("please don't
+forward"), and the packager refuses to run unless the allow-list's `audience` is `internal`.
 
 Still open after these: the COE supplies shared mailboxes for `innovation_4` and `toolkit_4` (whose body still says
 "click here" with no link until then); consent and team confirmation for all 103 people; the repository's

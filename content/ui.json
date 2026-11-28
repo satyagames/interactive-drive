@@ -156,7 +156,10 @@
     "software": "Built with three.js (MIT), Rapier physics (Apache-2.0) and Vite (MIT).",
     "reference": "Driving feel and camera inspired by Bruno Simon's 2019 folio (MIT), reimplemented from scratch.",
     "audio": "All sounds and music are synthesised placeholders until the final audio is supplied.",
-    "placeholderTag": "coming soon"
+    "placeholderTag": "coming soon",
+    "build": "Build {commit} · {date}",
+    "buildDirty": "(includes uncommitted changes)",
+    "buildLite": "Lite copy: some documents are left out."
   },
   "hud": {
     "speedUnit": "km/h",
@@ -195,7 +198,8 @@
     "serviceNone": "No service awards listed yet.",
     "events": "Upcoming events",
     "eventsNone": "No upcoming events listed yet.",
-    "sample": "sample"
+    "sample": "sample",
+    "notInCopy": "{label}: not included in this copy. Please ask the Pursuits team for it."
   },
   "explore": {
     "open": "Explore",

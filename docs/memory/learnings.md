@@ -45,10 +45,18 @@
 - Debug tests that respawn the car "where it was" must flatten y, or back-to-back runs stack the drop height.
 - A trusted click (the browser tool's own click, not `element.click()`) is what unlocks the AudioContext;
   OfflineAudioContext renders the mixer chain with no gesture at all, which is how clipping is measured.
-- Share servers (2026-11-28): Chrome shows `.webp` served as `application/octet-stream` only because it sniffs; with
-  `nosniff` every picture would break, so the MIME table and `nosniff` must change together. Python's
+- Share servers (2026-11-28): Chrome shows `.webp` served as `application/octet-stream` because it sniffs images,
+  and it still does with `nosniff` (S3 test: a planted wrong webp type left all 14 gallery images loading; `nosniff`
+  only blocks scripts and styles). So a wrong image type is invisible by eye: only the smoke test's own expected-type
+  table catches it, and a server's `--selftest` can't (it checks against its own table). Python's
   `SimpleHTTPRequestHandler` falls back to the OS registry on Windows (pdf right, webp wrong on 3.11), so its answers
   differ per machine: the servers now use only their own table. Headless Chrome downloads a PDF served as
   octet-stream instead of opening it, and its PDF viewer always asks for `/favicon.ico`.
 - PDF privacy scans: `pdftotext` misses addresses that live only in link annotations (`mailto:`); 16 of 19 packaged
   PDFs have them. Decompress the streams (or read annotations) too. MSYS `pdftotext` can't open non-ASCII paths.
+- Share package v2 (2026-11-28): a zip whose entries have no top folder scatters files on "Extract here", so every
+  entry is under `PursuitArena/`. Python's `zipfile` is the independent reader (`testzip()` re-inflates and checks
+  every CRC; `external_attr >> 16` is the Unix mode; `create_system == 3` means Unix). Node 22+ has `zlib.crc32`, so
+  the packager no longer needs its own CRC table. A smoke test must treat a folder URL (`/`) as its index.html, or it
+  reports a type for "no extension". JS written through a shell heredoc turned `'\n'` into a real newline inside
+  a string; the packager's build gate caught it. Edits to code go through a file or the Edit tool, not a heredoc.
