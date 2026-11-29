@@ -430,6 +430,8 @@ export async function createSimVehicle({ scene, world, RAPIER, renderAssets }) {
     update,
     sync,
     respawn,
+    /** The opening's headlight blink belongs to the arcade cart. */
+    setHeadlights() {},
     /** The horn hop belongs to the arcade preset. */
     horn: () => false,
     get topSpeed() {

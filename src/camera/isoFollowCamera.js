@@ -10,7 +10,7 @@ import { rebuild, settings } from '../config.js'
  * The aim point follows the car's X/Z only and stays on the floor plane, so
  * jumps lift the car out of a steady frame instead of bobbing the camera.
  *
- * Zoom is one 0..1 value (wheel, pinch, or the intro tween) mapped to a
+ * Zoom is one 0..1 value (wheel or pinch) mapped to a
  * distance range. Easing is frame-rate independent: the reference's
  * per-frame factors are converted to rates in config.js.
  *
@@ -27,7 +27,7 @@ import { rebuild, settings } from '../config.js'
 const PORTRAIT_ASPECT = 1
 /** Cap on how far the portrait correction may push the camera back. */
 const MAX_FRAMING_SCALE = 1.6
-/** Below this zoom you are closer than `minDistance` -- reserved for the intro. */
+/** The closest a visitor can zoom (0 = `minDistance`). */
 const MIN_USER_ZOOM = 0
 
 /**
@@ -301,13 +301,15 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     const c = settings.isoCamera
     const instant = reducedMotion()
 
+    // The opening's pose (doc 16 V6): held steeper and further out, then craned down. 1 = the start pose.
+    let introAmount = 0
     if (intro) {
-      intro.time += dt
-      const t = Math.min(intro.time / intro.duration, 1)
-      zoom = THREE.MathUtils.lerp(intro.from, c.defaultZoom, easeInOutCubic(t))
-      zoomTarget = zoom
+      if (intro.craning) intro.time += dt
+      const t = intro.craning ? Math.min(intro.time / intro.duration, 1) : 0
+      introAmount = 1 - easeInOutCubic(t)
       if (t >= 1) intro = null
-    } else if (instant) {
+    }
+    if (instant) {
       zoom = zoomTarget
     } else {
       zoom += (zoomTarget - zoom) * (1 - Math.exp(-c.zoomRate * dt))
@@ -326,7 +328,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     }
 
     const azimuth = THREE.MathUtils.degToRad(c.azimuth)
-    const distance = (c.minDistance + c.zoomRange * zoom) * s * framingScale(camera, c)
+    const distance = (c.minDistance + c.zoomRange * zoom) * s * framingScale(camera, c) * (intro ? 1 + (intro.scale - 1) * introAmount : 1)
 
     // ---- pan ----
     const pan = c.pan
@@ -416,7 +418,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     prevTarget.copy(target)
     targetEased.copy(followEased).add(panOffset)
 
-    const pitch = THREE.MathUtils.degToRad(pitchCurrent)
+    const pitch = THREE.MathUtils.degToRad(pitchCurrent + (intro ? intro.pitchAdd * introAmount : 0))
     // Azimuth is measured from due south (+Z) towards east (+X).
     offsetDir.set(
       Math.cos(pitch) * Math.sin(azimuth),
@@ -479,12 +481,25 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     lead.set(0, 0, 0)
   }
 
-  /** The opening dolly: start close, ease out while the car drops in. */
-  function playIntro() {
-    const c = settings.isoCamera
-    if (reducedMotion() || c.introDuration <= 0) return
-    intro = { time: 0, duration: c.introDuration, from: c.introZoom }
-    zoom = c.introZoom
+  /**
+   * The opening (doc 16 V6): hold the start pose -- `pitchAdd` deg steeper, `distanceScale` x further out, same azimuth --
+   * until `crane(duration)` brings it down to the gameplay pose. `endIntro()` jumps to the end. Nothing under
+   * reduced motion.
+   */
+  function holdIntro({ pitchAdd = 0, distanceScale = 1 }) {
+    if (reducedMotion()) return
+    intro = { pitchAdd, scale: distanceScale, time: 0, duration: 1, craning: false }
+  }
+
+  function crane(duration) {
+    if (!intro) return
+    intro.craning = true
+    intro.time = 0
+    intro.duration = Math.max(duration, 1e-3)
+  }
+
+  function endIntro() {
+    intro = null
   }
 
   function dispose() {
@@ -498,7 +513,12 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
   return {
     update,
     reset,
-    playIntro,
+    holdIntro,
+    crane,
+    endIntro,
+    get introActive() {
+      return intro !== null
+    },
     focusOn,
     recenter,
     panTo,

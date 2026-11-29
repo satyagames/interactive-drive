@@ -165,6 +165,11 @@ export async function createMascots(ctx) {
   })
 
   // --- the speech bubble ----------------------------------------------------
+  // Quiet through the opening (doc 16 V6): the title and the caption have the screen until it's done.
+  let quiet = true
+  game.events.on('opening', ({ beat }) => {
+    if (beat === 'done') quiet = false
+  })
   let speaking = null
   let spoken = ''
   const nameEl = document.createElement('strong')
@@ -280,7 +285,7 @@ export async function createMascots(ctx) {
         }
       }
       for (const batch of batches.values()) batch.mesh.instanceMatrix.needsUpdate = true
-      bubble(speaker, car)
+      bubble(quiet ? null : speaker, car)
     },
     get count() {
       return characters.length

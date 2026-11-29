@@ -283,13 +283,6 @@ export const settings = {
       // The Intelligence Update kiosk in the Innovation Lab: no tilt, just sharp covers.
       { id: 'newsstand', x: -10.5, z: -107, radius: 9, tiltShift: 0 },
     ],
-    /**
-     * Opening shot: start at this zoom (negative = closer than minDistance)
-     * and ease out to `defaultZoom` over `introDuration` seconds while the car
-     * drops in. Skipped under prefers-reduced-motion.
-     */
-    introZoom: -0.45,
-    introDuration: 2.6,
     /** Explore-mode camera flight to a district, and back to the car, s. */
     flyDuration: 1.2,
     /** Same idea as the chase camera's: pull back on tall (portrait) viewports. */
@@ -699,9 +692,53 @@ export const settings = {
     dropHeight: 8,
     dropTime: 0.7,
     stagger: 0.6,
-    /** The opening: intro letters fall from higher, one after another. */
-    introHeight: 18,
-    introStagger: 0.12,
+  },
+
+  /**
+   * The opening at the RFP Gate (doc 16 V6, lookdev/V6/storyboard.md;
+   * `world/opening.js`). Times are seconds after Start. `full` plays the first
+   * time a browser sees it, `short` afterwards, `reduced` under reduced motion.
+   */
+  opening: {
+    full: {
+      /** Camera start pose: this much steeper (deg) and this much further out; held, then craned down. */
+      pitchAdd: 16,
+      distanceScale: 1.5,
+      craneAt: 1.5,
+      craneTime: 2.0,
+      /** The golden "10": from this high, a gravity-like fall over `tenTime`. */
+      tenAt: 0.4,
+      tenHeight: 14,
+      tenTime: 0.55,
+      /** PURSUIT then ARENA, letter by letter in reading order. */
+      lettersAt: 0.8,
+      letterStagger: 0.09,
+      letterHeight: 10,
+      letterTime: 0.45,
+      /** The cart is released here from `arcade.respawnDrop` (12 u): it falls ~1.7 s (to its wheels' rest) and lands before `liveAt`. */
+      cartAt: 1.3,
+      liveAt: 3.0,
+      ringSpeed: 1,
+    },
+    short: { cartAt: 0.05, cartDrop: 4, liveAt: 0.6, ringSpeed: 2, whooshGain: 0.5 },
+    reduced: { fade: 0.6, liveAt: 0.6 },
+    /** After landing: headlights blink `blinks` times (`blinkOn` s each), then the horn. */
+    blinkDelay: 0.1,
+    blinks: 2,
+    blinkOn: 0.12,
+    hornDelay: 0.25,
+    /** The HTML caption shows from control-live until `captionOut` s after Start. */
+    captionOut: 7.5,
+    /** Painted controls: fade time, gone after the car drives this far (m) or after `controlsMax` s. */
+    controlsFade: 0.4,
+    controlsDistance: 12,
+    controlsMax: 15,
+    /** Painted controls' offset from the spawn: screen-right and towards the camera, m. */
+    controlsRight: 9,
+    controlsNear: 1,
+    /** Floor label at the gate: capital height (m; the start pose is further out and steeper), pulse Hz. */
+    labelCap: 1.5,
+    pulseHz: 0.8,
   },
 
   /** Collectibles (`game/collectibles.js`, doc 03 §2.3). */

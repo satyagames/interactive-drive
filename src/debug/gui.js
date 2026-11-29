@@ -134,7 +134,7 @@ export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, 
   panFolder.add(iso, 'zoneRate', 0.2, 6, 0.1).name('zone ease rate (1/s)')
   panFolder.add({ overview: () => camera.toggleOverview() }, 'overview').name('Toggle overview (O)')
   panFolder.add({ home: () => camera.recenter() }, 'home').name('Back to car (F)')
-  isoFolder.add({ intro: () => camera.playIntro() }, 'intro').name('Replay intro dolly')
+  isoFolder.add({ intro: () => { camera.holdIntro(settings.opening.full); camera.crane(settings.opening.full.craneTime) } }, 'intro').name('Replay opening crane')
 
   // ---- car sound (doc 11 R2) -----------------------------------------------
   const soundFolder = gui.addFolder('Car sound').close()

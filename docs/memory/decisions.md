@@ -263,3 +263,12 @@ Gate names are decorative for the readability rule (edge-on in some districts); 
 
 ## 2026-11-29 — V5: letter triangle budget 400 → 1,600
 Extruded Inter glyphs with soft bevels replace the 3 × 5 box letters; worst view stays at 141.6k triangles.
+
+## 2026-11-29 — V6: storyboard choices
+Owner's choices: "Loading…" on the floor at the gate (the black card with the filling "10" is gone); "returning" =
+a `localStorage` flag (`pursuit-arena/opening-seen`), so the full opening plays once per browser and reloads get the
+1.5 s version; a one-off `npx lighthouse` run for the a11y score (not a project dependency).
+
+## 2026-11-30 — V6: cart released at 1.3 s
+The storyboard's "drops at 2.5 s, lands 0.45 s later" was wrong: a 12 u drop under the arcade gravity takes ~1.7 s.
+Released at 1.3 s it enters frame ~2.5 s and lands as control goes live at 3.0 s. `respawnDrop` unchanged.

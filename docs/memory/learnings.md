@@ -156,3 +156,10 @@
   apart; check the frame, not just the readability numbers.
 - Sweep regressions can come from new batches' bounding spheres, not new objects: diff per object against the
   previous commit served from a temporary worktree (give it its own Vite `cacheDir`, or it fights the main server's).
+- A sleeping Rapier body has no contact pairs until the first step after it wakes: woken on the first physics step
+  after Start, props free-fall a few steps, land and can lean (5–10° on the V5 letters). Put them back asleep at home
+  once contacts exist (`opening.js` `resettle`), or bring them in on a kinematic path that ends asleep.
+- Before Start the main loop used to draw only behind an opaque HTML card; once that card is see-through, anything
+  not under the reveal shader (trees' crowns, floor plates, area rings) shows. Hide the scene's top-level groups for
+  that render (`drawCurtained`) rather than chasing each material.
+- Name tunables the same in `settings` and in the function that takes them (`distanceScale` vs `scale` gave a NaN camera).

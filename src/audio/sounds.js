@@ -21,6 +21,9 @@ import { noise, note, tone } from './synth.js'
  *   minigames .... bulb dings, strike cheer, completion chime
  *   easter eggs .. Konami run-up, the beacon's Morse "10"
  *   horn ......... two-tone "dot-dot"
+ *   opening ...... whoosh as the world rises, a low thump under the "10",
+ *                  a soft knock per title letter, the cart's horn, and a
+ *                  blip for the reduced-motion fade (doc 16 V6)
  *
  * Each sound is one voice (a gain node every part of it goes into); at
  * most \`settings.audio.maxVoices\` play at once and the rest are dropped.
@@ -220,6 +223,33 @@ export function createSounds({ ctx, bus, noiseBuffers, voices, vehicle, camera }
     })
   }
 
+  // ---- the opening (doc 16 V6) ------------------------------------------------------
+
+  function opening({ beat, gain = 1 }) {
+    if (beat === 'whoosh') {
+      // Air rushing past: band-passed noise sweeping up, then down.
+      play((out, at) => {
+        noise(ctx, out, { buffer: white, freq: 280, to: 2400, q: 0.9, at, attack: 0.3, decay: 0.12, gain: 0.22 * gain })
+        return noise(ctx, out, { buffer: white, freq: 2400, to: 320, q: 0.9, at: at + 0.32, attack: 0.02, decay: 0.38, gain: 0.16 * gain })
+      })
+    } else if (beat === 'ten-land') {
+      // The stamp's thunk, a fifth lower and longer: something heavy lands.
+      play((out, at) => {
+        tone(ctx, out, { freq: 73, to: 30, at, decay: 0.5, gain: 0.7 })
+        return noise(ctx, out, { buffer: brown, filter: 'lowpass', freq: 320, at, decay: 0.4, gain: 0.7 })
+      })
+    } else if (beat === 'letter-land') {
+      play((out, at) => {
+        tone(ctx, out, { freq: 196, to: 120, at, decay: 0.09, gain: 0.12 })
+        return noise(ctx, out, { buffer: brown, filter: 'bandpass', freq: 700, q: 1.4, at, decay: 0.07, gain: 0.18 })
+      })
+    } else if (beat === 'horn') {
+      horn()
+    } else if (beat === 'blip') {
+      play((out, at) => tone(ctx, out, { freq: 660, to: 990, at, decay: 0.12, gain: 0.07 }))
+    }
+  }
+
   function morse() {
     play((out, at) => {
       let t = 0
@@ -262,6 +292,7 @@ export function createSounds({ ctx, bus, noiseBuffers, voices, vehicle, camera }
         }
       })
       events.on('finale', () => fanfare(true))
+      events.on('opening', opening)
     },
   }
 }

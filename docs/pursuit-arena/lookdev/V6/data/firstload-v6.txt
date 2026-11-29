@@ -1,0 +1,5 @@
+{
+  beforeStartMB: '9.65',
+  within15sMB: '9.65',
+  font: [ 'inter-latin-DpVpGSnS.woff2 51988' ]
+}

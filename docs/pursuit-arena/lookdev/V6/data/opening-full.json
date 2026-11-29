@@ -1,0 +1,34 @@
+{
+ "version": "full",
+ "mode": "full",
+ "end": {
+  "letters": 14,
+  "awake": 0,
+  "worstMoveCm": 4.8,
+  "worstTiltDeg": 0.02,
+  "cartAirborne": false,
+  "cartSpeed": 0.13,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 1,
+  "stats": {
+   "mode": "full",
+   "time": 8.933899999999962,
+   "liveAt": 3.0011999999999994,
+   "skipped": false,
+   "craned": true,
+   "cartLandedAt": 2.6834000000000007,
+   "signs": 1,
+   "done": true
+  }
+ },
+ "liveWall": 3.0770999999940396,
+ "frames": 739,
+ "medianFrameMs": 11.8,
+ "videoBytes": 3307235,
+ "afterDriving": {
+  "signs": 0,
+  "caption": false
+ },
+ "console": []
+}

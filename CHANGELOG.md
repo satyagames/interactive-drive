@@ -2,6 +2,27 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V6 — The grand entry at the RFP Gate (2026-11-30)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V6; storyboard `docs/pursuit-arena/lookdev/V6/storyboard.md`
+(approved 2026-11-29: floor loading label, `localStorage` for returning visitors, one-off Lighthouse). Board:
+`docs/pursuit-arena/lookdev/V6/README.md`.
+
+- **Loading in the world**: "Loading…" with a progress line on the floor at the gate, then "Press Enter / Tap to
+  start" (pulsing), over the warm floor with the world held out of sight; the HTML start screen is now a light layer
+  (title card, progress bar, status, focused Start button). The black card with the filling "10" is gone.
+- **The opening** (`src/world/opening.js`, `settings.opening`): ring and whoosh from the gate; the golden "10" lands
+  (dust, thump); PURSUIT then ARENA fall in reading order; one crane from a higher, wider pose (azimuth fixed); the cart
+  drops from 12 u, blinks and honks; control live at 3.0 s with controls painted beside the car and an HTML caption.
+  Any press before then skips to the end state (it doesn't also drive); driving after cancels what still moves.
+- **Versions**: full once per browser, then a 1.5 s short version; reduced motion fades. `?opening=` forces one.
+- Percy's bubble waits for the opening to end; letters left standing are re-settled once ground contacts exist.
+- **Measured**: control at 3.08 s (full), 0.73 (short), 0.82 (reduced); letters asleep, worst tilt 0.02°; no draw-call
+  rise after the intro (14 views × 3 tiers, `vfx:glow` excluded); **Lighthouse a11y 100** on the start screen; first
+  load 9.65 MB; videos (canvas, WebM) and page frames in the board.
+- **Gates**: probe:feel within tolerance (physics untouched), probe:colliders, nav 68/68, audio 22/22, content:check,
+  privacy:scan, test:privacy, test:serve, build OK; console clean.
+
 ## V5 — Readable 3D text and a signboard kit (2026-11-29)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V5, with the owner's choices (Inter from Blender's bundle, small

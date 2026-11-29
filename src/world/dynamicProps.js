@@ -240,13 +240,28 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
    * otherwise wakes its early arrivals as the later ones come down beside
    * them, and they settle or topple before the set is complete.
    */
-  function dropIn(prop, { height, delay, duration, group = null }) {
+  /**
+   * Bring a prop in from `height` above home on a kinematic path, then make it dynamic and put it to sleep exactly
+   * at home. `ease`: 'bounce' (the reveal's) or 'fall' (gravity-like, lands hard: the opening's "10").
+   * `onLand(prop)` runs once when it reaches home.
+   */
+  function dropIn(prop, { height, delay, duration, group = null, ease = 'bounce', onLand = null }) {
     prop.body.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true)
     const p = prop.home.position
     prop.body.setTranslation({ x: p.x, y: p.y + height, z: p.z }, true)
     prop.body.setRotation(prop.home.quaternion, true)
     prop.hasPrev = false
-    dropping.push({ prop, height, delay, duration, time: 0, group, landed: false })
+    dropping.push({ prop, height, delay, duration, time: 0, group, landed: false, ease: ease === 'fall' ? easeInQuad : easeOutBounce, onLand })
+  }
+
+  /** Every drop still in flight lands now, at home and asleep (the opening's skip). `filter(prop)` limits it. */
+  function finishDrops(filter = () => true) {
+    for (let i = dropping.length - 1; i >= 0; i--) {
+      const drop = dropping[i]
+      if (!filter(drop.prop)) continue
+      settle(drop)
+      dropping.splice(i, 1)
+    }
   }
 
   /** Put a prop back where it was authored, asleep (mini-game resets). Never blended. */
@@ -279,8 +294,9 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
       drop.time += dt
       const t = Math.min(Math.max((drop.time - drop.delay) / drop.duration, 0), 1)
       const p = drop.prop.home.position
-      drop.prop.body.setNextKinematicTranslation({ x: p.x, y: p.y + drop.height * (1 - easeOutBounce(t)), z: p.z })
+      drop.prop.body.setNextKinematicTranslation({ x: p.x, y: p.y + drop.height * (1 - drop.ease(t)), z: p.z })
       if (t < 1) continue
+      if (!drop.landed) drop.onLand?.(drop.prop)
       drop.landed = true
       // In a group: wait at home until every member has landed.
       if (drop.group && dropping.some((other) => other.group === drop.group && !other.landed)) continue
@@ -369,6 +385,7 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
     props,
     addDistrict,
     dropIn,
+    finishDrops,
     resetProp,
     hideDistrict,
     fixedUpdate,
@@ -397,6 +414,10 @@ function isStill(body) {
 function speedSq(body) {
   const v = body.linvel()
   return v.x * v.x + v.y * v.y + v.z * v.z
+}
+
+function easeInQuad(t) {
+  return t * t
 }
 
 function easeOutBounce(t) {

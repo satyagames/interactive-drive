@@ -46,7 +46,14 @@
         "button",
         "keyboard",
         "touch",
-        "sound"
+        "sound",
+        "loadingFloor",
+        "pressStart",
+        "pressStartTouch",
+        "caption",
+        "controlsKeys",
+        "controlsTouch",
+        "controlsLook"
       ]
     },
     "menu": {

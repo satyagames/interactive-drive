@@ -145,7 +145,10 @@ district names (floor titles, gateway plates and the floor arrows use each distr
 and without a leading roman numeral), each exhibit's title, the win figures and the learning-garden numbers.
 Everything else (people's names, album titles, issue dates, link names, award counts) is shown in the panels, so
 those fields can be any length. A very long district or exhibit title is broken over two lines on its sign; keep
-titles short. The intro letters spell `start.title` in `content/ui.json` (its first two words), and a pending
+titles short. The intro letters spell `start.title` in `content/ui.json` (its first two words). The opening's
+words are under `start` too: `loadingFloor` and `pressStart` / `pressStartTouch` (the floor label at the gate),
+`controlsKeys`, `controlsTouch` and `controlsLook` (painted beside the car, so keep them short), and `caption`
+(the line under the opening). A pending
 roster shows `showcase.wallPendingShort` on the team wall. After changing a district name, run
 `npm run art:build` so the 3D name plates and floor titles are regenerated.
 

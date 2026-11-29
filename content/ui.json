@@ -11,7 +11,14 @@
     "button": "Start",
     "keyboard": "Keyboard: W A S D or arrows to drive, Shift to boost, Enter to open a station, Esc for the menu.",
     "touch": "Touch: point the joystick where you want to go; tap ↵ to open a station.",
-    "sound": "Starting turns the sound on. Press M to mute."
+    "sound": "Starting turns the sound on. Press M to mute.",
+    "loadingFloor": "Loading…",
+    "pressStart": "Press Enter / Tap to start",
+    "pressStartTouch": "Tap to start",
+    "caption": "Celebrating 10 years of the USI Pursuits COE",
+    "controlsKeys": "W A S D / arrows",
+    "controlsTouch": "Joystick to drive",
+    "controlsLook": "Drag to look"
   },
   "menu": {
     "open": "Menu",

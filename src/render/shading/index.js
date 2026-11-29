@@ -21,8 +21,11 @@ export function createShading({ renderer, scene }) {
   const u = shadingUniforms
   /** null when idle; otherwise seconds since the reveal began. */
   let revealTime = null
+  /** Playback speed of the current reveal (the opening's short version runs it at 2x). */
+  let revealSpeed = 1
 
-  function play({ origin = { x: 0, z: 0 } } = {}) {
+  function play({ origin = { x: 0, z: 0 }, speed = 1 } = {}) {
+    revealSpeed = speed
     u.uRevealOrigin.value.set(origin.x, origin.z)
     if (reducedMotion()) {
       finish()
@@ -39,10 +42,12 @@ export function createShading({ renderer, scene }) {
     u.uShadowAlpha.value = 1
   }
 
-  /** Hide everything until `play()` (the boot state before Start). */
+  /**
+   * Hide everything until `play()` (the boot state before Start). Under reduced motion too: the opening fades
+   * from this floor to the finished world instead of raising it (doc 16 V6).
+   */
   function hide(origin) {
     if (origin) u.uRevealOrigin.value.set(origin.x, origin.z)
-    if (reducedMotion()) return
     u.uReveal.value = 0
     u.uShadowAlpha.value = 0
   }
@@ -64,7 +69,7 @@ export function createShading({ renderer, scene }) {
 
     if (revealTime === null) return
     const r = settings.shading.reveal
-    revealTime += dt
+    revealTime += dt * revealSpeed
     const t = Math.min(revealTime / Math.max(r.duration, 1e-3), 1)
     u.uReveal.value = t ** r.curve
     const shadowT = (revealTime - r.duration - r.shadowDelay) / Math.max(r.shadowFade, 1e-3)

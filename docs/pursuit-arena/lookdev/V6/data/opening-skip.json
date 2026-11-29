@@ -1,0 +1,51 @@
+{
+ "version": "skip",
+ "mode": "full",
+ "whileHeld": {
+  "letters": 14,
+  "awake": 13,
+  "worstMoveCm": 4.8,
+  "worstTiltDeg": 0.16,
+  "cartAirborne": false,
+  "cartSpeed": 0.17,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 1,
+  "stats": {
+   "mode": "full",
+   "time": 1.1886000000000003,
+   "liveAt": 0.4822999999999998,
+   "skipped": true,
+   "craned": false,
+   "cartLandedAt": 0.4822999999999998,
+   "signs": 1,
+   "done": false
+  }
+ },
+ "drivesAfterRelease": 15.585428106153831,
+ "end": {
+  "letters": 14,
+  "awake": 0,
+  "worstMoveCm": 983.9,
+  "worstTiltDeg": 0.16,
+  "cartAirborne": false,
+  "cartSpeed": 0.79,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 0,
+  "stats": {
+   "mode": "full",
+   "time": 8.980899999999966,
+   "liveAt": 0.4822999999999998,
+   "skipped": true,
+   "craned": false,
+   "cartLandedAt": 0.4822999999999998,
+   "signs": 0,
+   "done": true
+  }
+ },
+ "liveWall": 0.6170999999940395,
+ "frames": 739,
+ "medianFrameMs": 11.7,
+ "console": []
+}

@@ -263,7 +263,9 @@ src/
     kitInstances.js   kit.glb pieces as InstancedMesh (+ their colliders)
     dynamicProps.js   dyn_ props: sleeping Rapier compounds, instanced
     areas.js          Enter areas: border fill, ENTER hint, hold-to-open
-    reveal.js         district reveals + the opening letter drop
+    reveal.js         district reveals + the opening's drops (the "10", then the title in reading order)
+    opening.js        the opening's timeline: full / short / reduced versions, skip, control-live (doc 16 V6)
+    openingSigns.js   the opening's floor label at the gate and the painted controls
     impacts.js        Rapier contact-force events -> `impact` events (VFX, SFX)
   game/
     index.js          composes the game layer; main.js feeds it world events
@@ -302,7 +304,7 @@ src/
     simVehicle.js     'sim': the original force-based raycast vehicle
   ui/
     screenFade.js     full-screen fade that hides respawn teleports
-    startScreen.js    loading ("10" fills green) + Start (the audio unlock)
+    startScreen.js    loading + Start over the warm floor (the audio unlock)
     hud.js            HUD corners: auto-hide after 4 s of driving, contextual hint
     minimap.js        compass / minimap, the next objective in words
     menu.js           the Esc menu: modal, pauses; Controls, Graphics, Reset, Credits
@@ -422,8 +424,15 @@ moment. Timings live in `settings.areas`.
 **Reveals and the opening** (`src/world/reveal.js`): districts appear as you
 (or the Explore camera) approach — buildings scale in with a little
 overshoot, props drop in as a wave from the centre, on a kinematic path so
-walls and stacks land intact. The game opens with the car dropping in at the
-RFP Gate while PURSUIT ARENA and the golden "10" fall from the sky. Nothing is
+walls and stacks land intact. **The opening** (`src/world/opening.js`, doc 16
+V6, storyboard in `docs/pursuit-arena/lookdev/V6/`): "Loading…" then "Press
+Enter / Tap to start" on the floor at the RFP Gate; on Start the world rises
+from the gate, the golden "10" lands, PURSUIT then ARENA fall letter by letter,
+the camera cranes down from a higher angle, the cart drops in, blinks and
+honks, and at 3 s control is live with the controls painted beside the car and
+a caption. Any key, click or tap before then skips to the end. A browser that
+has seen it gets a 1.5 s version; reduced motion gets a fade. `?opening=full|
+short|reduced` forces one; timings in `settings.opening`. Districts are not
 hidden or animated under `prefers-reduced-motion`. Portal and dome rings turn
 (`anim_` pieces); Idea Spark's bulbs hang on springs and the Culture balloons
 float on tethers; every prop sleeps when idle and each district keeps at most

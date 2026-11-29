@@ -628,33 +628,42 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 10px;
-  padding: 24px 16px;
-  background: #000;
-  color: #fff;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  /* Doc 16 V6: no backdrop -- the warm floor and the label at the gate show through. */
+  background: transparent;
+  color: #1a1a1a;
   text-align: center;
   transition: opacity 0.45s ease;
   overflow-y: auto;
 }
 .start[hidden] { display: none; }
 .start.is-leaving { opacity: 0; pointer-events: none; }
-.start__ten { width: min(260px, 60vw); height: auto; }
-.start__ten-empty { fill: #26282c; }
-.start__ten-fill { fill: var(--brand); transition: y 0.3s ease; }
-.start__title { margin: 6px 0 0; font-size: clamp(22px, 5vw, 32px); letter-spacing: 0.04em; }
-.start__tagline { margin: 0; font-size: 15px; color: #d6dae2; letter-spacing: 0.04em; }
+.start__head,
+.start__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: min(560px, 100%);
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: #fbf7f0;
+  box-shadow: 0 6px 24px rgba(60, 40, 10, 0.14);
+}
+.start__title { margin: 0; font-size: clamp(22px, 5vw, 32px); letter-spacing: 0.04em; }
+.start__tagline { margin: 0; font-size: 15px; color: #3d3f44; letter-spacing: 0.04em; }
 .start__progress {
   width: min(260px, 70vw);
   height: 4px;
-  margin-top: 8px;
   border-radius: 2px;
-  background: #26282c;
+  background: #e2d8c6;
   overflow: hidden;
 }
 .start__bar { display: block; height: 100%; background: var(--brand); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
-.start.is-ready .start__progress { visibility: hidden; }
-.start__status { margin: 0; min-height: 1.4em; font-size: 13px; color: #d6dae2; }
+.start.is-ready .start__progress { display: none; }
+.start__status { margin: 0; min-height: 1.4em; font-size: 13px; color: #3d3f44; }
 .start__button {
   min-width: 160px;
   min-height: 48px;
@@ -669,9 +678,46 @@ html, body {
   letter-spacing: 0.04em;
   cursor: pointer;
 }
-.start__button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.start__help { max-width: 520px; margin-top: 10px; font-size: 13px; line-height: 1.5; color: #c9ced8; }
+.start__button:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 3px; }
+.start__help { max-width: 520px; font-size: 13px; line-height: 1.5; color: #3d3f44; }
 .start__help p { margin: 2px 0; }
+
+/* ---------- The opening's caption and reduced-motion veil (src/world/opening.js) ---------- */
+
+.opening-caption {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px);
+  z-index: 22;
+  max-width: min(92vw, 560px);
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.opening-caption.is-visible { opacity: 1; }
+.opening-caption[hidden] { display: none; }
+.opening-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  background: #ead5b2;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0ms;
+  transition-timing-function: ease-in-out;
+  pointer-events: none;
+}
+.opening-veil.is-covering { opacity: 1; }
 
 /* ---------- Esc menu (src/ui/menu.js) ---------- */
 

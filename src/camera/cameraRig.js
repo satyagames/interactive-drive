@@ -150,7 +150,13 @@ export function createCameraRig(camera, canvas) {
     get tiltShift() {
       return settings.cameraMode === 'iso' ? modes.iso.tiltShift : 1
     },
-    playIntro: () => modes.iso.playIntro(),
+    /** The opening's camera (doc 16 V6), iso mode only. */
+    holdIntro: (pose) => modes.iso.holdIntro(pose),
+    crane: (duration) => modes.iso.crane(duration),
+    endIntro: () => modes.iso.endIntro(),
+    get introActive() {
+      return modes.iso.introActive
+    },
     focusOn,
     clearFocus,
     get focused() {
