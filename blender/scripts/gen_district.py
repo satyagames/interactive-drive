@@ -22,7 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arena_layout as L  # noqa: E402
 from _common import (  # noqa: E402
     ROOT, Frame, MeshBuilder, area, args, collect, collider_box, collider_cylinder, collider_hull, collider_ring,
-    collider_sphere, dyn, empty, layout_context, tag,
+    collider_sphere, dyn, empty, glyph_pieces, ink, layout_context, load_ui, mark_bevelled, record_sign, sign_name, tag,
+    DARK_STEPS, darken,
     fresh_scene, inst, load_seed, material, rng, save, sfx, solid_box, solid_cylinder, spawn, trigger, visual,
 )
 
@@ -36,7 +37,7 @@ GREY = '#DADFE3'
 
 def family(tint):
     """A district's colour family (doc 16 V4): its colour and the lighter steps the generators use."""
-    return [tint] + [lighten(tint, a) for a in (0.2, 0.25, 0.45, 0.7)]
+    return [tint] + [lighten(tint, a) for a in (0.2, 0.25, 0.45, 0.7)] + [darken(tint, k) for k in DARK_STEPS]
 
 
 def lighten(hexcode, amount=0.55):
@@ -131,34 +132,60 @@ PROPS = {
 }
 
 
-# ---- letters for the intro: our own blocky 3x5 type, not a font -------------------
+# ---- letters for the intro (V5: extruded Inter, blender/fonts/Inter-ExtraBold.ttf) ----------------
 
-GLYPHS = {
-    'P': [(0, 0, 1, 5), (1, 4, 1, 1), (2, 2, 1, 3), (1, 2, 1, 1)],
-    'U': [(0, 1, 1, 4), (2, 1, 1, 4), (0, 0, 3, 1)],
-    'R': [(0, 0, 1, 5), (1, 4, 1, 1), (2, 2, 1, 3), (1, 2, 1, 1), (2, 0, 1, 2)],
-    'S': [(0, 4, 3, 1), (0, 2, 1, 2), (1, 2, 2, 1), (2, 0, 1, 2), (0, 0, 2, 1)],
-    'I': [(1, 1, 1, 3), (0, 4, 3, 1), (0, 0, 3, 1)],
-    'T': [(0, 4, 3, 1), (1, 0, 1, 4)],
-    'A': [(0, 0, 1, 5), (2, 0, 1, 5), (1, 4, 1, 1), (1, 2, 1, 1)],
-    'E': [(0, 0, 1, 5), (1, 4, 2, 1), (1, 2, 1, 1), (1, 0, 2, 1)],
-    'N': [(0, 0, 1, 5), (2, 0, 1, 5), (1, 2, 1, 2)],
-    '1': [(1, 0, 1, 5), (0, 3, 1, 1)],
-    '0': [(0, 0, 1, 5), (2, 0, 1, 5), (1, 4, 1, 1), (1, 0, 1, 1)],
-}
+def letter(coll, char, index, location, yaw, cap, depth, mat, mass, gold=False):
+    """
+    A dynamic letter (V5): the Inter ExtraBold glyph, extruded `depth` m with a soft built-in bevel, `cap` m tall,
+    standing on the floor. Its collider is a compound of convex prisms that cover the glyph's outline exactly
+    (`glyph_pieces`), 1 cm in on each face so the bevelled edges stay inside them.
+    """
+    pieces = glyph_pieces(char, cap)
+    key = f'letter-gold-{char}' if gold else f'letter-{char}'
+    half = cap / 2
+    root = dyn(key, index, coll, (location[0], half, location[2]), yaw, mat,
+               lambda mb: mb.text(char, cap, depth, centre=(0, -half, 0)),
+               [('hulls', [lambda mb, pts=pts: mb.prism([(x, y - half) for x, y in pts], -depth / 2 + INSET, depth / 2 - INSET)
+                           for pts in pieces])],
+               mass, 'wood', suffix='', extra_props={'angularDamping': 1.0})   # a U or O rocks on its curve otherwise
+    for child in root.children:
+        if not child.name.startswith('collision_'):
+            mark_bevelled(child)
+    return root
 
 
-def letter(coll, char, index, location, yaw, unit, depth, mat, mass):
-    """A dynamic compound letter: one box per stroke, centred on its bounding box."""
-    rects = GLYPHS[char]
-    w = max(x + rw for x, _, rw, _ in rects) * unit
-    h = 5 * unit
-    boxes = [((x + rw / 2) * unit - w / 2, (y + rh / 2) * unit - h / 2, rw * unit, rh * unit) for x, y, rw, rh in rects]
-    key = f'letter-{char}' if unit < 0.55 else f'letter-gold-{char}'
-    return dyn(key, index, coll, (location[0], h / 2, location[2]), yaw, mat,
-               lambda mb: [mb.box((cx, cy, 0), (bw, bh, depth)) for cx, cy, bw, bh in boxes],
-               [('box', (cx, cy, 0), (bw - 2 * INSET, bh, depth - 2 * INSET)) for cx, cy, bw, bh in boxes],
-               mass, 'wood', suffix='')
+def text_width(text, cap):
+    """The drawn width of a line of text at capital height `cap`."""
+    pts = [p for poly in glyph_pieces(text, cap) for p in poly]
+    return max(x for x, _ in pts) - min(x for x, _ in pts) if pts else 0.0
+
+
+def glyph_widths(text, cap):
+    """Each character's drawn width at capital height `cap` (to lay a word out from real glyphs)."""
+    out = []
+    for ch in text:
+        pts = [p for poly in glyph_pieces(ch, cap) for p in poly]
+        out.append(max(x for x, _ in pts) - min(x for x, _ in pts) if pts else cap * 0.4)
+    return out
+
+
+def word_positions(text, cap, gap):
+    """Centres along x of each character of `text`, laid out with `gap` m between glyphs, centred on 0."""
+    widths = glyph_widths(text, cap)
+    total = sum(widths) + gap * (len(widths) - 1)
+    x = -total / 2
+    out = []
+    for w in widths:
+        out.append(x + w / 2)
+        x += w + gap
+    return out
+
+
+def plate_text(name, coll, mat, body, cap, depth, centre, yaw, group=None):
+    """A static extruded sign text (gateway names, the HQ title): one object, already bevelled, merged per material at runtime."""
+    obj = visual(name, coll, mat, lambda mb: mb.text(body, cap, depth, bevel=0.0), location=centre, yaw=yaw)
+    mark_bevelled(obj)
+    return tag(obj, layout='mounted', group=group)
 
 
 # ---- shared district skeleton --------------------------------------------------------
@@ -168,7 +195,7 @@ def plaza(coll, ident, frame, radius, tint):
            lambda mb: mb.cylinder((0, 0.02, 0), radius, 0.04, 40), location=(frame.x, 0, frame.z))
 
 
-def gateway(coll, ident, frame, radius, tint, label_mat):
+def gateway(coll, ident, frame, radius, tint, label_mat, name_text=None):
     """Two posts and a lintel on the HQ side; the stamp trigger fills the opening."""
     post = material('ivory', WHITE)
     for side in (-1, 1):
@@ -189,12 +216,54 @@ def gateway(coll, ident, frame, radius, tint, label_mat):
     visual(f'landmark_{ident}_lintel', coll, label_mat, lambda mb: mb.box((0, 4.95, 0), (10.0, 0.9, 0.5)),
            location=(x, 0, z), yaw=frame.yaw())
     trigger(f'stamp_{ident}', coll, (x, 0, z), (3.6, 2.0, 1.6), yaw=frame.yaw())
+    # V5 (doc 16 sign kit f): the district's name in extruded Inter on the lintel face the camera can see (the
+    # one turned within 90 deg of its azimuth; the camera never orbits, so the other would never be seen).
+    # In the lintel family's ivory: no new draw call.
+    if name_text:
+        letters = material('ivory', ink(tint, tint))   # white where it reads on the lintel, else a darker step
+        az = math.radians(38)
+        def off(turn):
+            return abs((frame.yaw(turn) - az + math.pi) % (2 * math.pi) - math.pi)
+        faces = [min((('out', math.pi), ('in', 0.0)), key=lambda f: off(f[1]))]
+        for face, turn in faces:
+            fx, fz = frame.to_world(0, -radius + 1 + (0.27 if turn == 0.0 else -0.27))
+            plate_text(f'sign_{ident}_gatename_{face}', coll, letters, name_text, 0.62, 0.08, (fx, 4.65, fz),
+                       frame.yaw(turn), group='gateway')
+            # Decorative for the readability rule: a gate faces along its spoke, edge-on from the camera for
+            # some districts; the floor title is the district's readable sign.
+            record_sign(f'sign_{ident}_gatename_{face}', name_text, 0.62, (fx, 4.96, fz), frame.yaw(turn), role='decor')
     sx, sz = frame.to_world(0, -radius - 5)
     spawn(ident, coll, (sx, 0.6, sz), frame.yaw(math.pi))
-    # Floor typography plate for the district name (art arrives in Phase 10).
-    dx, dz = frame.to_world(0, -radius + 3.0)
-    visual(f'decal_{ident}_name', coll, material('ivory', lighten(tint, 0.25)),
-           lambda mb: mb.plate((0, 0.06, 0), 9.0, 2.2), location=(dx, 0, dz), yaw=frame.yaw())
+    # V5 (sign kit a): the district's name painted on its floor plate, flat Inter text read upright from the
+    # camera, in a darker step of its colour on a pale plate (>= 4.5:1). Geometry, not an atlas: it merges into
+    # the district's ivory batch (no new draw) and rises with the district in the reveal.
+    # Painted straight onto the plaza (the plate was the plaza's own colour) and 5 m in from the gate, so the
+    # district's merged ivory batch doesn't reach into its neighbours' views (V5 measurement: +1 draw there).
+    dx, dz = frame.to_world(0, -radius + 5.0)
+    if name_text:
+        plate = lighten(tint, 0.7)
+        cap, gap, margin = 1.25, 0.6, 0.8
+        az = math.radians(38)
+        # Longer names break over two lines (at the space nearest the middle) so the plate stays 9 m wide.
+        lines = [name_text]
+        if text_width(name_text, cap) + 2 * margin > 9.0 and ' ' in name_text:
+            spaces = [i for i, ch in enumerate(name_text) if ch == ' ']
+            cut = min(spaces, key=lambda i: abs(i - len(name_text) / 2))
+            lines = [name_text[:cut], name_text[cut + 1:]]
+        width = max(9.0, max(text_width(line, cap) for line in lines) + 2 * margin)
+        depth = cap * len(lines) + gap * (len(lines) - 1) + 2 * margin
+        up = (-math.sin(az), -math.cos(az))   # the text's 'up' on the floor: away from the camera
+        block = cap * len(lines) + gap * (len(lines) - 1)
+
+        def paint(mb):
+            for k, line in enumerate(lines):
+                off = block / 2 - cap - k * (cap + gap)   # this line's baseline from the block's centre
+                mb.text(line, cap, 0.02, centre=(up[0] * off, 0.08, up[1] * off), flat=True, yaw=az, bevel=0.0)
+        title = visual(f'decal_{ident}_title', coll, material('ivory', ink(plate, tint)), paint, location=(dx, 0, dz))
+        mark_bevelled(title)
+        for k, line in enumerate(lines):
+            off = block / 2 - cap / 2 - k * (cap + gap)
+            record_sign(f'decal_{ident}_title_{k}', line, cap, (dx + up[0] * off, 0.1, dz + up[1] * off), 'floor')
 
 
 def pods(coll, ident, frame, stations, radius, tint, away=1):
@@ -396,9 +465,9 @@ def landmark(coll, ident, frame, tint, radius):
         for i in range(len(swatches)):   # V3: one per swatch (was one 3 x 1.4 m box round the fan)
             collider_box(f'landmark_studio_swatch_{i}', coll, (sx, 3.0, sz), (1.0, 6.0, 0.2), yaw=yaw + math.radians(-30 + 15 * i))
         ex, ez = at(0.5, -2.5)
-        visual('landmark_studio_easel', coll, white, lambda mb: (mb.box((0, 2.0, 0), (2.4, 1.8, 0.15)), mb.box((0, 1.0, 0.4), (0.15, 2.0, 0.15))),
+        visual('landmark_studio_easel', coll, white, lambda mb: (mb.box((0, 1.15, 0), (2.4, 1.8, 0.15)), mb.box((0, 1.0, 0.4), (0.15, 2.0, 0.15))),   # V5: board from 0.25 m (the car wedged its roof under it at 1.1 m)
                location=(ex, 0, ez), yaw=yaw)
-        collider_box('landmark_studio_easel', coll, (ex, 2.0, ez), (2.4, 1.8, 0.15), yaw=yaw)   # V3: had none
+        collider_box('landmark_studio_easel', coll, (ex, 1.15, ez), (2.4, 1.8, 0.15), yaw=yaw)   # V3: had none
         lx_, lz_ = lw(ex, ez, yaw, 0, 0.4)
         collider_box('landmark_studio_easel_leg', coll, (lx_, 1.0, lz_), (0.15, 2.0, 0.15), yaw=yaw)
     elif ident == 'catalyst':   # arched bridge with a gap + globe + twin clocks
@@ -578,7 +647,7 @@ def build_district(coll, ident, info, seed):
     label = material('ivory', tint)
 
     plaza(coll, ident, frame, radius, tint)
-    gateway(coll, ident, frame, radius, tint, label)
+    gateway(coll, ident, frame, radius, tint, label, name_text=sign_name(info['name']))
     landmark(coll, ident, frame, tint, radius)
     # Playground on the side away from the landmark's off-centre pieces.
     side = -1 if ident in ('audit', 'tax', 'pace', 'innovation', 'lnd') else 1
@@ -735,6 +804,12 @@ def build_hq(coll, info):
             a = (k + 0.5) / 8 * math.tau
             mb.box((6.05 * math.cos(a), 5.2, 6.05 * math.sin(a)), (0.35, 9.4, 0.7), yaw=-a)
     visual('landmark_hq_tower_bands', coll, white, tower_white, location=(0, 0, -4.0))
+    # V5: the HQ's name in extruded Inter, standing on the tower's first ledge (10.3 m) on the camera's side.
+    az = math.radians(38)
+    plate_text('sign_hq_title', coll, white, sign_name(info['name']), 0.7, 0.12,
+               (5.6 * math.sin(az), 10.3, -4.0 + 5.6 * math.cos(az)), az, group='landmark_hq_tower')
+    tag('sign_hq_title', layout='mounted,camera', group='landmark_hq_tower')
+    record_sign('sign_hq_title', sign_name(info['name']), 0.7, (5.6 * math.sin(az), 10.65, -4.0 + 5.6 * math.cos(az)), az)
     # V4: on the mast top (it was 0.9 m into it); the mast is shorter instead, so the beacon keeps its height.
     tag(visual('landmark_hq_beacon', coll, green, lambda mb: mb.sphere((0, 28.6, 0), 1.3, 18, 10), location=(0, 0, -4.0)),
         group='landmark_hq_tower')
@@ -845,7 +920,7 @@ def build_gate(coll, info):
 
       lz +7   spawn (boot spawn: content rfpGate.spawn), "How to drive" board
       lz -1   P U R S U I T
-      lz -4.5 A R E N A            golden "10" off to the east
+      lz -4.5 A R E N A            (V5: both words turned to the camera; the golden "10" on a row at lz -8)
       lz -12  the RFP arch over the exit
     """
     frame = Frame.facing_centre(info['x'], info['z'])
@@ -879,17 +954,38 @@ def build_gate(coll, info):
     visual('decal_gate_deadline_dash', coll, green, lambda mb: mb.plate((0, 0.06, 0), 5.0, 3.0), location=(dx, 0, dz), yaw=frame.yaw())
     area('gate_deadline_dash', coll, (dx, 0, dz), (2.5, 1.5, 1.5), yaw=frame.yaw())
 
-    # Intro letters, our own blocky type, facing south towards the camera.
+    # Intro letters (V5): the app's title from content/ui.json in extruded Inter, facing the camera.
     # Sleeping dynamic bodies, so the first thing you do is knock them over.
-    for row, (word, lz) in enumerate((('PURSUIT', -1.0), ('ARENA', -4.5))):
-        pitch = 2.3
-        width = len(word) * pitch
-        for i, char in enumerate(word):
-            x, z = frame.to_world(-width / 2 + i * pitch + pitch / 2, lz)
-            letter(coll, char, f'{row}{i}', (x, 0, z), frame.yaw(), 0.5, 0.8, white, 1.5)
-    for i, char in enumerate('10'):
-        x, z = frame.to_world(8.0 + i * 2.6, -4.5)
-        letter(coll, char, f'g{i}', (x, 0, z), frame.yaw(), 0.6, 1.0, gold, 4.0)
+    # The words are laid out across the camera's reading direction (38 deg), so they read square-on (V5).
+    words = load_ui()['start']['title'].upper().split()[:2]
+    az = math.radians(38)
+    ca, sa = math.cos(az), math.sin(az)
+    def turned(lx, lz):
+        return frame.to_world(lx * ca + lz * sa, -lx * sa + lz * ca)
+    # The first word on the back row, the second in front with the golden "10" beside it, so it reads top to
+    # bottom from the camera. Rows 6 m apart: measured in the frame, 5 m left the front row's capitals touching
+    # the back row's feet (perspective steepens the near rows), 6 m leaves a clear line between them.
+    def span(text, cap, gap):
+        return sum(glyph_widths(text, cap)) + gap * (len(text) - 1)
+    rows = [(words[0], -6.5, 0.0)]
+    if len(words) > 1:
+        w_word, w_ten = span(words[1], 2.5, 0.35), span('10', 3.0, 0.3)
+        total = w_word + 1.4 + w_ten
+        rows.append((words[1], -0.5, -total / 2 + w_word / 2))
+        ten_at = (total / 2 - w_ten / 2, -0.5)
+    else:
+        ten_at = (span(words[0], 2.5, 0.35) / 2 + 2.6, -6.5)
+    for row, (word, lz, shift) in enumerate(rows):
+        for i, (char, lx) in enumerate(zip(word, word_positions(word, 2.5, 0.35))):
+            if char == ' ':
+                continue
+            x, z = turned(lx + shift, lz)
+            tag(letter(coll, char, f'{row}{i}', (x, 0, z), frame.yaw(az), 2.5, 0.8, white, 1.5), layout='camera')
+        x0, z0 = turned(shift, lz)
+        record_sign(f'letters_{row}', word, 2.5, (x0, 1.25, z0), frame.yaw(az))
+    for i, (char, lx) in enumerate(zip('10', word_positions('10', 3.0, 0.3))):
+        x, z = turned(ten_at[0] + lx, ten_at[1])
+        tag(letter(coll, char, f'g{i}', (x, 0, z), frame.yaw(az), 3.0, 1.0, gold, 4.0, gold=True), layout='camera')
 
     sx, sz = frame.to_world(0, 7.0)
     spawn('rfp_gate', coll, (sx, 0.6, sz), frame.yaw())

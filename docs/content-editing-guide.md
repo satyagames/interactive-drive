@@ -136,9 +136,18 @@ plates). They live in `exhibits` in `content/arena.seed.json`:
 | BrightStar counts | `exhibits.brightStar.categories[].count` | Star heights change |
 | Learning hours | `exhibits.learningGarden.bars[].value` | Bar heights change |
 | A new photo album | add to `exhibits.memoryLane.albums` | A new frame appears on Memory Lane |
-| A new Intelligence Update | add the PDF under `public/content/docs/`, then put it first in `exhibits.newsstand.issues` | It becomes the cover with the NEW ribbon |
+| A new Intelligence Update | add the PDF under `public/content/docs/`, then put it first in `exhibits.newsstand.issues` | It becomes the front cover, with the orange "new" corner |
 | Quick links | `exhibits.signposts.groups[].links` | Signpost arms change |
 | Chronicles champions | `exhibits.champions.names` | One hidden plate per name |
+
+**Signs in the world (V5).** In-world text is kept to short titles big enough to read at the default zoom: the
+district names (floor titles, gateway plates and the floor arrows use each district's `name`, up to the first ':'
+and without a leading roman numeral), each exhibit's title, the win figures and the learning-garden numbers.
+Everything else (people's names, album titles, issue dates, link names, award counts) is shown in the panels, so
+those fields can be any length. A very long district or exhibit title is broken over two lines on its sign; keep
+titles short. The intro letters spell `start.title` in `content/ui.json` (its first two words), and a pending
+roster shows `showcase.wallPendingShort` on the team wall. After changing a district name, run
+`npm run art:build` so the 3D name plates and floor titles are regenerated.
 
 Rosters on the team gateway walls come from the stations' `roles`, exactly as the panels do. If the 2D site is
 re-imported, `npm run content:exhibits` rebuilds `exhibits` from the backup and overwrites hand edits, so make

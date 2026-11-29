@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { near } from './hotspots.js'
-import { createAtlasMaterial, createLabelQuads, createPackedAtlas, drawPlate, quadMatrix } from './labels.js'
+import { createAtlasMaterial, createLabelQuads, createPackedAtlas, inkOn, quadMatrix, roundRect, signText, viewYaw } from './labels.js'
 
 /**
  * Team territories: people as architecture (doc 10 §2.3). The gateway of
@@ -30,6 +30,8 @@ export function createPeopleWalls(ctx) {
   let material = null
   let lampMaterial = null
   const rects = new Map()
+  /** `${id}:left|right` -> { rect, width, height } of the wing titles (V5). */
+  const sizes = new Map()
 
   /** Everyone in a territory's rosters, once each, in roster order. */
   function rosterOf(d) {
@@ -49,31 +51,23 @@ export function createPeopleWalls(ctx) {
   function ensureAtlas() {
     if (atlas) return
     atlas = createPackedAtlas({ width: 2048, height: 2048 })
-    // Headers first, then tiles, so the shelves pack tightly.
-    const header = (text, colour, ink) => atlas.add(1000, 84, (g, w, h) => drawPlate(g, w, h, { title: text, bg: colour, fg: ink, radius: 14 }))
+    // V5: one title per wing at the 18 px rule (the team; a pending roster says so, short), and plain cards
+    // for the people: names and roles are far too small to read in the world and live in the roster panel.
     for (const d of territories) {
       const team = d.name.split(':')[0].trim()
       const pending = d.stations.some((s) => s.status === 'placeholder')
-      rects.set(`${d.id}:left`, header(`${t('showcase.wallTitle')} · ${team}`, '#1A1A1A', '#FFFFFF'))
-      rects.set(`${d.id}:right`, pending
-        ? header(t('showcase.wallPending'), '#ED8B00', '#1A1A1A')
-        : header(d.name, d.color, '#FFFFFF'))
-    }
-    for (const d of territories) {
-      const people = rosterOf(d)
-      if (people.length === 0) {
-        rects.set(`${d.id}:empty`, atlas.add(600, 116, (g, w, h) => drawPlate(g, w, h, { title: t('showcase.wallEmpty'), bg: '#F4F4F2', fg: '#53565A', accent: d.color })))
-      }
-      people.forEach((person, i) => {
-        rects.set(`${d.id}:${i}`, atlas.add(290, 100, (g, w, h) => drawPlate(g, w, h, {
-          title: person.name,
-          sub: person.role,
-          bg: '#FFFFFF',
-          fg: '#1A1A1A',
-          accent: d.color,
-          radius: 8,
-        })))
-      })
+      const fit = L.outer - L.inner - 0.4
+      sizes.set(`${d.id}:left`, signText(atlas, team, { bg: '#1A1A1A', fg: '#FFFFFF', maxWidth: fit }))
+      sizes.set(`${d.id}:right`, pending
+        ? signText(atlas, t('showcase.wallPendingShort'), { bg: '#ED8B00', fg: '#1A1A1A', maxWidth: fit })
+        : signText(atlas, team, { bg: d.color, fg: inkOn(d.color), maxWidth: fit }))
+      rects.set(`${d.id}:card`, atlas.add(96, 48, (g, w, h) => {
+        g.fillStyle = '#FFFFFF'
+        roundRect(g, 2, 2, w - 4, h - 4, 6)
+        g.fill()
+        g.fillStyle = d.color
+        g.fillRect(8, h - 10, w - 16, 4)
+      }))
     }
     material = createAtlasMaterial(atlas.texture)
     // One glowing lamp per person: HDR green, over the bloom threshold.
@@ -94,7 +88,7 @@ export function createPeopleWalls(ctx) {
     const perWing = Math.ceil(Math.max(people.length, 1) / 2 / L.cols) * L.cols
     const rows = Math.max(Math.ceil(perWing / L.cols), 1)
     const wingW = L.outer - L.inner
-    const headerH = 0.4
+    const headerH = 0   // V5: the titles stand on top of the wings now
     const wallH = Math.max(L.height, rows * (tileH + gap) + headerH + 0.5)
     const thick = 0.5
     const yawWorld = frame.yaw(180) // the wings face the approach (local -Z)
@@ -116,25 +110,26 @@ export function createPeopleWalls(ctx) {
         // Wing axis: the local +X direction, as seen from this face.
         const ax = { x: Math.cos(faceYaw), z: -Math.sin(faceYaw) }
         const at = (u, y) => [centre.x + ax.x * u + n.x * out, y, centre.z + ax.z * u + n.z * out]
-        const headerRect = rects.get(`${d.id}:${(side < 0) === (face === 0) ? 'right' : 'left'}`)
-        const hp = at(0, wallH - 0.32)
-        tiles.push({ matrix: quadMatrix(hp[0], hp[1], hp[2], faceYaw, wingW - 0.4, headerH), rect: headerRect })
+        if (face === 0) {
+          // The wing's title stands on top of it, turned to the camera's reading direction (V5): the wall
+          // itself faces its plaza, up to 70 deg off the camera.
+          const header = sizes.get(`${d.id}:${side < 0 ? 'right' : 'left'}`)
+          const top = [centre.x, wallH + 0.2 + header.height / 2, centre.z]
+          tiles.push({ matrix: quadMatrix(top[0], top[1], top[2], viewYaw(), header.width, header.height), rect: header.rect, role: 'title' })
+        }
         // This wing's share of the roster: the wing on your left as you
         // arrive from HQ (local +X) takes the first half.
         const first = side > 0 ? 0 : perWing
         const mine = people.slice(first, first + perWing)
-        if (people.length === 0 && side > 0) {
-          const p = at(0, wallH - 0.32 - headerH - 0.5)
-          tiles.push({ matrix: quadMatrix(p[0], p[1], p[2], faceYaw, 2.4, 0.46), rect: rects.get(`${d.id}:empty`) })
-        }
         mine.forEach((person, k) => {
           const col = k % L.cols
           const row = Math.floor(k / L.cols)
           // `ax` is this face's own left-to-right, so both faces read normally.
           const u = (col - (L.cols - 1) / 2) * (tileW + gap)
-          const y = wallH - 0.32 - headerH / 2 - 0.12 - (row + 0.5) * (tileH + gap)
+          const y = wallH - 0.24 - headerH - 0.12 - (row + 0.5) * (tileH + gap)
           const p = at(u, y)
-          tiles.push({ matrix: quadMatrix(p[0], p[1], p[2], faceYaw, tileW, tileH), rect: rects.get(`${d.id}:${first + k}`) })
+          // A plain card per person (V5): names and roles are in the roster panel.
+          tiles.push({ matrix: quadMatrix(p[0], p[1], p[2], faceYaw, tileW, tileH), rect: rects.get(`${d.id}:card`) })
           if (face === 0) {
             // A string of lights along the wing's top: one per person.
             const span = wingW - 0.7

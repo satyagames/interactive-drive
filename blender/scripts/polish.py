@@ -109,8 +109,17 @@ def make_lod1(obj):
     return twin
 
 
+def _unbaked(obj):
+    """V5 signs (flat text, gate names, floor arrows): white-corner UVs, no charts of their own in the AO atlas."""
+    n = obj.name
+    return n.startswith('sign_') or n == 'road_arrows' or n == 'landmark_hq_title' \
+        or (n.startswith('decal_') and n.endswith('_title'))
+
+
 def bake_district(statics, out_path, size):
-    baked = [o for o in statics if not o.name.endswith('_LOD1')]
+    for obj in (o for o in statics if _unbaked(o)):
+        pl.dump_uv(obj)
+    baked = [o for o in statics if not o.name.endswith('_LOD1') and not _unbaked(o)]
     pl.unwrap(baked)
     for twin in (o for o in statics if o.name.endswith('_LOD1')):
         pl.dump_uv(twin)

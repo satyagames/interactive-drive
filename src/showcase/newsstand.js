@@ -4,7 +4,7 @@ import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { createBoardReveal } from './boardReveal.js'
-import { createAtlas, createAtlasMaterial, createLabelQuads, fitFont, FONT, viewYaw, wrap } from './labels.js'
+import { createAtlas, createAtlasMaterial, createLabelQuads, quadMatrix, viewYaw } from './labels.js'
 
 /**
  * Innovation Lab: The Intelligence Update newsstand (doc 10 §2.4). A
@@ -43,30 +43,23 @@ export function createNewsstand(ctx) {
       grad.addColorStop(1, colour)
       g.fillStyle = grad
       g.fillRect(0, 0, w, h)
+      // V5: a masthead, not words (cover text was 1-2 px at default zoom; the issue panel has the title and
+      // date). The newest issue keeps an orange corner flag as its 'new' mark.
       g.fillStyle = '#FFFFFF'
-      g.textAlign = 'left'
-      g.textBaseline = 'top'
-      g.font = `800 34px ${FONT}`
-      wrap(g, data.title, w - 36, 3).forEach((line, k) => g.fillText(line, 18, 20 + k * 38))
+      g.fillRect(18, 24, w - 36, 18)
+      g.fillRect(18, 52, (w - 36) * 0.6, 10)
       g.fillStyle = '#86BC25'
       g.fillRect(18, 150, 64, 6)
-      g.fillStyle = '#FFFFFF'
-      g.textBaseline = 'bottom'
-      fitFont(g, issue.label, w - 36, 64, 800)
-      g.fillText(issue.label, 18, h - 22)
+      g.fillStyle = 'rgba(255,255,255,0.35)'
+      for (let k = 0; k < 4; k++) g.fillRect(18, 190 + k * 26, (w - 36) * (k % 2 ? 0.7 : 0.9), 8)
       if (i === 0) {
-        // The NEW ribbon across the corner.
-        g.save()
-        g.translate(w - 58, 50)
-        g.rotate(Math.PI / 4)
         g.fillStyle = '#ED8B00'
-        g.fillRect(-90, -18, 180, 36)
-        g.fillStyle = '#1A1A1A'
-        g.textAlign = 'center'
-        g.textBaseline = 'middle'
-        g.font = `800 24px ${FONT}`
-        g.fillText(t('showcase.issueNew'), 0, 1)
-        g.restore()
+        g.beginPath()
+        g.moveTo(w - 96, 0)
+        g.lineTo(w, 0)
+        g.lineTo(w, 96)
+        g.closePath()
+        g.fill()
       }
     })
   }
@@ -76,6 +69,8 @@ export function createNewsstand(ctx) {
     const p = frame.toWorld(L.lx, L.lz)
     centre = new THREE.Vector3(p.x, 0, p.z)
     const n = issues.length
+    // V5: no title sign (every placement widened the kiosk's bounds into the Tax view: +1 to +2 draws);
+    // the covers name the kiosk, and its issue panels carry the title and dates.
     const atlas = createAtlas({ cols: Math.min(n, 7), rows: Math.ceil(n / 7), cellWidth: 256, cellHeight: 352 })
     issues.forEach((_, i) => paintCover(atlas, i))
 

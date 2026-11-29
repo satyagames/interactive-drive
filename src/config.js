@@ -617,14 +617,31 @@ export const settings = {
     /** ENTER / TAP written on the floor beside the active area, on the camera's side. */
     label: {
       enabled: true,
-      /** Width on the floor, m (the height follows the plate's shape). */
-      width: 2.6,
-      /** Gap between the area's edge and the label, m. */
+      /**
+       * V5: a standing board facing the camera beside the area, so its word reaches the 18 px title rule
+       * (flat on the floor it would need 1.2 m capitals). Height of the board, m (width follows the cell).
+       */
+      height: 1.46,
+      /** Gap between the area's edge and the board, m. */
       gap: 0.35,
-      lift: 0.09,
+      /** The board's bottom edge above the floor, m. */
+      lift: 0.15,
       /** Fade rate, 1/s. */
       fadeRate: 12,
     },
+  },
+
+  /**
+   * In-world signs (doc 16 V5): every sign's text is drawn to a target capital height in metres. At default zoom
+   * (1280 x 720) a sign facing the camera shows ~26 px per metre (measured, lookdev/V5), the floor ~14 px/m, so
+   * the 18 px title and 14 px secondary rules need these capitals (with a little margin). `density` is canvas
+   * px per metre (~4x the on-screen size).
+   */
+  signs: {
+    titleCap: 0.74,
+    secondaryCap: 0.56,
+    floorTitleCap: 1.25,
+    density: 128,
   },
 
   /**
@@ -1147,7 +1164,8 @@ export const rebuild = {
     /** Where the blobs gather at HQ for the Decade Finale: a ring round the tower, m. */
     finaleRing: 15,
     /** The split-flap board on the HQ plaza (world frame: HQ's frame is the arena's). */
-    winsBoard: { lx: -12.5, lz: 12.5, yaw: 25, width: 7.2, height: 3.6, lift: 2.2 },
+    // V5: 5.3 m tall so the figures reach the 14 px rule (0.56 m capitals); row labels are in its panel.
+    winsBoard: { lx: -12.5, lz: 12.5, yaw: 25, width: 7.2, height: 5.3, lift: 2.2 },
     /** People of Pursuits: the two gateway wings of each team territory. */
     peopleWall: { inner: 5.2, outer: 11, lz: -14, height: 2.6, cols: 4, tile: [1.22, 0.42], gap: 0.08 },
     rnr: {

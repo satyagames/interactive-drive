@@ -2,6 +2,7 @@ import * as THREE from 'three'
 
 import { settings } from '../config.js'
 import { t } from '../content/ui.js'
+import { FONT } from '../showcase/labels.js'
 
 /**
  * In-world feedback for "you can press Enter here" (doc 11 R3, after the
@@ -30,7 +31,7 @@ const MAX_LABELS = 16
 /** Atlas cells, stacked: [name, text key]. */
 const CELLS = [['key', 'areas.enterHint'], ['touch', 'areas.tapHint'], ['reset', 'areas.resetPlate']]
 const CELL_W = 512
-const CELL_H = 160
+const CELL_H = 192
 
 const FENCE_VERTEX = /* glsl */ `
   attribute vec3 aColor;
@@ -227,7 +228,7 @@ export function createAreaMarkers({ scene, reducedMotion = () => false }) {
   }
 
   /**
-   * A permanent label on the floor. `spec`: { x, z, width, cell, shown? }.
+   * A permanent label: a standing board beside a pad of `width` m. `spec`: { x, z, width, cell, shown? }.
    * `shown()` (optional) hides it while it returns false (a district not yet revealed).
    */
   function addPlate(spec) {
@@ -246,16 +247,18 @@ export function createAreaMarkers({ scene, reducedMotion = () => false }) {
     const c = Math.cos(marker.yaw)
     const s = Math.sin(marker.yaw)
     const reach = (marker.sizeX / 2) * Math.abs(dx * c - dz * s) + (marker.sizeZ / 2) * Math.abs(dx * s + dz * c)
-    const gap = settings.areas.label.gap + settings.areas.label.width * (CELL_H / CELL_W) / 2
+    const gap = settings.areas.label.gap
     return out.set(marker.x + dx * (reach + gap), 0, marker.z + dz * (reach + gap))
   }
 
-  function writeLabel(index, x, z, width, cell, alpha) {
+  /** A standing board facing the camera (V5), its bottom edge `lift` m above the floor at (x, z). */
+  function writeLabel(index, x, z, cell, alpha) {
     const azimuth = THREE.MathUtils.degToRad(settings.isoCamera.azimuth)
-    euler.set(-Math.PI / 2, azimuth, 0, 'YXZ')
+    euler.set(0, azimuth, 0, 'YXZ')
     quaternion.setFromEuler(euler)
-    position.set(x, settings.areas.label.lift, z)
-    scale.set(width, width * (CELL_H / CELL_W), 1)
+    const height = settings.areas.label.height
+    position.set(x, settings.areas.label.lift + height / 2, z)
+    scale.set(height * (CELL_W / CELL_H), height, 1)
     labelMesh.setMatrixAt(index, matrix.compose(position, quaternion, scale))
     const rect = atlas.rects[cell]
     labelRects.setXYZW(index, rect[0], rect[1], rect[2], rect[3])
@@ -296,7 +299,7 @@ export function createAreaMarkers({ scene, reducedMotion = () => false }) {
       }
       if (marker.keyAlpha >= 0.01 && settings.areas.label.enabled && labels < MAX_LABELS) {
         labelSpot(marker, position)
-        writeLabel(labels, position.x, position.z, settings.areas.label.width, marker.cell, marker.keyAlpha)
+        writeLabel(labels, position.x, position.z, marker.cell, marker.keyAlpha)
         labels += 1
       }
     }
@@ -304,7 +307,10 @@ export function createAreaMarkers({ scene, reducedMotion = () => false }) {
       const target = plate.shown ? (plate.shown() ? 1 : 0) : 1
       plate.alpha = instant ? target : plate.alpha + (target - plate.alpha) * (1 - Math.exp(-4 * dt))
       if (plate.alpha < 0.01 || labels >= MAX_LABELS) continue
-      writeLabel(labels, plate.x, plate.z, plate.width, plate.cell, plate.alpha)
+      // A permanent board stands at the plate's camera-facing edge, clear of the pad itself.
+      const az = THREE.MathUtils.degToRad(settings.isoCamera.azimuth)
+      const off = (plate.width ?? 2.4) / 2 + settings.areas.label.gap
+      writeLabel(labels, plate.x + Math.sin(az) * off, plate.z + Math.cos(az) * off, plate.cell, plate.alpha)
       labels += 1
     }
 
@@ -394,18 +400,19 @@ function createAtlas() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     const text = t(textKey)
-    let size = 84
+    // V5: 120 px Inter capitals (87 px) on a 192 px cell -> 0.66 m capitals on the 1.46 m board.
+    let size = 120
     do {
-      ctx.font = `700 ${size}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`
+      ctx.font = `800 ${size}px ${FONT}`
       size -= 4
-    } while (ctx.measureText(text).width > CELL_W - 72 && size > 24)
-    ctx.fillText(text, CELL_W / 2, y + CELL_H / 2 + 4)
+    } while (ctx.measureText(text).width > CELL_W - 56 && size > 24)
+    ctx.fillText(text, CELL_W / 2, y + CELL_H / 2 + 6)
     // The canvas is flipped into the texture: v runs up.
     rects[name] = [0, 1 - (row + 1) / CELLS.length, 1, 1 / CELLS.length]
   })
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 4
+  texture.anisotropy = 8
   return { texture, rects }
 }
 

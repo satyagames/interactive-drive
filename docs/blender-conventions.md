@@ -24,7 +24,7 @@ depth, and reads these prefixes (docs/pursuit-arena/04 §2):
 | Prefix | Blender object type | Role |
 |---|---|---|
 | `collision_` | Mesh (primitive) | Not rendered. Its geometry's bounding box + world transform become a fixed Rapier collider (`src/world/colliders.js`). Under a `dyn_` root it becomes part of that prop's compound instead. |
-| `collision_*_cyl` / `collision_*_sph` / `collision_*_hull` | Mesh | Same, built as a cylinder (upright in its own frame, any object rotation) / sphere / convex hull of the proxy's vertices. The suffix alone decides the shape. |
+| `collision_*_cyl` / `collision_*_sph` / `collision_*_hull` / `collision_*_hulls` | Mesh | Same, built as a cylinder (upright in its own frame, any object rotation) / sphere / convex hull of the proxy's vertices / one convex hull per loose part (dynamic props). The suffix alone decides the shape. |
 | `dyn_<type>_<n>` | Empty | A **dynamic prop**: one Rapier body at the empty (its centre of mass), compound of its `collision_` children, drawn from its **one** visual mesh child (instanced per look, per district). Custom properties (exported as glTF extras): `type`, `mass`, `friction`, `restitution`, `sfx` (`paper`/`wood`/`metal`/`plastic`/`brick`/`rubber`). Starts asleep. |
 | `inst_<type>_<n>` | Empty | Place an instance of kit piece `kit_<type>` here (trees, lamps). Custom property `type`. Kit pieces may carry `collision_` children (trunks, poles); every instance gets them. |
 | `area_<contentId>` | Empty (`Cube`) | An **Enter area**: driving in opens content `<contentId>` from `arena.seed.json`. Half extents from scale, with the Y/Z swap below. Exactly one per content id (`art:validate` checks). |
@@ -105,6 +105,7 @@ Exemptions are custom properties naming what is exempt and why (`tag()` in `_com
 | `camera` | faces the camera azimuth (38°) | the HQ "1" and "0", its feet and trigger |
 | `sunk` | below the floor on purpose | Innovation dome, HQ portal, hedge berm |
 | `span` | carried by supports beside it | Toolkit lid, clock faces, L&D book pages, Innovation rings, HQ "0", portal |
+| `mounted` | fixed to another object's face: no grid or contact test | gateway name plates, the HQ title (V5) |
 | `ring` | its box is meaningless | the hedge berm round the arena |
 | `figure` | props laid out as a shape, no row test | Decade cones ("10"), the Red Tape Wall bond |
 
@@ -225,6 +226,11 @@ below); editing the content JSON does not.
 - Convex hull: `collision_<name>_hull`, the hull of the proxy mesh's own
   vertices (`RAPIER.ColliderDesc.convexHull`). Keep it convex and use it only
   where a box, cylinder or sphere can't follow the visual within 5 cm.
+- Compound hulls: `collision_<name>_hulls`, one convex hull per loose part of
+  the mesh (`colliderDescsFromProxy`; `dyn(..., [('hulls', [build, ...])])`).
+  Used for the V5 letters: a glyph's convex pieces in one node instead of ~20,
+  which keeps the GLB small. Only dynamic props read it today; `fit_check.py`
+  treats each loose part as its own hull.
 - Rotation: any proxy may be rotated (`collider_box`/`collider_cylinder` take
   `yaw`, `pitch` and `roll`); the runtime reads the object's full transform
   (`src/world/colliders.js colliderDescFromProxy`).

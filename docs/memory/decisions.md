@@ -247,3 +247,19 @@ draw call (Audit's trees at 122 m) therefore stays.
 ## 2026-11-29 — V4: no object merges
 The runtime already merges statics per material (`mergeStatics`), and the multi-part pieces use different materials,
 so object-level merges would not change a draw call. Conservative declutter removed only the RFP "printed lines".
+
+## 2026-11-29 — V5: Inter from Blender's bundle, as a placeholder
+Owner's choice. Inter Variable 4.001 (SIL OFL 1.1) copied from Blender 5.2's datafiles (no download), subset to 52 KB
+for the web and cut to a static ExtraBold for Blender (`tools/make-fonts.py`). Replace when Brand supplies a face.
+
+## 2026-11-29 — V5: small text lives in the HTML panels
+Owner's choice. In the world a sign keeps one short title at ≥ 18 px; names, roles, captions, dates and row labels are
+in the station panels, toasts and HUD hint (mirror map in lookdev/V5).
+
+## 2026-11-29 — V5: signs as geometry, not a shared atlas
+Floor titles, gate names, the HQ title and floor arrows are Blender text merged into existing district batches (0 new
+draws); a shared atlas would have cost a draw per district. The newsstand's title sign was dropped (Tax view +1).
+Gate names are decorative for the readability rule (edge-on in some districts); the floor title is the readable sign.
+
+## 2026-11-29 — V5: letter triangle budget 400 → 1,600
+Extruded Inter glyphs with soft bevels replace the 3 × 5 box letters; worst view stays at 141.6k triangles.

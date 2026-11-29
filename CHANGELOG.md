@@ -2,6 +2,32 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V5 — Readable 3D text and a signboard kit (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V5, with the owner's choices (Inter from Blender's bundle, small
+text to the HTML panel, static floor arrows). Board: `docs/pursuit-arena/lookdev/V5/README.md`.
+
+- **Typeface**: Inter Variable 4.001 (SIL OFL 1.1), copied from Blender 5.2's datafiles by `tools/make-fonts.py`:
+  a 52 KB Latin web subset (`src/assets/fonts/`) and a static ExtraBold cut for Blender (`blender/fonts/`). HUD,
+  menus and canvas atlases use it; atlases wait on `document.fonts.load`. Placeholder until Brand approves a face.
+- **Readability rule** (titles ≥ 18 px cap, secondary ≥ 14 px, contrast ≥ 4.5:1, upright signs within ±20° of the
+  reading direction) with `settings.signs` capital heights and `signText()` in `src/showcase/labels.js`.
+  `lookdev/V5/scripts/readability.mjs`: V4 453 of 453 fail; V5 73 read, **0 fail**.
+- **3D text**: PURSUIT ARENA and the golden "10" in extruded Inter from `content/ui.json` (rows re-ordered and spaced
+  so they read top to bottom); glyph colliders by convex decomposition in one `collision_*_hulls` node per letter
+  (new suffix, `src/world/colliders.js colliderDescsFromProxy`). District floor titles, gate names, the HQ title and
+  floor arrows at the Deadline Loop are geometry in existing batches (no new draws).
+- **Signboard kit**: standing ENTER/TAP boards facing the camera; people walls get rooftop team titles ("Pending" on
+  orange for placeholder teams); Memory Lane, newsstand, wins board, signposts, R&R and the garden keep one short title
+  each. Names, roles, captions, dates and row labels live in their HTML panels (mirror map in the board).
+- **Size**: sign meshes take white-corner UVs (no AO charts). First load 9.58 → **9.63 MB** (< 10 MB).
+- **Measured**: 14 views on three tiers: no rise over V4 once the `vfx:glow` transient is excluded (per-object
+  attribution); sweep worst 114, median 76, p90 100 unchanged. Five sweep positions gain one or two draws from new
+  sign batches' bounds (listed in the board). Triangles worst view 141.6k.
+- **Gates**: art:validate (fit, layout), probe:colliders, probe:feel, content:check, privacy:scan, test:privacy,
+  test:serve, build OK; nav 68/68; audio 22/22; console clean.
+- **Open**: owner hand checks (board §5); typeface approval; the newsstand's title sign (dropped, Tax view +1).
+
 ## V4 — Alignment, spacing and a clean world (2026-11-29)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V4, with the owner's choices (colour families, conservative

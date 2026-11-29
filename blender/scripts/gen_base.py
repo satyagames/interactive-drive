@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arena_layout as L  # noqa: E402
 from _common import (  # noqa: E402
     ROOT, Frame, MeshBuilder, args, collect, collider_box, collider_hull, dyn, fresh_scene, inst, layout_context, load_seed, tag,
+    mark_bevelled, record_sign, sign_name,
     material, polar, rng, save, sfx, visual,
 )
 
@@ -58,6 +59,29 @@ def build(coll, seed):
             x, z = polar((start + end) / 2, angle)
             mb.plate((x, 0.02, z), L.ROAD_WIDTH, end - start + 1, yaw=math.radians(-angle))
     visual('roads', coll, road, roads)
+
+    # ---- floor arrows (V5 sign kit e) -----------------------------------------------------
+    # At each outer spoke, just past the Deadline Loop: a painted arrow pointing down the spoke and the name of
+    # the pillar (or the RFP Gate) it leads to, read upright from the camera. White road paint, merged with the
+    # kerbs' batch; the territories' spurs end at their gateways, whose floor titles name them.
+    targets = {}
+    for d in seed['pillars'] + [seed['rfpGate']]:
+        x, z = d['position'][0], d['position'][2]
+        targets[round(math.degrees(math.atan2(x, -z))) % 360] = sign_name(d['name'])
+
+    def arrows(mb):
+        for angle in range(0, 360, 60):
+            name = targets.get(angle)
+            if not name:
+                continue
+            yaw = math.radians(-angle)
+            x, z = polar(L.DEADLINE_LOOP[1] + 4.5, angle)
+            # a chevron pointing outwards (local -Z is along the spoke, away from the centre)
+            mb.slab([(-1.6, 1.4), (0.0, -1.6), (1.6, 1.4), (0.0, 0.2)], 0.025, 0.035, centre=(x, 0, z), yaw=yaw)
+            tx, tz = polar(L.DEADLINE_LOOP[1] + 10.0, angle)
+            mb.text(name, 1.25, 0.012, centre=(tx, 0.025, tz), flat=True, yaw=math.radians(38), bevel=0.0)
+            record_sign(f'arrow_{angle}', name, 1.25, (tx, 0.04, tz), 'floor')
+    tag(mark_bevelled(visual('road_arrows', coll, road_edge, arrows)), layout='radial')   # on the Deadline Loop ring
 
     def kerbs(mb):
         for radius in (L.DEADLINE_LOOP[0], L.DEADLINE_LOOP[1], L.OUTER_LOOP[0], L.OUTER_LOOP[1]):

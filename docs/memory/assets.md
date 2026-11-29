@@ -94,3 +94,15 @@ berm, floor paint, collectibles, Champions posts (pickups), R&R trays (drive-in)
 - Base lamps 46 → 24 (12 per ring on 30° steps). RFP gate "printed lines" mesh removed.
 - Triangles authored 88,118 → 84,982. Every district file carries `layout_frame`, `layout_family` and `layout_accent`
   scene properties (`layout_context()`), read by `layout_check.py`.
+
+## Signs (V5)
+| | V4 | V5 |
+|---|---:|---:|
+| All GLBs | 2,514,424 B | 3,001,060 B |
+| AO bakes | 2,146,065 B | 2,189,216 B |
+| Web font (Inter subset) | — | 51,988 B |
+| First load, production build | 9.58 MB decoded | 9.63 MB decoded |
+| Triangles authored | 84,982 | 139,234 |
+
+`blender/fonts/Inter-ExtraBold.ttf` and `src/assets/fonts/inter-latin.woff2` (+ `OFL.txt`) come from
+`tools/make-fonts.py`. Sign meshes (`sign_*`, `decal_*_title`, `road_arrows`) are not AO-baked.

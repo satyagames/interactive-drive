@@ -5,7 +5,7 @@ import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { near } from './hotspots.js'
 import { createBoardReveal } from './boardReveal.js'
-import { createAtlasMaterial, createLabelQuads, createPackedAtlas, fitFont, FONT, quadMatrix } from './labels.js'
+import { createAtlasMaterial, createLabelQuads, createPackedAtlas, FONT, quadMatrix } from './labels.js'
 
 /**
  * HQ: Pursuit Wins as a split-flap scoreboard on the tower plaza (doc 10
@@ -58,73 +58,60 @@ export function createWinsBoard(ctx) {
     b.box('brand-green', null, world(0, lift - 0.06, 0), [W + 0.2, 0.12, D + 0.12], yaw)
     for (const mesh of b.finish()) info.staticGroup.add(mesh)
 
-    // --- the atlas: title strips, row labels, flap glyphs, the footer ---
-    const atlas = createPackedAtlas({ width: 1024, height: 1024 })
-    const strip = (title, caption) => atlas.add(1000, 104, (g, w, h) => {
+    // --- the atlas: title strips and flap glyphs (V5) ---
+    // At default zoom a sign facing the camera shows ~29 px per metre. The strip's heading is a title
+    // (0.62 m capitals, 18 px), the set's name and the figures are secondary (0.5 m, 14 px). Row labels and
+    // the snapshot caption can't reach 14 px on a board this size, so they live in the panel it opens.
+    const pxm = settings.signs.density
+    const pad = 0.2
+    const capTitle = settings.signs.titleCap
+    const capFigure = settings.signs.secondaryCap
+    const stripW = W - pad * 2
+    const stripH = capTitle + 0.5
+    const atlas = createPackedAtlas({ width: 2048, height: 1024 })
+    const strip = (title) => atlas.add(Math.round(stripW * pxm), Math.round(stripH * pxm), (g, w, h) => {
       g.fillStyle = DARK
       g.fillRect(0, 0, w, h)
-      g.textBaseline = 'middle'
+      g.textBaseline = 'alphabetic'
+      const base = (stripH / 2 + capTitle / 2) * pxm
       g.textAlign = 'left'
       g.fillStyle = '#86BC25'
-      const size = fitFont(g, `${data.heading} · ${title}`, w * 0.62, 64, 800)
-      g.fillText(`${data.heading} · ${title}`, 16, h / 2)
+      g.font = `800 ${Math.round((capTitle * pxm) / 0.727)}px ${FONT}`
+      g.fillText(data.heading, 0.25 * pxm, base)
       g.textAlign = 'right'
-      g.fillStyle = '#C9CDD3'
-      fitFont(g, caption, w * 0.34, Math.min(size * 0.55, 34), 500)
-      g.fillText(caption, w - 16, h / 2)
-    })
-    const label = (text) => atlas.add(500, 80, (g, w, h) => {
-      g.fillStyle = DARK
-      g.fillRect(0, 0, w, h)
-      g.textBaseline = 'middle'
       g.fillStyle = '#FFFFFF'
-      fitFont(g, text, w - 24, 46, 600)
-      g.fillText(text, 12, h / 2)
+      g.font = `800 ${Math.round((capTitle * pxm) / 0.727)}px ${FONT}`
+      g.fillText(title, w - 0.25 * pxm, base)
     })
-    const glyphRect = new Map(glyphs.map((ch) => [ch, atlas.add(64, 96, (g, w, h) => {
+    const cellH = capFigure / 0.54   // the glyph's capitals fill 54 % of its cell
+    const cellW = cellH * (64 / 96)
+    const glyphRect = new Map(glyphs.map((ch) => [ch, atlas.add(Math.round(cellW * pxm), Math.round(cellH * pxm), (g, w, h) => {
       g.fillStyle = '#23262D'
       g.fillRect(0, 0, w, h)
       g.fillStyle = '#FFFFFF'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.font = `800 72px ${FONT}`
-      g.fillText(ch, w / 2, h / 2 + 4)
+      g.font = `800 ${Math.round(h * 0.75)}px ${FONT}`
+      g.fillText(ch, w / 2, h / 2 + h * 0.04)
       // The split between the two flaps.
       g.fillStyle = '#0A0B0D'
       g.fillRect(0, h / 2 - 1.5, w, 3)
     })]))
-    const strips = data.sets.map((set) => strip(set.title, set.caption))
-    const labels = data.sets.map((set) => set.rows.map((r) => label(r.label)))
-    const footer = atlas.add(1000, 56, (g, w, h) => {
-      g.fillStyle = DARK
-      g.fillRect(0, 0, w, h)
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillStyle = '#9AA0A8'
-      fitFont(g, t('showcase.winsSnapshot'), w - 32, 34, 500)
-      g.fillText(t('showcase.winsSnapshot'), w / 2, h / 2)
-    })
+    const strips = data.sets.map((set) => strip(set.title))
 
     // --- quads, in board space (front = +Z) -----------------------------
     const z = D / 2 + 0.01
-    const pad = 0.22
     const top = lift + H - pad
-    const stripH = 0.62
-    const footerH = 0.32
-    const rowH = (H - pad * 2 - stripH - footerH - 0.1) / rowCount
-    const cellW = Math.min(0.5, (W * 0.48) / cols)
-    const cellH = rowH * 0.86
+    const rowH = (H - pad * 2 - stripH - 0.1) / rowCount
     const items = []
-    items.push({ matrix: quadMatrix(0, top - stripH / 2, z, 0, W - pad * 2, stripH), rect: strips[0] })
-    items.push({ matrix: quadMatrix(0, lift + pad + footerH / 2, z, 0, W - pad * 2, footerH), rect: footer })
+    items.push({ matrix: quadMatrix(0, top - stripH / 2, z, 0, stripW, stripH), rect: strips[0], role: 'title' })
     const labelIndex = []
     const flapItems = []
+    const flapsW = cols * cellW + 0.04 * (cols - 1)
     for (let r = 0; r < rowCount; r++) {
-      const y = top - stripH - 0.05 - rowH * (r + 0.5)
-      labelIndex.push(items.length)
-      items.push({ matrix: quadMatrix(-W / 2 + pad + (W * 0.46) / 2, y, z, 0, W * 0.46, rowH * 0.8), rect: labels[0][r] ?? glyphRect.get(' ') })
+      const y = top - stripH - 0.1 - rowH * (r + 0.5)
       for (let col = 0; col < cols; col++) {
-        const x = W / 2 - pad - cellW * (cols - col - 0.5) - 0.04 * (cols - col - 1)
+        const x = -flapsW / 2 + cellW * (col + 0.5) + 0.04 * col
         flapItems.push({ row: r, col, matrix: quadMatrix(x, y, z, 0, cellW, cellH), rect: glyphRect.get(' ') })
       }
     }
@@ -142,7 +129,7 @@ export function createWinsBoard(ctx) {
     info.staticGroup.add(group)
 
     cells = flapItems.map((item, i) => ({ ...item, index: i, char: ' ', target: ' ', spinUntil: 0, start: 0, next: 0, base: item.matrix.clone() }))
-    board = { strips, labels, labelIndex, labelMesh, flapMesh, glyphRect, group, clock: 0 }
+    board = { strips, labelIndex, labelMesh, flapMesh, glyphRect, group, clock: 0 }
     show(0, { instant: true })
 
     ctx.hotspots.add({
@@ -158,7 +145,6 @@ export function createWinsBoard(ctx) {
     current = index
     const set = data.sets[index]
     board.labelMesh.setRect(0, board.strips[index])
-    board.labelIndex.forEach((i, r) => board.labelMesh.setRect(i, board.labels[index][r] ?? board.glyphRect.get(' ')))
     for (const cell of cells) {
       const value = set.rows[cell.row]?.value ?? ''
       const padded = value.padStart(cols, ' ')

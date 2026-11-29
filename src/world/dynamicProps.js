@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { rebuild, settings, world as worldConfig } from '../config.js'
-import { colliderDescFromProxy } from './colliders.js'
+import { colliderDescsFromProxy } from './colliders.js'
 
 /**
  * Every `dyn_<type>_<n>` root in the arena becomes one Rapier dynamic body
@@ -120,7 +120,7 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
 
     // Spread the authored mass over the compound by volume.
     rootInverse.copy(root.matrixWorld).invert()
-    const descs = proxies.map((proxy) => colliderDescFromProxy(RAPIER, proxy, local.multiplyMatrices(rootInverse, proxy.matrixWorld)))
+    const descs = proxies.flatMap((proxy) => colliderDescsFromProxy(RAPIER, proxy, local.multiplyMatrices(rootInverse, proxy.matrixWorld)))
     const totalVolume = descs.reduce((sum, d) => sum + d.volume, 0) || 1
     const mass = Number(data.mass) || 1
     // A contact counts as an impact once its impulse could change this

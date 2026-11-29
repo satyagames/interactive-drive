@@ -31,6 +31,7 @@ import { createShadowBlob } from './render/shadowBlob.js'
 import { createShading } from './render/shading/index.js'
 import { createSky } from './render/sky.js'
 import { createShowcase } from './showcase/index.js'
+import { fontsReady } from './showcase/labels.js'
 import { createGame } from './game/index.js'
 import { createGameHud } from './ui/gameHud.js'
 import { createHud } from './ui/hud.js'
@@ -136,7 +137,8 @@ async function bootstrap() {
 
   // Matcaps and the AO bakes. Fetched up front because every mesh built below
   // asks for a material the moment it is created.
-  const renderAssets = await loadRenderAssets()
+  // The sign atlases are painted while the world builds: have Inter ready first (V5).
+  const [renderAssets] = await Promise.all([loadRenderAssets(), fontsReady()])
 
   // Rapier's wasm has to finish initialising before any world exists.
   const { RAPIER, world } = await createPhysics()

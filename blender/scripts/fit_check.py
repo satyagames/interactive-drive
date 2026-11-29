@@ -46,7 +46,7 @@ SKIP_PROXY_PREFIX = ('collision_ground', 'collision_boundary_wall_')
 
 
 def _kind(name):
-    for suffix in ('_hull', '_sph', '_cyl'):
+    for suffix in ('_hulls', '_hull', '_sph', '_cyl'):
         if name.endswith(suffix):
             return suffix[1:]
     return 'box'
@@ -79,11 +79,29 @@ class Proxy:
         self.radius = max(size.x, size.y) / 2 if self.kind == 'cyl' else max(size) / 2
         self.half_height = size.z / 2
         self.world = _world_mesh(obj, depsgraph)
-        if self.kind == 'hull':
-            self.planes = []
-            for p in obj.data.polygons:
-                self.planes.append((p.normal.copy(), obj.data.vertices[p.vertices[0]].co.copy()))
-            self.bvh = BVHTree.FromPolygons(local, [tuple(p.vertices) for p in obj.data.polygons])
+        if self.kind in ('hull', 'hulls'):
+            # A `_hulls` proxy is several convex hulls in one mesh (its loose parts); a `_hull` is one.
+            polys = list(obj.data.polygons)
+            parent = list(range(len(local)))
+
+            def find(i):
+                while parent[i] != i:
+                    parent[i] = parent[parent[i]]
+                    i = parent[i]
+                return i
+            if self.kind == 'hulls':
+                for p in polys:
+                    a = find(p.vertices[0])
+                    for v in p.vertices[1:]:
+                        parent[find(v)] = a
+            groups = {}
+            for p in polys:
+                groups.setdefault(find(p.vertices[0]) if self.kind == 'hulls' else 0, []).append(p)
+            self.islands = []
+            for ps in groups.values():
+                planes = [(p.normal.copy(), local[p.vertices[0]].copy()) for p in ps]
+                bvh = BVHTree.FromPolygons(local, [tuple(p.vertices) for p in ps])
+                self.islands.append((planes, bvh))
 
     def distance(self, p):
         q = self.inv @ p
@@ -96,10 +114,14 @@ class Proxy:
             return math.hypot(max(dr, 0.0), max(dz, 0.0))
         if self.kind == 'sph':
             return max(0.0, (q - self.centre).length - self.radius)
-        if all(n.dot(q - v) <= 1e-4 for n, v in self.planes):
-            return 0.0
-        hit = self.bvh.find_nearest(q)
-        return hit[3] if hit[0] is not None else math.inf
+        best = math.inf
+        for planes, bvh in self.islands:
+            if all(n.dot(q - v) <= 1e-4 for n, v in planes):
+                return 0.0
+            hit = bvh.find_nearest(q)
+            if hit[0] is not None:
+                best = min(best, hit[3])
+        return best
 
 
 def _edge_points(verts, edges, lo, hi):

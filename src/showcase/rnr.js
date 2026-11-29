@@ -5,7 +5,7 @@ import { t } from '../content/ui.js'
 import { createMatcapMaterial } from '../render/materials.js'
 import { createBuilder } from './builder.js'
 import { near } from './hotspots.js'
-import { createAtlasMaterial, createLabelQuads, createPackedAtlas, drawPlate, floorMatrix, quadMatrix, viewYaw } from './labels.js'
+import { createAtlasMaterial, createLabelQuads, createPackedAtlas, quadMatrix, signText, viewYaw } from './labels.js'
 
 /**
  * R&R Arena (doc 10 §2.5).
@@ -73,6 +73,7 @@ export function createRnr(ctx) {
     const yawWorld = frame.yaw(180)
     const ranked = [...tif.awards].sort((a, b) => a.count - b.count)
     const roots = []
+    const trayEdges = []
     for (const award of tif.awards) {
       const tray = L.trays[award.id]
       if (!tray) {
@@ -116,10 +117,17 @@ export function createRnr(ctx) {
         b.box('glass', null, [q.x, 0.2, q.z], [w, 0.4, d], yawWorld)
       }
       for (const mesh of b.finish()) info.staticGroup.add(mesh)
-      // Its label on the floor, on the gateway side of the tray.
-      const label = atlas.add(640, 120, (g, w, h) => drawPlate(g, w, h, { title: t('showcase.trophyBin', { label: award.label, count: award.count }), sub: tif.period, bg: '#1A1A1A', fg: '#FFFFFF', subFg: '#E3B505' }))
-      const lp = frame.toWorld(tray.lx, tray.lz - rimD / 2 - 0.55)
-      floorLabels.push({ matrix: floorMatrix(lp.x, lp.z, viewYaw(), 3.2, 3.2 * (120 / 640)), rect: label })
+      trayEdges.push(frame.toWorld(tray.lx, tray.lz - rimD / 2))
+    }
+    // V5: one title for the trays (the exhibit's own), standing on the gateway side of them and facing the
+    // camera. Each tray's award, count and period are in the Thank It Forward panel: at 3.2 m on the floor
+    // they were ~2 px.
+    if (trayEdges.length) {
+      const sign = signText(atlas, tif.title, { bg: '#1A1A1A', fg: '#FFFFFF', accent: '#E3B505' })
+      const cx = trayEdges.reduce((s, p) => s + p.x, 0) / trayEdges.length
+      const cz = trayEdges.reduce((s, p) => s + p.z, 0) / trayEdges.length
+      const vy = viewYaw()
+      floorLabels.push({ matrix: quadMatrix(cx + Math.sin(vy) * 1.2, 0.05 + sign.height / 2, cz + Math.cos(vy) * 1.2, vy, sign.width, sign.height), rect: sign.rect, role: 'title' })
     }
     const meshes = ctx.gameWorld.props.addDistrict({ roots, group: info.group, name: `${district}:trophies` })
     // The reveal shows/hides these with the district's own prop batches.
@@ -157,12 +165,21 @@ export function createRnr(ctx) {
       b.cylinder('ivory', '#FFFFFF', [p.x, height / 2, p.z], 0.09, height, { segments: 8, collide: true })
       b.cylinder('ivory', '#E3B505', [p.x, 0.08, p.z], 0.45, 0.16, { segments: 14, collide: true }) // V3: the foot collides
       starBase.push({ position: new THREE.Vector3(p.x, height + size * 0.55, p.z), size, phase: i * 0.9 })
-      const rect = atlas.add(560, 112, (g, w, h) => drawPlate(g, w, h, { title: cat.label, sub: t('showcase.star', { label: stars.title, count: cat.count }), bg: '#FFFFFF', fg: '#1A1A1A', accent: '#E3B505' }))
-      for (const face of [0, 1]) {
-        const yaw = viewYaw() + face * Math.PI
-        const n = { x: Math.sin(yaw), z: Math.cos(yaw) }
-        plates.push({ matrix: quadMatrix(p.x + n.x * 0.11, 1.15, p.z + n.z * 0.11, yaw, 1.5, 0.3), rect })
+    }
+    // V5: one BrightStar title in front of the six stars (category names and counts are in its panel; on
+    // 0.3 m plates they were ~2 px), standing on two posts and facing the camera.
+    {
+      const sign = signText(atlas, stars.title, { bg: '#FFFFFF', fg: '#1A1A1A', accent: '#E3B505' })
+      const sx = L.stars.reduce((s, q) => s + q.lx, 0) / L.stars.length
+      const sz = Math.min(...L.stars.map((q) => q.lz)) - 2.0
+      const p = frame.toWorld(sx, sz)
+      const vy = viewYaw()
+      const bottom = 0.6
+      for (const side of [-1, 1]) {
+        const u = side * (sign.width / 2 - 0.3)
+        b.box('ivory', '#FFFFFF', [p.x + Math.cos(vy) * u - Math.sin(vy) * 0.08, bottom / 2, p.z - Math.sin(vy) * u - Math.cos(vy) * 0.08], [0.12, bottom, 0.12], vy, { collide: true })
       }
+      plates.push({ matrix: quadMatrix(p.x, bottom + sign.height / 2, p.z, vy, sign.width, sign.height), rect: sign.rect, role: 'title' })
     }
     for (const mesh of b.finish()) info.staticGroup.add(mesh)
     info.staticGroup.add(starMesh)

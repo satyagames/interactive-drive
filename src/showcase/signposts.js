@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
-import { createAtlasMaterial, createLabelQuads, createPackedAtlas, drawPlate, fitFont, quadMatrix, viewYaw } from './labels.js'
+import { createAtlasMaterial, createLabelQuads, createPackedAtlas, quadMatrix, signText, viewYaw } from './labels.js'
 
 /**
  * Toolkit Depot: the signpost forest (doc 10 §2.7). One fingerpost per
@@ -26,7 +26,8 @@ export function createSignposts(ctx) {
   let arms = null
   const poles = []
 
-  function arrow(g, w, h, text, pointRight) {
+  /** A blank arrow board (V5: the link names are in the signpost panel; on a 0.3 m arm they were 2 px). */
+  function arrow(g, w, h, pointRight) {
     g.fillStyle = '#FFFFFF'
     g.beginPath()
     const tip = 36
@@ -39,11 +40,6 @@ export function createSignposts(ctx) {
     g.fill()
     g.fillStyle = colour
     g.fillRect(pointRight ? 4 : w - 12, 6, 8, h - 12)
-    g.fillStyle = '#1A1A1A'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    fitFont(g, text, w - tip - 40, 44, 700)
-    g.fillText(text, pointRight ? (w - tip) / 2 + 6 : (w + tip) / 2 - 6, h / 2 + 1)
   }
 
   function build(info) {
@@ -53,6 +49,8 @@ export function createSignposts(ctx) {
     const items = []
     const ARM = 1.5
     const ARM_H = 0.3
+    const right = atlas.add(500, 96, (g, w, h) => arrow(g, w, h, true))
+    const left = atlas.add(500, 96, (g, w, h) => arrow(g, w, h, false))
     data.groups.slice(0, posts.length).forEach((group, gi) => {
       const p = frame.toWorld(posts[gi].lx, posts[gi].lz)
       const n = group.links.length
@@ -60,17 +58,15 @@ export function createSignposts(ctx) {
       const height = 2.0 + tiers * 0.42 + 0.9
       b.cylinder('ivory', '#FFFFFF', [p.x, height / 2, p.z], 0.11, height, { segments: 10, collide: true })
       b.cylinder('ivory', colour, [p.x, 0.1, p.z], 0.5, 0.2, { segments: 14, collide: true }) // V3: the foot collides
-      // The cap sign: the group's name, facing the camera, both faces.
-      const cap = atlas.add(700, 120, (g, w, h) => drawPlate(g, w, h, { title: group.title, bg: '#1A1A1A', fg: '#FFFFFF', accent: '#86BC25' }))
+      // The cap sign: the group's name at the title size (V5), facing the camera, both faces.
+      const cap = signText(atlas, group.title, { bg: '#1A1A1A', fg: '#FFFFFF', accent: '#86BC25', maxWidth: 3.2 })
       for (const face of [0, 1]) {
         const yaw = viewYaw() + face * Math.PI
-        items.push({ matrix: quadMatrix(p.x + Math.sin(yaw) * 0.02, height + 0.28, p.z + Math.cos(yaw) * 0.02, yaw, 1.6, 0.28), rect: cap, color: white })
+        items.push({ matrix: quadMatrix(p.x + Math.sin(yaw) * 0.02, height + 0.05 + cap.height / 2, p.z + Math.cos(yaw) * 0.02, yaw, cap.width, cap.height), rect: cap.rect, color: white, role: 'title' })
       }
       const base = viewYaw() + Math.PI / 2
       const entries = []
       group.links.forEach((link, i) => {
-        const right = atlas.add(500, 96, (g, w, h) => arrow(g, w, h, link.label, true))
-        const left = atlas.add(500, 96, (g, w, h) => arrow(g, w, h, link.label, false))
         const dir = base + (i * Math.PI * 2) / n
         const y = 2.0 + (i % tiers) * 0.42
         // The arm runs from the pole out along `dir`; its board faces dir ± 90°.

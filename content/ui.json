@@ -413,6 +413,7 @@
     "openWins": "Pursuit Wins",
     "wallTitle": "People of Pursuits",
     "wallPending": "Roster awaiting confirmation",
+    "wallPendingShort": "Pending",
     "wallEmpty": "Roster coming soon",
     "openWall": "the {team} roster",
     "trophyBin": "{label} · {count}",

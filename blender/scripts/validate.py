@@ -44,7 +44,7 @@ PREFIXES = ('collision_', 'dyn_', 'inst_', 'area_', 'trigger_', 'collect_', 'spa
 DYN_NUMBERS = ('hang', 'springK', 'springDamp', 'buoyancy', 'tether', 'angularDamping')
 COLLECT_KINDS = ('dot', 'golden', 'shuriken')
 # Plain visual names the generators use; anything else unprefixed is a warning.
-VISUAL_NAMES = re.compile(r'^(ground|roads|road_kerbs|boundary_berm|ramp_\d+|plaza_.+|landmark_.+|pod_.+|kit_.+|dyn_.+_vis)$')
+VISUAL_NAMES = re.compile(r'^(ground|roads|road_kerbs|road_arrows|boundary_berm|ramp_\d+|plaza_.+|landmark_.+|sign_.+|pod_.+|kit_.+|dyn_.+_vis)$')
 OVERLAP_TOLERANCE = 0.03   # metres; touching faces are fine
 
 
@@ -244,7 +244,7 @@ def main():
     errors.extend(layout_errors)
 
     report = dict(
-        file=file_label, fit=fit, layout=layout, triangles=total_tris, budget=budget, landmarkTriangles=landmark_tris, lod1Triangles=lod1_tris,
+        file=file_label, fit=fit, layout=layout, signs=json.loads(bpy.context.scene.get('layout_signs', '[]')), triangles=total_tris, budget=budget, landmarkTriangles=landmark_tris, lod1Triangles=lod1_tris,
         areas=sorted(areas), errors=errors, warnings=warnings, **counts,
     )
     os.makedirs(reports_dir, exist_ok=True)

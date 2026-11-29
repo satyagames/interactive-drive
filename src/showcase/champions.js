@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createMatcapMaterial } from '../render/materials.js'
-import { createAtlasMaterial, createLabelQuads, createPackedAtlas, drawPlate } from './labels.js'
+import { createAtlasMaterial, createLabelQuads, createPackedAtlas, roundRect } from './labels.js'
 
 /**
  * The Chronicles champion hunt (doc 10 §3): one name plate per Deloitte
@@ -50,17 +50,19 @@ export function createChampions(ctx) {
   function init() {
     const names = data.names
     const spots = positions(names.length)
-    const atlas = createPackedAtlas({ width: 2048, height: 1024 })
+    // V5: one blank plate for all: a name on a 1.3 m spinning plate is a few pixels high, so the names
+    // live in the collect toast and the Explore panel; the plate keeps its gold star.
+    const atlas = createPackedAtlas({ width: 256, height: 128 })
+    const rect = atlas.add(240, 84, (g, w, h) => {
+      g.fillStyle = '#FFFFFF'
+      roundRect(g, 2, 2, w - 4, h - 4, 12)
+      g.fill()
+      g.fillStyle = '#E3B505'
+      g.fillRect(14, h - 14, w - 28, 6)
+      star(g, w / 2, h / 2 - 4, 26)
+    })
     const items = []
     names.forEach((name, i) => {
-      const rect = atlas.add(400, 140, (g, w, h) => drawPlate(g, w, h, {
-        title: name,
-        sub: t('showcase.championPlate'),
-        bg: '#FFFFFF',
-        fg: '#1A1A1A',
-        subFg: '#7F5BA6',
-        accent: '#E3B505',
-      }))
       plates.push({ name, position: spots[i], index: i, taken: Boolean(found()[name]), flight: 0 })
       items.push({ matrix: new THREE.Matrix4(), rect })
       items.push({ matrix: new THREE.Matrix4(), rect })
@@ -147,3 +149,16 @@ export function createChampions(ctx) {
 
 /** A short gold post the plate sits on (1.0 m, origin on the floor). */
 const POST = new THREE.CylinderGeometry(0.05, 0.08, 1.0, 8).translate(0, 0.5, 0)
+
+/** A five-point star, filled gold (the champion plate's emblem). */
+function star(g, cx, cy, r) {
+  g.beginPath()
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5
+    const rr = k % 2 ? r * 0.45 : r
+    g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr)
+  }
+  g.closePath()
+  g.fillStyle = '#E3B505'
+  g.fill()
+}

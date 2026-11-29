@@ -147,3 +147,12 @@
 - A far-plane change needs a frame diff at max zoom and in the overview, against a same-settings repeat for noise
   (animated collectibles and the portal swirl change ~0.3-4 % of pixels by themselves).
 - Rounding in a seed (90.9 for 90.933) turns a computed frame yaw 0.01° off the grid; snap derived yaws.
+- Blender's text `size` is not the font's em as a cap height: measure the cap ratio from an 'H' (`_cap_ratio()`), or a
+  2.5 m request comes out 1.96 m.
+- Text objects inflate the AO bake and the GLB: give flat sign meshes white-corner UVs (`dump_uv`) and put a compound
+  collider in one `_hulls` node; V5 went from 11.07 MB to 9.63 MB first load that way.
+- A dynamic letter with many convex pieces may never come to rest; `angularDamping` 1.0 settles it.
+- Stacked rows of standing letters hide each other from a 32° camera unless the rows are about 2.4× the cap height
+  apart; check the frame, not just the readability numbers.
+- Sweep regressions can come from new batches' bounding spheres, not new objects: diff per object against the
+  previous commit served from a temporary worktree (give it its own Vite `cacheDir`, or it fights the main server's).

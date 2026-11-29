@@ -54,8 +54,14 @@ BUDGETS = {
     # V2: blob canopies (doc 16 V2.3). Doc 04 said 250; doc 16 allows props
     # up to 5k. Trees are instanced, so this is per tree type, not per tree.
     'tree': 320,
-    'letter': 400,
+    # V5: letters are extruded Inter glyphs with soft curve bevels (were 3x5 box stacks).
+    'letter': 1600,
 }
+
+#: V5 (doc 16): the extruded titles' face, a static ExtraBold cut of Inter (SIL OFL 1.1) made by tools/make-fonts.py.
+FONT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'blender', 'fonts', 'Inter-ExtraBold.ttf')
+#: Measured once (`_cap_ratio()`): Blender's text size is not the font's em, so a capital height is calibrated on 'H'.
+_CAP = None
 
 
 # ---- CLI + scene -----------------------------------------------------------
@@ -107,6 +113,21 @@ def save(path):
 def load_seed():
     with open(SEED_PATH, encoding='utf-8') as handle:
         return json.load(handle)
+
+
+def load_ui():
+    """content/ui.json: interface copy, such as the title the intro letters spell (CLAUDE.md rule 3)."""
+    with open(os.path.join(os.path.dirname(SEED_PATH), 'ui.json'), encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def sign_name(name):
+    """A district's short sign name from its content name: 'Audit: Assurance Citadel' -> 'Audit', 'III. R&R Arena' -> 'R&R Arena'."""
+    head = name.split(':')[0].split(' \u2014 ')[0].strip()
+    parts = head.split(' ', 1)
+    if len(parts) == 2 and parts[0].rstrip('.').upper() in ('I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'):
+        head = parts[1]
+    return head
 
 
 # ---- space conversion --------------------------------------------------------
@@ -357,6 +378,58 @@ class MeshBuilder:
         self.bm.faces.new(verts)
         return self
 
+    def text(self, body, cap, depth, centre=(0, 0, 0), yaw=0.0, align='CENTER', resolution=2, bevel=None, flat=False):
+        """
+        Extruded text from FONT_PATH (V5): `cap` is the capital height in m, `depth` the full thickness; the glyphs
+        stand in the local XY plane (x right, y up from the baseline at centre[1]) and face local +Z. A soft curve
+        bevel (V2's size rule: ~6 % of the stroke) is built in, so polish.py leaves the mesh alone (tag it with
+        `mark_bevelled`). With `flat`, the text lies on the floor: its thickness is up and its 'up' points along
+        local -Z (away from the reader), so `yaw` = the camera azimuth reads it upright from the iso view.
+        """
+        mesh = _text_mesh(body, cap, depth, align, resolution, bevel)
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        verts = []
+        for v in mesh.vertices:
+            x, y, z = v.co.x, v.co.y, v.co.z   # text space: x right, y up, z towards the reader
+            if flat:
+                x, y, z = x, z + depth / 2, -y
+            gx, gz = x * c + z * s_, -x * s_ + z * c
+            verts.append(self.bm.verts.new(g2b(centre[0] + gx, centre[1] + y, centre[2] + gz)))
+        for poly in mesh.polygons:
+            try:
+                self.bm.faces.new([verts[i] for i in poly.vertices])
+            except ValueError:
+                pass   # a duplicate face from the curve fill: skip it
+        bpy.data.meshes.remove(mesh)
+        return self
+
+    def slab(self, points, y0, y1, centre=(0, 0, 0), yaw=0.0):
+        """A flat shape on the floor: a polygon of (x, z) points, y0..y1 thick, turned by `yaw` (floor arrows)."""
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        def at(x, z, y):
+            return g2b(centre[0] + x * c + z * s_, centre[1] + y, centre[2] - x * s_ + z * c)
+        lo = [self.bm.verts.new(at(x, z, y0)) for x, z in points]
+        hi = [self.bm.verts.new(at(x, z, y1)) for x, z in points]
+        self.bm.faces.new(list(reversed(lo)))
+        self.bm.faces.new(hi)
+        n = len(points)
+        for i in range(n):
+            j = (i + 1) % n
+            self.bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        return self
+
+    def prism(self, points, z0, z1, centre=(0, 0, 0)):
+        """A straight prism from a 2D polygon (x, y) between depths z0 and z1 (for hull colliders)."""
+        lo = [self.bm.verts.new(g2b(centre[0] + x, centre[1] + y, centre[2] + z0)) for x, y in points]
+        hi = [self.bm.verts.new(g2b(centre[0] + x, centre[1] + y, centre[2] + z1)) for x, y in points]
+        self.bm.faces.new(lo)
+        self.bm.faces.new(list(reversed(hi)))
+        n = len(points)
+        for i in range(n):
+            j = (i + 1) % n
+            self.bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        return self
+
     def to_object(self, name, coll, mat=None, location=(0, 0, 0), yaw=0.0, parent=None):
         mesh = bpy.data.meshes.new(name)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
@@ -603,6 +676,13 @@ def dyn(kind, index, coll, location, yaw, mat, build_visual, colliders, mass, sf
         elif shape == 'hull':
             # ('hull', build(MeshBuilder)) in the root's local space
             collider_hull(f'{name}_{i}', coll, spec[1], parent=root)
+        elif shape == 'hulls':
+            # ('hulls', [build(MeshBuilder), ...]): one node whose loose parts are each a convex hull (V5 letters;
+            # the runtime splits it, src/world/colliders.js colliderDescsFromProxy)
+            mb = MeshBuilder()
+            for build in spec[1]:
+                build(mb)
+            mb.to_object(f'collision_{name}_{i}_hulls', coll, parent=root).display_type = 'WIRE'
     return root
 
 
@@ -629,3 +709,190 @@ def layout_context(frame, family, accent=''):
     scene['layout_frame'] = (frame.x, frame.z, frame.yaw_rad)
     scene['layout_family'] = [h.upper() for h in family]
     scene['layout_accent'] = accent
+
+
+# ---- text (V5) -------------------------------------------------------------------
+
+_FONT = None
+
+
+def _cap_ratio():
+    """Capital height of the font at text size 1, measured on an 'H' (cached)."""
+    global _CAP
+    if _CAP is None:
+        curve = bpy.data.curves.new('tmp_cap', 'FONT')
+        curve.body = 'H'
+        curve.font = _font()
+        curve.size = 1.0
+        mesh = _evaluated_mesh(curve)
+        ys = [v.co.y for v in mesh.vertices]
+        _CAP = max(ys) - min(ys)
+        bpy.data.meshes.remove(mesh)
+    return _CAP
+
+
+def _font():
+    global _FONT
+    if _FONT is None or _FONT.name not in bpy.data.fonts:
+        _FONT = bpy.data.fonts.load(FONT_PATH, check_existing=True)
+    return _FONT
+
+
+def _text_curve(body, cap, align, resolution=2):
+    curve = bpy.data.curves.new('tmp_text', 'FONT')
+    curve.body = body
+    curve.font = _font()
+    curve.size = cap / _cap_ratio()
+    curve.align_x = align
+    curve.align_y = 'BOTTOM_BASELINE'
+    curve.resolution_u = resolution
+    curve.fill_mode = 'BOTH'
+    return curve
+
+
+def _evaluated_mesh(curve):
+    obj = bpy.data.objects.new('tmp_text', curve)
+    bpy.context.scene.collection.objects.link(obj)
+    dg = bpy.context.evaluated_depsgraph_get()
+    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(dg), depsgraph=dg)
+    bpy.data.objects.remove(obj, do_unlink=True)
+    bpy.data.curves.remove(curve)
+    return mesh
+
+
+def _text_mesh(body, cap, depth, align, resolution, bevel):
+    curve = _text_curve(body, cap, align, resolution)
+    bevel = min(0.06 * cap, 0.3 * depth) if bevel is None else bevel
+    curve.bevel_depth = bevel
+    curve.bevel_resolution = 1 if bevel > 0 else 0
+    curve.offset = -bevel          # keep the outline where the glyph is, the bevel rounds inwards
+    curve.extrude = max(depth / 2 - bevel, 0.001)
+    return _evaluated_mesh(curve)
+
+
+def mark_bevelled(obj):
+    """Tell polish.py the mesh already carries its bevel (extruded text)."""
+    obj.data['bevel_applied'] = True
+    return obj
+
+
+def glyph_pieces(body, cap, align='CENTER', resolution=2):
+    """
+    Convex pieces covering a text's outline (V5 letter colliders): the flat filled glyphs, triangulated, then merged
+    greedily into convex polygons (Hertel-Mehlhorn). Returns [[(x, y), ...], ...] in text space (x right, y up).
+    """
+    mesh = _evaluated_mesh(_text_curve(body, cap, align, resolution))
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    polys = [[(v.co.x, v.co.y) for v in f.verts] for f in bm.faces if f.calc_area() > 1e-6]
+    bm.free()
+    bpy.data.meshes.remove(mesh)
+    return _merge_convex([_ccw(p) for p in polys])
+
+
+def _ccw(poly):
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))
+    return poly if area > 0 else list(reversed(poly))
+
+
+def _convex(poly):
+    n = len(poly)
+    for i in range(n):
+        (ax, ay), (bx, by), (cx, cy) = poly[i], poly[(i + 1) % n], poly[(i + 2) % n]
+        if (bx - ax) * (cy - by) - (by - ay) * (cx - bx) < -1e-9:
+            return False
+    return True
+
+
+def _key(p):
+    return (round(p[0], 5), round(p[1], 5))
+
+
+def _merge_convex(polys):
+    """Merge neighbours that share an edge while the union stays convex."""
+    changed = True
+    while changed:
+        changed = False
+        edges = {}
+        for idx, poly in enumerate(polys):
+            n = len(poly)
+            for i in range(n):
+                a, b = _key(poly[i]), _key(poly[(i + 1) % n])
+                edges.setdefault((a, b), []).append((idx, i))
+        for idx, poly in enumerate(polys):
+            if poly is None:
+                continue
+            n = len(poly)
+            for i in range(n):
+                a, b = _key(poly[i]), _key(poly[(i + 1) % n])
+                for jdx, j in edges.get((b, a), []):
+                    other = polys[jdx]
+                    if jdx == idx or other is None:
+                        continue
+                    m = len(other)
+                    # poly: ... a b ...; other: ... b a ... -> splice other in between a and b
+                    merged = poly[:i + 1] + [other[(j + 2 + k) % m] for k in range(m - 2)] + poly[i + 1:]
+                    if _convex(merged):
+                        polys[idx] = merged
+                        polys[jdx] = None
+                        changed = True
+                        break
+                if changed:
+                    break
+            if changed:
+                break
+        polys = [p for p in polys if p is not None]
+    return polys
+
+
+# ---- sign colours and the sign manifest (V5) ------------------------------------------
+
+def _lin(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def luminance(hexcode):
+    h = hexcode.lstrip('#')
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.2126 * _lin(r) + 0.7152 * _lin(g) + 0.0722 * _lin(b)
+
+
+def contrast(a, b):
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def darken(hexcode, amount):
+    h = hexcode.lstrip('#')
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f'#{round(r * (1 - amount)):02X}{round(g * (1 - amount)):02X}{round(b * (1 - amount)):02X}'
+
+
+#: Darker steps of a district colour the signs may use (they count as the district's own family).
+DARK_STEPS = tuple(round(0.05 * k, 2) for k in range(1, 19))
+
+
+def ink(background, tint, white='#F4F2EC'):
+    """Text colour for a sign on `background`: white if it reaches 4.5:1, else the first darker step of `tint` that does."""
+    if contrast(white, background) >= 4.5:
+        return white
+    for k in DARK_STEPS:
+        colour = darken(tint, k)
+        if contrast(colour, background) >= 4.5:
+            return colour
+    return darken(tint, 0.9)
+
+
+def record_sign(name, text, cap, position, facing, role='title'):
+    """
+    Note a 3D sign for the readability report (lookdev/V5/scripts/readability.mjs): `facing` is 'floor' or the
+    world yaw (radians) its face points along; `position` the centre of its capitals in game space.
+    """
+    scene = bpy.context.scene
+    signs = json.loads(scene.get('layout_signs', '[]'))
+    signs.append(dict(name=name, text=text, cap=cap, position=[round(v, 3) for v in position],
+                      facing=facing if facing == 'floor' else round(facing, 4), role=role))
+    scene['layout_signs'] = json.dumps(signs)
+

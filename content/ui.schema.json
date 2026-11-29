@@ -321,6 +321,7 @@
         "openWins",
         "wallTitle",
         "wallPending",
+        "wallPendingShort",
         "wallEmpty",
         "openWall",
         "trophyBin",

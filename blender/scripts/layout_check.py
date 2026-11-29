@@ -27,6 +27,8 @@ Exemptions are custom properties on the object, saying what and why:
   layout = "camera"    yaw faces the camera azimuth (the HQ monument)
   layout = "sunk"      intentionally below the floor (dome, portal, berm)
   layout = "span"      rests on supports beside it, not under its centre
+  layout = "mounted"   fixed to another object's face (sign text): no grid or
+                       contact test
   layout = "ring"      its box is meaningless (the hedge round the arena): no
                        grid, overlap or spacing test
   layout = "figure"    props laid out as a shape (the cone "10", a brick bond):
@@ -206,7 +208,7 @@ def check(objects, scene, file_label):
             e = obj.matrix_world.to_euler('XYZ')
             if 'camera' not in t and 'span' not in t and (abs(e.x) > math.radians(0.5) or abs(e.y) > math.radians(0.5)) and obj.type == 'MESH':
                 fail('tilt', f'{obj.name} is tilted ({math.degrees(e.x):.1f}, {math.degrees(e.y):.1f} deg)')
-        if t & {'organic', 'radial', 'camera'}:
+        if t & {'organic', 'radial', 'camera', 'mounted'}:
             return
         lx, lz = local(*centre)
         if off_step(lx + 1000, GRID, SNAP) or off_step(lz + 1000, GRID, SNAP):
@@ -230,7 +232,7 @@ def check(objects, scene, file_label):
     boxes = {o.name: world_box(o) for o in statics}
     for obj in statics:
         t = tags(obj)
-        if t & {'sunk', 'span', 'organic'}:
+        if t & {'sunk', 'span', 'organic', 'mounted'}:
             continue
         (x0, y0, z0), (x1, y1, z1) = boxes[obj.name]
         if abs(y0) <= CONTACT or (y1 - y0 < 0.12 and y1 < 0.2):

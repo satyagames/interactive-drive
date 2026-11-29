@@ -15,7 +15,17 @@ import { settings } from '../config.js'
  * The font is the interface's own system stack (styles.css): no web fonts,
  * nothing fetched.
  */
-export const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif'
+/** Inter (src/styles.css @font-face), with the system stack only as a fallback. See `fontsReady()`. */
+export const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif'
+
+/**
+ * Resolves once the weights the signs use are loaded, so no canvas is painted in the fallback face.
+ * Self-hosted: no network beyond the bundled file. Never rejects (a missing face falls back).
+ */
+export function fontsReady() {
+  if (typeof document === 'undefined' || !document.fonts) return Promise.resolve()
+  return Promise.all([500, 700, 800].map((w) => document.fonts.load(`${w} 64px Inter`))).then(() => {}, () => {})
+}
 
 export function createAtlas({ cols, rows, cellWidth, cellHeight, background = null }) {
   const canvas = document.createElement('canvas')
@@ -28,7 +38,7 @@ export function createAtlas({ cols, rows, cellWidth, cellHeight, background = nu
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 4
+  texture.anisotropy = 8
   texture.name = 'showcase-atlas'
 
   function cell(index) {
@@ -63,6 +73,40 @@ export function createAtlas({ cols, rows, cellWidth, cellHeight, background = nu
       texture.needsUpdate = true
       return c.rect
     },
+    /**
+     * A sign across the whole of grid row `row` (V5: a board's title beside its picture cells). The text is
+     * sized to the row; returns { rect, width, height } in metres for capitals of `cap` m.
+     */
+    drawStrip(row, text, { cap = settings.signs.titleCap, weight = 800, fg = '#1A1A1A', bg = '#FFFFFF', padX = 0.3, padY = 0.32 } = {}) {
+      const rowH = cellHeight
+      const lineGap = cap * 0.55
+      // One line if it fits the row's width, else two (broken at the space nearest the middle).
+      let lines = [text]
+      let pxm = rowH / (cap + padY * 2)
+      ctx.font = `${weight} ${Math.round((cap * pxm) / 0.727)}px ${FONT}`
+      if (ctx.measureText(text).width + padX * 2 * pxm > canvas.width && text.includes(' ')) {
+        const spaces = [...text.matchAll(/ /g)].map((m) => m.index)
+        const cut = spaces.reduce((best, i) => (Math.abs(i - text.length / 2) < Math.abs(best - text.length / 2) ? i : best))
+        lines = [text.slice(0, cut), text.slice(cut + 1)]
+        pxm = rowH / (cap * 2 + lineGap + padY * 2)
+      }
+      const fontPx = Math.round((cap * pxm) / 0.727)
+      ctx.font = `${weight} ${fontPx}px ${FONT}`
+      const w = Math.min(canvas.width, Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2 * pxm))
+      const y = row * cellHeight
+      ctx.save()
+      ctx.clearRect(0, y, canvas.width, rowH)
+      ctx.fillStyle = bg
+      roundRect(ctx, 1, y + 1, w - 2, rowH - 2, 0.12 * pxm)
+      ctx.fill()
+      ctx.fillStyle = fg
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'alphabetic'
+      lines.forEach((line, k) => ctx.fillText(line, w / 2, y + (padY + cap + k * (cap + lineGap)) * pxm))
+      ctx.restore()
+      texture.needsUpdate = true
+      return { rect: [0, 1 - (row + 1) / rows, w / canvas.width, 1 / rows], width: w / pxm, height: rowH / pxm }
+    },
     dispose() {
       texture.dispose()
     },
@@ -81,12 +125,12 @@ export function createPackedAtlas({ width = 1024, height = 1024 } = {}) {
   const ctx = canvas.getContext('2d')
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 4
+  texture.anisotropy = 8
   texture.name = 'showcase-packed-atlas'
   let x = 0
   let y = 0
   let shelf = 0
-  const PAD = 2
+  const PAD = 8   // V5: room for mipmaps, so neighbouring regions never bleed
   return {
     canvas,
     texture,
@@ -188,6 +232,59 @@ export function drawPlate(ctx, w, h, { title, sub = null, bg = '#FFFFFF', fg = '
   }
 }
 
+/** WCAG contrast ratio of two '#RRGGBB' colours. */
+export function contrastRatio(a, b) {
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** White or near-black text, whichever reads better on `bg` (V5: signs keep >= 4.5:1). */
+export function inkOn(bg) {
+  return contrastRatio('#FFFFFF', bg) >= contrastRatio('#1A1A1A', bg) ? '#FFFFFF' : '#1A1A1A'
+}
+
+/**
+ * A sign (doc 16 V5): `text` drawn into `atlas` so its capitals are `cap` m tall on a quad of the returned
+ * size, at `settings.signs.density` canvas px per metre. Inter, light or dark plate (contrast >= 4.5:1).
+ * Returns { rect, width, height } in metres; place it with `quadMatrix` / `floorMatrix`.
+ */
+export function signText(atlas, text, { cap = settings.signs.titleCap, weight = 800, fg = '#1A1A1A', bg = '#FFFFFF', accent = null, padX = 0.3, padY = 0.32, radius = 0.12, maxWidth = Infinity } = {}) {
+  const pxm = settings.signs.density
+  const fontPx = Math.round((cap * pxm) / 0.727)   // Inter's capital height is 0.727 em
+  const probe = document.createElement('canvas').getContext('2d')
+  probe.font = `${weight} ${fontPx}px ${FONT}`
+  // Too wide for `maxWidth` m: break at the space nearest the middle (capitals keep their size).
+  let lines = [text]
+  if (probe.measureText(text).width + padX * 2 * pxm > maxWidth * pxm && text.includes(' ')) {
+    const spaces = [...text.matchAll(/ /g)].map((m) => m.index)
+    const cut = spaces.reduce((best, i) => (Math.abs(i - text.length / 2) < Math.abs(best - text.length / 2) ? i : best))
+    lines = [text.slice(0, cut), text.slice(cut + 1)]
+  }
+  const textW = Math.max(...lines.map((l) => probe.measureText(l).width))
+  const lineGap = cap * 0.55
+  const w = Math.ceil(textW + padX * 2 * pxm)
+  const h = Math.ceil((cap * lines.length + lineGap * (lines.length - 1) + padY * 2) * pxm)
+  const rect = atlas.add(w, h, (ctx) => {
+    ctx.fillStyle = bg
+    roundRect(ctx, 1, 1, w - 2, h - 2, radius * pxm)
+    ctx.fill()
+    if (accent) {
+      ctx.fillStyle = accent
+      ctx.fillRect(radius * pxm, h - 0.08 * pxm, w - radius * pxm * 2, 0.05 * pxm)
+    }
+    ctx.fillStyle = fg
+    ctx.font = `${weight} ${fontPx}px ${FONT}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'alphabetic'
+    lines.forEach((line, k) => ctx.fillText(line, w / 2, (padY + cap + k * (cap + lineGap)) * pxm))
+  })
+  return { rect, width: w / pxm, height: h / pxm }
+}
+
 /**
  * MeshBasicMaterial whose map lookup goes through `aRect`: one atlas, many
  * labels. Unlit on purpose -- printed graphics, not shaded surfaces -- and
@@ -233,11 +330,14 @@ export function createAtlasMaterial(texture, { transparent = false, color = 0xff
  */
 export function createLabelQuads({ items, material, name, geometry = new THREE.PlaneGeometry(1, 1) }) {
   const count = items.length
+  // V5: each quad's role for the readability rule ('title' >= 18 px, 'secondary' >= 14 px; lookdev/V5).
+  const roles = items.map((item) => item.role ?? 'secondary')
   const rects = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4)
   const geo = geometry.clone()
   geo.setAttribute('aRect', rects)
   const mesh = new THREE.InstancedMesh(geo, material, count)
   mesh.name = name
+  mesh.userData.roles = roles
   items.forEach((item, i) => {
     mesh.setMatrixAt(i, item.matrix)
     rects.setXYZW(i, ...item.rect)

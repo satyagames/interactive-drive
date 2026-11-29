@@ -4,7 +4,7 @@ import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { createBoardReveal } from './boardReveal.js'
-import { createAtlas, createAtlasMaterial, createLabelQuads, fitFont, FONT, roundRect, wrap } from './labels.js'
+import { createAtlas, createAtlasMaterial, createLabelQuads, quadMatrix, roundRect, viewYaw } from './labels.js'
 
 /**
  * Culture Commons: Memory Lane (doc 10 §2.6). One photo frame per album in
@@ -48,16 +48,19 @@ export function createMemoryLane(ctx) {
       g.fillStyle = 'rgba(255,255,255,0.92)'
       roundRect(g, 14, 14, w - 28, h - 28, 14)
       g.fill()
-      g.fillStyle = '#1A1A1A'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.font = `700 30px ${FONT}`
-      const lines = wrap(g, album.title, w - 56, 3)
-      lines.forEach((line, i) => g.fillText(line, w / 2, h * 0.38 + (i - (lines.length - 1) / 2) * 34))
-      g.fillStyle = '#53565A'
-      const meta = [album.when, t('showcase.albumMeta', { photos: album.photos })].filter(Boolean).join(' · ')
-      fitFont(g, meta, w - 56, 22, 500)
-      g.fillText(meta, w / 2, h * 0.78)
+      // V5: no text on the card (its title would be ~2 px at default zoom; the album panel has it): a picture glyph.
+      g.fillStyle = colour
+      g.beginPath()
+      g.moveTo(w * 0.22, h * 0.72)
+      g.lineTo(w * 0.42, h * 0.44)
+      g.lineTo(w * 0.56, h * 0.6)
+      g.lineTo(w * 0.66, h * 0.5)
+      g.lineTo(w * 0.8, h * 0.72)
+      g.closePath()
+      g.fill()
+      g.beginPath()
+      g.arc(w * 0.68, h * 0.3, w * 0.07, 0, Math.PI * 2)
+      g.fill()
     })
   }
 
@@ -68,14 +71,7 @@ export function createMemoryLane(ctx) {
       const s = Math.max(w / image.width, h / image.height)
       const iw = image.width * s
       const ih = image.height * s
-      g.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih)
-      g.fillStyle = 'rgba(0,0,0,0.62)'
-      g.fillRect(0, h - 52, w, 52)
-      g.fillStyle = '#FFFFFF'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      fitFont(g, album.title, w - 20, 22, 700)
-      g.fillText(album.title, w / 2, h - 26)
+      g.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih)   // V5: no caption (the album panel names it)
     })
   }
 
@@ -95,8 +91,11 @@ export function createMemoryLane(ctx) {
   function build(info) {
     const frame = ctx.frames.get(data.district)
     const count = albums.length
-    atlas = createAtlas({ cols: 6, rows: Math.ceil(count / 6), cellWidth: 256, cellHeight: 256 })
+    // One extra row for the lane's title (V5), so it shares the pictures' texture and draw.
+    const pictureRows = Math.ceil(count / 6)
+    atlas = createAtlas({ cols: 6, rows: pictureRows + 1, cellWidth: 256, cellHeight: 256 })
     for (let i = 0; i < count; i++) card(i)
+    const title = atlas.drawStrip(pictureRows, data.title.split('·').pop().trim(), { bg: '#1A1A1A', fg: '#FFFFFF' })
 
     const b = createBuilder({ world: ctx.world, RAPIER: ctx.RAPIER, renderAssets: ctx.renderAssets, name: 'culture:memory-lane' })
     const items = []
@@ -127,6 +126,23 @@ export function createMemoryLane(ctx) {
         })
       }
       frames.push({ position: new THREE.Vector3(p.x, 0, p.z), index: i })
+    }
+    // The lane's title: one standing sign above the middle frame, facing the camera (V5 sign kit c).
+    {
+      const mid = ((L.from + L.to) / 2) * (Math.PI / 180)
+      const p = frame.toWorld((L.radius + 1.2) * Math.sin(mid), -(L.radius + 1.2) * Math.cos(mid))
+      const bottom = L.lift + size + 0.4
+      const vy = viewYaw()
+      for (const side of [-1, 1]) {   // two posts carry it
+        const u = side * (title.width / 2 - 0.3)
+        b.box('ivory', '#FFFFFF', [p.x + Math.cos(vy) * u - Math.sin(vy) * 0.08, bottom / 2, p.z - Math.sin(vy) * u - Math.cos(vy) * 0.08], [0.12, bottom, 0.12], vy, { collide: true })
+      }
+      items.push({
+        matrix: quadMatrix(p.x, bottom + title.height / 2, p.z, vy, title.width, title.height),
+        rect: title.rect,
+        color: white,
+        role: 'title',
+      })
     }
     // The gallery rail: a low curved kerb under the frames (one collider per segment).
     for (let i = 0; i < count - 1; i++) {
