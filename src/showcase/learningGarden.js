@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 
-import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { near } from './hotspots.js'
@@ -55,7 +54,7 @@ export function createLearningGarden(ctx) {
 
     const mid = frame.toWorld(L.lx + ((n - 1) / 2) * L.spacing, L.lz - 2.2)
     ctx.hotspots.add({
-      test: near(mid, settings.showcase.hotspotRadius),
+      test: near(mid),
       label: () => t('showcase.openGarden'),
       open: () => ctx.openStation(data.station),
     })

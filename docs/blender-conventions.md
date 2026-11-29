@@ -24,7 +24,7 @@ depth, and reads these prefixes (docs/pursuit-arena/04 §2):
 | Prefix | Blender object type | Role |
 |---|---|---|
 | `collision_` | Mesh (primitive) | Not rendered. Its geometry's bounding box + world transform become a fixed Rapier collider (`src/world/colliders.js`). Under a `dyn_` root it becomes part of that prop's compound instead. |
-| `collision_*_cyl` / `collision_*_sph` | Mesh | Same, built as a cylinder (upright in its own frame) / sphere. The suffix alone decides the shape. |
+| `collision_*_cyl` / `collision_*_sph` / `collision_*_hull` | Mesh | Same, built as a cylinder (upright in its own frame, any object rotation) / sphere / convex hull of the proxy's vertices. The suffix alone decides the shape. |
 | `dyn_<type>_<n>` | Empty | A **dynamic prop**: one Rapier body at the empty (its centre of mass), compound of its `collision_` children, drawn from its **one** visual mesh child (instanced per look, per district). Custom properties (exported as glTF extras): `type`, `mass`, `friction`, `restitution`, `sfx` (`paper`/`wood`/`metal`/`plastic`/`brick`/`rubber`). Starts asleep. |
 | `inst_<type>_<n>` | Empty | Place an instance of kit piece `kit_<type>` here (trees, lamps). Custom property `type`. Kit pieces may carry `collision_` children (trunks, poles); every instance gets them. |
 | `area_<contentId>` | Empty (`Cube`) | An **Enter area**: driving in opens content `<contentId>` from `arena.seed.json`. Half extents from scale, with the Y/Z swap below. Exactly one per content id (`art:validate` checks). |
@@ -60,8 +60,22 @@ A `collision_` proxy is a **separate object** from its visual mesh, not the
 same mesh reused -- e.g. `pod_audit_managers` (visual) and
 `collision_pod_audit_managers` (proxy) are two objects at the same transform.
 Keeping them separate is what lets the proxy stay a cheap primitive even when
-the visual gets detailed later. Keep dynamic-prop colliders about 10% inside
-the visual (doc 04 §3) so props look like they touch the ground.
+the visual gets detailed later.
+
+**Fit (doc 16 V3):** every static visual that reaches the car's height band
+(0.15-2.05 m) lies within 5 cm of a proxy, and no proxy stands more than 5 cm
+clear of a visual (an invisible wall). `validate.py` checks both directions
+(`blender/scripts/fit_check.py`) after `polish.py`, so bevels count. Prop
+colliders follow the visual with a 1 cm inset per side and the **full
+height**, so a prop rests on its own base (the old "10 % inside" rule sank big
+props 5 % of their height into the floor and left stacks with gaps). A visual
+that must not collide carries a custom property `nocollide = "<reason>"`;
+the hedge berm (its wall stands behind it), flat floor paint and the
+collectibles are exempt by name. A proxy with no visual on purpose (an
+invisible ramp at a stuck spot, such as the Catalyst bridge gap) has
+`_invisible_` in its name, which the oversize check skips. Rings use `collider_ring()` (tangent boxes
+within 3 cm of the band), odd shapes `collider_hull()` (ramp wedges, the
+hexagonal pencil, tree crowns).
 
 ## Units, scale, and pivots
 
@@ -173,9 +187,13 @@ below); editing the content JSON does not.
   `max(bbox.x, bbox.z) / 2` and its half-height as `bbox.y / 2` in the
   *loaded* (three.js/game) space, so an upright Blender cylinder (its own
   local Z axis vertical) comes out upright with no extra rotation needed.
-- There's no other shape yet. A capsule or convex-hull proxy would need a new
-  suffix convention and a matching branch in `addColliderFromNode()` in
-  `src/world/world.js`.
+- Sphere: `collision_<name>_sph`, radius `max(bbox) / 2`.
+- Convex hull: `collision_<name>_hull`, the hull of the proxy mesh's own
+  vertices (`RAPIER.ColliderDesc.convexHull`). Keep it convex and use it only
+  where a box, cylinder or sphere can't follow the visual within 5 cm.
+- Rotation: any proxy may be rotated (`collider_box`/`collider_cylinder` take
+  `yaw`, `pitch` and `roll`); the runtime reads the object's full transform
+  (`src/world/colliders.js colliderDescFromProxy`).
 
 ## Rebuilding the arena
 
@@ -408,6 +426,8 @@ Every mesh here except the `collision_` proxies carries an applied bevel (see
 **Rebuilding the art**). The proxies are deliberately left sharp: they are
 never rendered, and a bevel does not change a convex mesh's bounding box, so
 nothing in this pass can move a collider, a trigger volume or a spawn point.
+The fit check runs on the bevelled visuals and allows for the few cm a
+bevelled corner sits inside its sharp proxy.
 
 The shapes themselves are still placeholder-quality. The flat material colours
 are also still there for authoring readability, but the game ignores them

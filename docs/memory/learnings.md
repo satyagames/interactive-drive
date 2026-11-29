@@ -127,4 +127,15 @@
   the vertex splits from custom normals) is what grows a GLB.
 - The Khronos glTF-Validator does not decode Draco: on our GLBs it reports only infos. Check geometry after loading
   as well (finite positions, unit normals, colours in range).
-
+- Rapier (V3): adding a collider to a body created asleep wakes it, so every prop wakes at load. Full-height round
+  cylinders stacked edge to edge then wedge into each other and never settle; impacts fire every frame and the dust
+  VFX costs a draw call in every view. Prism hulls a few cm in settle.
+- `ColliderDesc.convexHull` bodies take their mass from the true hull volume: spread an authored mass with the hull's
+  real volume (tetrahedra from the centroid), not a bounding-box estimate (it was 1.57x off).
+- A fit check that samples a collider's faces must count samples inside the visual as 0: the end faces between ring
+  pieces sit inside the band. Where visuals overlap (interlocking gears), test inside each part, not the union.
+- Edge-sample visuals for a height-band check: a post's vertices are all at its foot and top, so vertices alone miss it.
+- The props district-sleep rule and Rapier's own sleep can freeze a prop dropped mid-air in a test; drop test props on
+  open ground and reuse spots (reset each prop home after its drop).
+- Draw-call regressions: attribute per object (`lookdev/V2/scripts/attrib.mjs`) before guessing. V3's "+1 everywhere"
+  was impact dust from restless props, not geometry.

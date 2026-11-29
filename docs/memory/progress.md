@@ -11,6 +11,13 @@
   re-tuned matcaps, and reference post (tilt-shift 1 on touch too, glow (0, 0.25) a 0.55, bloom 0.25, no vignette, FXAA
   warnings fixed, DPR 2/1.5/1). Draw calls −1 to −3 in every view, GPU equal at equal DPR. lookdev/V1.
 
+- 2026-11-29: **V3 done** (doc 16, colliders):
+  - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
+  - colliders refitted in the generators (hulls, rings, rotated cylinders); stuck spots fixed (portal sunk, "0" wider on
+    feet, invisible gap ramp, crowns lifted, auto-flip lever); props full-height; Red Tape Wall re-laid;
+  - hotspot reach = drawn fence; nav **68/68** (F7 fixed), audio 22/22, probe:feel identical;
+  - worst draw calls unchanged; one +1 in the R&R view (Audit trees, open); first load 9.58 MB. lookdev/V3.
+
 - 2026-11-29: **V2 done** (doc 16, smooth and bevelled models):
   - bevel by size per loose part, weighted normals, 8–28-sided rounds, seamless swept rings;
   - blob trees, one family per district; gateposts with plinth and cap; stepped pod roofs; AO re-baked;

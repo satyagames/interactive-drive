@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import { loadGLTF } from '../core/gltf.js'
 import { applyMatcapMaterials } from '../render/materials.js'
-import { colliderDescFromProxy } from './colliders.js'
+import { colliderDescFromProxy, nameCollider } from './colliders.js'
 
 /**
  * The shared kit (`models/kit.glb`, blender/scripts/gen_kit.py): every
@@ -62,6 +62,7 @@ export function placeKitInstances({ kit, placements, group, world, RAPIER, name 
       matrices.forEach((matrix, i) => mesh.setMatrixAt(i, scratch.multiplyMatrices(matrix, part.local)))
       mesh.instanceMatrix.needsUpdate = true
       mesh.computeBoundingSphere()
+      tightenBounds(mesh)
       group.add(mesh)
       typeMeshes.push(mesh)
     }
@@ -72,10 +73,25 @@ export function placeKitInstances({ kit, placements, group, world, RAPIER, name 
         const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed())
         for (const proxy of piece.colliders) {
           const { desc } = colliderDescFromProxy(RAPIER, proxy.node, scratch.multiplyMatrices(matrix, proxy.local))
-          world.createCollider(desc.setFriction(0.9), body)
+          nameCollider(world.createCollider(desc.setFriction(0.9), body), `kit:${type}/${proxy.node.name}`)
         }
       }
     }
   }
   return meshes
+}
+
+const boxSphere = new THREE.Sphere()
+
+/**
+ * three bounds an InstancedMesh by the union of its instances' spheres, which
+ * for a district's spread of tall trees is looser than the sphere round their
+ * combined box. Both enclose every instance, so keep the smaller: fewer
+ * batches pass the frustum test from a neighbouring district's view (V3: the
+ * lifted canopies otherwise put Audit's trees in the R&R and L&D views).
+ */
+function tightenBounds(mesh) {
+  mesh.computeBoundingBox()
+  mesh.boundingBox.getBoundingSphere(boxSphere)
+  if (boxSphere.radius < mesh.boundingSphere.radius) mesh.boundingSphere.copy(boxSphere)
 }

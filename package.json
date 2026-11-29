@@ -22,7 +22,8 @@
     "art:export": "node tools/blender.mjs export",
     "art:cart": "node tools/blender.mjs cart",
     "art:mascots": "node tools/blender.mjs mascots",
-    "art:build": "node tools/blender.mjs build"
+    "art:build": "node tools/blender.mjs build",
+    "probe:colliders": "node tools/collider-probe.mjs"
   },
   "type": "module",
   "dependencies": {

@@ -4,8 +4,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { settings, world as worldConfig } from '../config.js'
 import { loadGLTF } from '../core/gltf.js'
 import { applyMatcapMaterials, loadBake } from '../render/materials.js'
-import { colliderDescFromProxy } from './colliders.js'
 import { createDynamicProps } from './dynamicProps.js'
+import { colliderDescFromProxy, colliderNames, nameCollider } from './colliders.js'
 import { loadKit, placeKitInstances } from './kitInstances.js'
 
 /**
@@ -95,7 +95,7 @@ export async function createWorld({ scene, world, RAPIER, renderAssets, blobs })
       }
       if (name.startsWith(worldConfig.collisionPrefix) && node.isMesh) {
         const { desc } = colliderDescFromProxy(RAPIER, node, node.matrixWorld)
-        world.createCollider(desc.setFriction(0.9), staticBody)
+        nameCollider(world.createCollider(desc.setFriction(0.9), staticBody), name)
         colliders += 1
         return
       }
@@ -227,6 +227,8 @@ export async function createWorld({ scene, world, RAPIER, renderAssets, blobs })
     districts,
     /** `landmark_*` mesh name -> world-space centre. */
     landmarks,
+    /** Collider handle -> proxy name (debug and probes only). */
+    colliderNames,
     /** The `anim_` mesh with this name, once its district has loaded. */
     animated: (name) => animated.find((item) => item.object.name === name)?.object ?? null,
     /** Called with each district's info as it finishes loading (streamed ones included). */

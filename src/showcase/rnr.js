@@ -93,7 +93,7 @@ export function createRnr(ctx) {
         const p = frame.toWorld(tray.lx - width / 2 + col * tray.pitch, tray.lz - depth / 2 + row * tray.pitch)
         const root = new THREE.Object3D()
         root.name = `dyn_trophy_${award.id}_${i}`
-        root.userData = { mass: spec.mass, friction: 0.5, restitution: 0.25, sfx: 'metal', type: `trophy-${award.id}` }
+        root.userData = { mass: spec.mass, friction: 0.5, restitution: 0.25, sfx: 'metal', type: `trophy-${award.id}`, angularDamping: 3 }
         root.position.set(p.x, spec.h / 2 + 0.005, p.z)
         root.rotation.y = yawWorld
         const visual = new THREE.Mesh(geometry, material)
@@ -131,7 +131,7 @@ export function createRnr(ctx) {
 
     const centre = frame.toWorld(L.trays.applause?.lx ?? 0, (L.trays.applause?.lz ?? 0) + 2)
     ctx.hotspots.add({
-      test: near(centre, settings.showcase.hotspotRadius + 1),
+      test: near(centre),
       label: () => t('showcase.openTrophies'),
       open: () => ctx.openStation(tif.station),
     })
@@ -155,7 +155,7 @@ export function createRnr(ctx) {
       const size = 0.55 + 1.15 * k
       const p = frame.toWorld(L.stars[i].lx, L.stars[i].lz)
       b.cylinder('ivory', '#FFFFFF', [p.x, height / 2, p.z], 0.09, height, { segments: 8, collide: true })
-      b.cylinder('ivory', '#E3B505', [p.x, 0.08, p.z], 0.45, 0.16, { segments: 14 })
+      b.cylinder('ivory', '#E3B505', [p.x, 0.08, p.z], 0.45, 0.16, { segments: 14, collide: true }) // V3: the foot collides
       starBase.push({ position: new THREE.Vector3(p.x, height + size * 0.55, p.z), size, phase: i * 0.9 })
       const rect = atlas.add(560, 112, (g, w, h) => drawPlate(g, w, h, { title: cat.label, sub: t('showcase.star', { label: stars.title, count: cat.count }), bg: '#FFFFFF', fg: '#1A1A1A', accent: '#E3B505' }))
       for (const face of [0, 1]) {
@@ -170,7 +170,7 @@ export function createRnr(ctx) {
 
     const mid = frame.toWorld((L.stars[0].lx + L.stars[1].lx) / 2, L.stars[0].lz - 1.6)
     ctx.hotspots.add({
-      test: near(mid, settings.showcase.hotspotRadius),
+      test: near(mid),
       label: () => t('showcase.openStars'),
       open: () => ctx.openStation(stars.station),
     })

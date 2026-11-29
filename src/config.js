@@ -625,8 +625,12 @@ export const settings = {
    * open with Enter, and how the mascots react to the car.
    */
   showcase: {
-    /** A point hotspot (a board, a wall, a garden) is in reach within this, m. */
-    hotspotRadius: 4.5,
+    /**
+     * Hotspot reach is the fence it draws (doc 16 V3): live while the car's
+     * footprint touches that square (`areas.fence.hotspotSize` unless the
+     * exhibit gives its own). `hotspotSearch` only bounds the candidates, m.
+     */
+    hotspotSearch: 8,
     /**
      * Boards with pictures on them (Memory Lane, the newsstand, the wins
      * board) fade their images in as the car comes within `boardRevealRadius`
@@ -635,8 +639,8 @@ export const settings = {
      */
     boardRevealRadius: 24,
     boardRevealTime: 1,
-    /** A reset pad is in reach within this, m; the rebuilt props drop from `resetDropHeight` m. */
-    resetPadRadius: 2.2,
+    /** A reset pad's fence (its reach), m square; the rebuilt props drop from `resetDropHeight` m. */
+    resetPadSize: 3.2,
     resetDropHeight: 5,
     resetStagger: 0.035,
     /** Galleries pick the item nearest the car within this, m (Memory Lane). */
@@ -962,7 +966,39 @@ export const settings = {
   quality: 'high',
 
   debug: {
+    /** #debug -> Physics -> Show colliders: every Rapier collider as a wireframe. */
     showColliders: false,
+    /**
+     * `npm run probe:colliders` (src/debug/colliderProbe.js, doc 16 V3).
+     * penetration: m the car may sit inside a fixed collider for at most
+     * `sustainSteps` fixed steps, or `restSteps` while it is slower than
+     * `restSpeed` m/s. A hard hit peaks at up to 0.5 m and clears within
+     * ~14 steps (0.23 s) on exact boxes too (Decade posts); solver settings
+     * (natural frequency 60, 8 iterations) did not shorten it, so only a
+     * depth held past that, or held at rest, fails.
+     */
+    colliderProbe: {
+      penetration: 0.05,
+      sustainSteps: 15,
+      restSteps: 12,
+      restSpeed: 0.5,
+      /** Stuck: moved less than `stuckMove` m in `stuckSeconds` s, reversing and then forward. */
+      stuckMove: 1,
+      stuckSeconds: 2,
+      /** Throttle time into each landmark, and along each ring road run, s. */
+      runSeconds: 2.5,
+      roadSeconds: 8,
+      /** Dropped props: lowest point may not go below -floorTolerance m, and must sleep within settleSeconds s. */
+      floorTolerance: 0.05,
+      /** ...and may never dip more than this during the landing (falling through). */
+      tunnelDepth: 0.3,
+      settleSeconds: 10,
+      /** Area entry must happen within this of the drawn edge, m (entered at 0.6 m/s). */
+      areaTolerance: 0.06,
+      /** Fit report: visual vertices in the car's height band further than fitTolerance m from a collider. */
+      band: [0.15, 2.0],
+      fitTolerance: 0.05,
+    },
     showFps: true,
     /** Force the on-screen touch pad to show on a desktop browser. */
     forceTouchControls: false,

@@ -147,7 +147,7 @@ export function createWinsBoard(ctx) {
 
     ctx.hotspots.add({
       // The board is up on legs: you can park right under it.
-      test: near({ x: at.x, z: at.z }, settings.showcase.hotspotRadius + 2),
+      test: near({ x: at.x, z: at.z }),
       label: () => t('showcase.openWins'),
       open: () => ctx.openStation(data.station),
     })

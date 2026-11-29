@@ -110,7 +110,7 @@ export async function createMascots(ctx) {
     info.staticGroup.add(root)
     const scale = source.scale.x
     const rb = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(p.x, 0, p.z))
-    world.createCollider(RAPIER.ColliderDesc.capsule(0.4 * scale, 0.5 * scale).setTranslation(0, 0.9 * scale, 0), rb)
+    world.createCollider(bodyHull(RAPIER, root, root.getObjectByName(`blob_${spec.id}_body`), scale), rb)
     const shadow = blobs.add({ sizeX: 1.9 * scale, sizeZ: 1.9 * scale, alpha: 0.75 })
     blobs.set(shadow, root.position, quat.identity())
     characters.push({
@@ -295,4 +295,26 @@ function dampAngle(from, to, rate, dt) {
   if (delta > Math.PI) delta -= Math.PI * 2
   if (delta < -Math.PI) delta += Math.PI * 2
   return from + delta * (1 - Math.exp(-rate * dt))
+}
+
+
+/**
+ * The mascot's collider (V3): the convex hull of its gumdrop body as drawn,
+ * in the body's own space (it was a capsule 0.3 m too wide and 0.3 m too
+ * tall). Arms and held props stay out of it: they wave.
+ */
+function bodyHull(RAPIER, root, body, scale) {
+  if (!body?.geometry) return RAPIER.ColliderDesc.capsule(0.4 * scale, 0.5 * scale).setTranslation(0, 0.9 * scale, 0)
+  root.updateMatrixWorld(true)
+  const local = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(body.matrixWorld)
+  // Back into the rigid body's frame: the root's scale and turn, no translation.
+  const toBody = new THREE.Matrix4().compose(new THREE.Vector3(), root.quaternion, root.scale).multiply(local)
+  const pos = body.geometry.attributes.position
+  const points = new Float32Array(pos.count * 3)
+  const v = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(toBody)
+    points.set([v.x, v.y, v.z], i * 3)
+  }
+  return RAPIER.ColliderDesc.convexHull(points) ?? RAPIER.ColliderDesc.capsule(0.4 * scale, 0.5 * scale).setTranslation(0, 0.9 * scale, 0)
 }

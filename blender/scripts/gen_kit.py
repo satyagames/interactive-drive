@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _common import (  # noqa: E402
-    ROOT, args, collider_cylinder, fresh_scene, material, save, visual,
+    ROOT, args, collider_cylinder, collider_hull, fresh_scene, material, save, visual,
 )
 
 BRAND = '#86BC25'
@@ -53,36 +53,40 @@ def build(coll):
 
     # a: a round crown of three blobs (territories' family).
     root = visual('kit_tree-a', coll, leaf, lambda mb: (
-        trunk(mb, 2.2, 0.24),
-        mb.blob((0, 3.05, 0), 1.45, squash=0.85),
-        mb.blob((0.75, 3.75, 0.35), 0.95, squash=0.9),
-        mb.blob((-0.65, 3.6, -0.45), 0.9, squash=0.9),
+        trunk(mb, 2.5, 0.24),
+        mb.blob((0, 3.35, 0), 1.45, squash=0.85),
+        mb.blob((0.75, 4.05, 0.35), 0.95, squash=0.9),
+        mb.blob((-0.65, 3.9, -0.45), 0.9, squash=0.9),
     ), location=at())
-    collider_cylinder('kit_tree-a_trunk', coll, (0, 1.5, 0), 0.3, 3.0, parent=root)
+    # V3: every crown is lifted clear of the car (the chassis box reaches
+    # 2.04 m): its underside sits at 2.1 m, and instances never scale a tree
+    # shorter than this (gen_district/gen_base pass height >= 1). A crown collider low enough to hit pinned the car under
+    # the canopy (probe), so only the tapered trunk collides, as drawn.
+    collider_hull('kit_tree-a_trunk', coll, lambda mb: mb.cylinder((0, 1.25, 0), 0.24, 2.5, 8, top_radius=0.168), parent=root)
 
     # b: a tall, stacked crown of two blobs (pillars' family).
     root = visual('kit_tree-b', coll, leaf_dark, lambda mb: (
-        trunk(mb, 2.4, 0.24),
-        mb.blob((0, 2.9, 0), 1.6, squash=0.8),
+        trunk(mb, 2.9, 0.24),
+        mb.blob((0, 3.4, 0), 1.6, squash=0.8),
         # Lifted so the two blobs meet at a steep angle: a shallow intersection
         # depth-fights in stripes from the zoomed-out camera (nav test D).
-        mb.blob((0.1, 4.55, -0.05), 1.05, squash=0.95),
+        mb.blob((0.1, 5.05, -0.05), 1.05, squash=0.95),
     ), location=at())
-    collider_cylinder('kit_tree-b_trunk', coll, (0, 1.5, 0), 0.32, 3.0, parent=root)
+    collider_hull('kit_tree-b_trunk', coll, lambda mb: mb.cylinder((0, 1.45, 0), 0.24, 2.9, 8, top_radius=0.168), parent=root)
 
     # c: a lollipop: one tall pill canopy on a slim trunk (HQ, gate, Decade Drive).
     root = visual('kit_tree-c', coll, leaf, lambda mb: (
-        trunk(mb, 1.8, 0.2),
-        mb.blob((0, 3.2, 0), 1.25, squash=1.35, stretch=0.95, segments=18),  # bottom 1.5 m: clears the car's roof (V0 §3)
+        trunk(mb, 2.4, 0.2),
+        mb.blob((0, 3.8, 0), 1.25, squash=1.35, stretch=0.95, segments=18),  # bottom 2.11 m (V3: clear of the car)
     ), location=at())
-    collider_cylinder('kit_tree-c_trunk', coll, (0, 1.2, 0), 0.28, 2.4, parent=root)
+    collider_hull('kit_tree-c_trunk', coll, lambda mb: mb.cylinder((0, 1.2, 0), 0.2, 2.4, 8, top_radius=0.14), parent=root)
 
     root = visual('kit_lamp', coll, metal, lambda mb: (
         mb.cylinder((0, 2.6, 0), 0.09, 5.2, segments=6),
         mb.box((0.35, 5.2, 0), (0.9, 0.18, 0.3)),
     ), location=at())
     visual('kit_lamp_head', coll, lamp_head, lambda mb: mb.box((0.65, 5.05, 0), (0.4, 0.12, 0.26)), parent=root)
-    collider_cylinder('kit_lamp_pole', coll, (0, 2.6, 0), 0.14, 5.2, parent=root)
+    collider_cylinder('kit_lamp_pole', coll, (0, 2.6, 0), 0.09, 5.2, parent=root)
 
     # Collectibles: no colliders -- the runtime treats them as sensors.
     visual('kit_dot', coll, green, lambda mb: mb.cylinder((0, 0, 0), 0.45, 0.16, segments=12, pitch=1.5708), location=at())

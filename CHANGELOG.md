@@ -2,6 +2,36 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V3 — Collider recheck and fixes (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V3. Board, numbers and frames: `docs/pursuit-arena/lookdev/V3/README.md`.
+Rebuilt with `npm run art:build`.
+
+- **`npm run probe:colliders`** (`tools/collider-probe.mjs`, `src/debug/colliderProbe.js`): headless Chrome against a Vite
+  server it starts; landmarks × 4 headings × 3 speeds, ring roads and spokes, arena edge with hops, a drop of every prop
+  type, every station-area edge, plus a fit report. Gates: penetration over 5 cm held > 15 steps or > 12 at rest, stuck
+  (every escape try moves < 1 m in 2 s), prop below the floor or never at rest, arena edge, area edge off by > 6 cm.
+  V2: 130 fails; V3: passes.
+- **Fit gate in `art:validate`** (`blender/scripts/fit_check.py`): visuals in the car's band within 5 cm of a collider,
+  no collider standing clear of its visual, prop colliders following their visual, props not spawning inside each other.
+- **`#debug` → Physics → Show colliders** (zero cost while off) and a quick probe button.
+- **Colliders refitted in the generators**: `_hull` proxies, rotated cylinders, `collider_ring()`; easel, piers, caps,
+  plinths, tower fins added; HQ portal posts and other invisible walls removed; ramps are solid wedges; trunk hulls.
+- **Stuck spots fixed**: HQ portal sunk 0.7 m; HQ "0" opening widened to 4 segments on two round feet; an invisible ramp
+  in the Catalyst bridge gap; tree crowns lifted clear of the car (instances never scaled shorter); fingerpost foot
+  plate; auto-flip levered towards the roof side.
+- **Props**: full-height colliders with a 1 cm inset (was 10 % inside); gear, crayon (now hexagonal), flag, pin, cone,
+  plane fixed; cylinder props as prism hulls; extra angular damping for pins, coins, trophies; exact hull volumes. Red
+  Tape Wall re-laid (rows on the brick height, header bricks): **F7:toolkit passes**.
+- **Exhibits**: Memory Lane frames, newsstand, signpost and star feet collide; mascots use their body hull. Hotspot and
+  reset-pad reach is the drawn fence (footprint test; `hotspotRadius`, `resetPadRadius` removed).
+- **Gates**: probe:colliders passes; probe:feel output identical to V2; nav **68/68**; audio 22/22; content:check,
+  privacy:scan, test:privacy, test:serve, build OK; console clean on all tiers.
+- **Budgets**: worst draw calls unchanged (138 / 136 / 121); one real +1 in the R&R view (Audit's tree batch, see the
+  board); triangles worst 125.2k; GLBs +16 %; first load 9.58 MB (< 10 MB).
+- **Open**: R&R +1 (camera far plane or distance culling), overlapping station areas in 5-station districts (V4),
+  0.42 MB first-load headroom.
+
 ## V2 — Smooth and bevelled models, Blender pass (2026-11-29)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V2. Board, numbers and frames:

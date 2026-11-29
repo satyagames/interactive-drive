@@ -388,21 +388,93 @@ def visual(name, coll, mat, build, location=(0, 0, 0), yaw=0.0, parent=None):
     return mb.to_object(name, coll, mat, location, yaw, parent)
 
 
-def collider_box(name, coll, centre, size, yaw=0.0, pitch=0.0, parent=None):
+def _orient(obj, yaw=0.0, pitch=0.0, roll=0.0):
+    """
+    Game-space rotations on a proxy object: `pitch` about game X, then `roll`
+    about game Z (Blender -Y, hence the sign), then `yaw` about game Y (up).
+    """
+    obj.rotation_euler = (pitch, -roll, yaw)
+
+
+def collider_box(name, coll, centre, size, yaw=0.0, pitch=0.0, parent=None, roll=0.0):
     """A `collision_` box. Centre/size in game space; parented colliders are local to the parent."""
     obj = MeshBuilder().box((0, 0, 0), size).to_object(f'collision_{name}', coll, parent=parent)
     obj.location = g2b(*centre)
-    obj.rotation_euler = (pitch, 0.0, yaw)
+    _orient(obj, yaw, pitch, roll)
     obj.display_type = 'WIRE'
     return obj
 
 
-def collider_cylinder(name, coll, centre, radius, height, parent=None):
+def collider_cylinder(name, coll, centre, radius, height, parent=None, yaw=0.0, pitch=0.0, roll=0.0):
+    """An upright `collision_*_cyl`, or tilted with pitch/roll (a wheel on its edge, a crayon on its side)."""
     obj = MeshBuilder().cylinder((0, 0, 0), radius, height, segments=12).to_object(
         f'collision_{name}_cyl', coll, parent=parent)
     obj.location = g2b(*centre)
+    _orient(obj, yaw, pitch, roll)
     obj.display_type = 'WIRE'
     return obj
+
+
+def collider_hull(name, coll, build, location=(0, 0, 0), yaw=0.0, parent=None):
+    """
+    A `collision_*_hull`: the convex hull of whatever `build(MeshBuilder)`
+    makes, for the odd shapes a box can't follow (the wedge under a ramp, a
+    hexagonal pencil). Keep it convex: the runtime hulls the vertices.
+    """
+    mb = MeshBuilder()
+    build(mb)
+    obj = mb.to_object(f'collision_{name}_hull', coll, location=location, yaw=yaw, parent=parent)
+    obj.display_type = 'WIRE'
+    return obj
+
+
+def ring_pieces(radius, tube, segments, skip=(), sag=0.03):
+    """
+    The boxes that follow a `MeshBuilder.ring` band within `sag` m: yields
+    (angle, chord length) per piece, at least one per ring segment and enough
+    that the straight chord never sits more than `sag` inside the outer edge.
+    """
+    outer = radius + tube / 2
+    # Enough pieces that the chord sags at most `sag` off the outer edge, and
+    # the notch between two pieces at the outer edge, (tube / 2) sin(pi / n),
+    # stays under `sag` too.
+    per = max(1, math.ceil(math.pi / segments / math.acos(max(-1.0, 1 - sag / outer))),
+              math.ceil(math.pi / segments / math.asin(min(1.0, sag / (tube / 2)))))
+    n = segments * per
+    # Measured at the band's middle: neighbours meet there, and a piece at an
+    # opening ends within (tube / 2) sin(pi / n) of the band's own end.
+    chord = 2 * radius * math.sin(math.pi / n)
+    for i in range(segments):
+        if i in skip:
+            continue
+        for k in range(per):
+            yield (i * per + k + 0.5) / n * math.tau, chord
+
+
+def collider_ring(name, coll, centre, radius, tube, thickness, segments=16, vertical=True, yaw=0.0, skip=(),
+                  min_top=0.05):
+    """
+    Tangent `collision_` boxes along a `MeshBuilder.ring` band with the same
+    arguments (V3: one box per old segment left gaps and corners 5-20 cm off
+    the seamless V2 band). Pieces wholly below `min_top` (sunk into the
+    floor) are left out.
+    """
+    c, s = math.cos(yaw), math.sin(yaw)
+    made = 0
+    for a, chord in ring_pieces(radius, tube, segments, skip):
+        if vertical:
+            lx, ly = radius * math.cos(a), radius * math.sin(a)
+            x, y, z = centre[0] + lx * c, centre[1] + ly, centre[2] - lx * s
+            if y + abs(math.sin(a)) * tube / 2 + abs(math.cos(a)) * chord / 2 < min_top:
+                continue
+            collider_box(f'{name}_{made:02d}', coll, (x, y, z), (chord, tube, thickness), yaw=yaw, roll=a + math.pi / 2)
+        else:
+            # horizontal: local (r cos a, r sin a), turned by the object's yaw
+            lx, lz = radius * math.cos(a), radius * math.sin(a)
+            x, z = centre[0] + lx * c + lz * s, centre[2] - lx * s + lz * c
+            collider_box(f'{name}_{made:02d}', coll, (x, centre[1], z), (chord, thickness, tube), yaw=yaw - a - math.pi / 2)
+        made += 1
+    return made
 
 
 def collider_sphere(name, coll, centre, radius, parent=None):
@@ -469,8 +541,10 @@ def collect(kind, index, coll, location):
     return empty(f'collect_{kind}_{index}', coll, 'PLAIN_AXES', (location[0], y, location[2]))
 
 
-def inst(kind, index, coll, location, yaw=0.0, scale=1.0):
-    return empty(f'inst_{kind}_{index}', coll, 'PLAIN_AXES', location, yaw, (scale, scale, scale), props={'type': kind})
+def inst(kind, index, coll, location, yaw=0.0, scale=1.0, height=None):
+    """A kit instance; `height` scales it vertically on its own (Blender Z is game up)."""
+    return empty(f'inst_{kind}_{index}', coll, 'PLAIN_AXES', location, yaw,
+                 (scale, scale, scale if height is None else height), props={'type': kind})
 
 
 # ---- dynamic props -------------------------------------------------------------
@@ -511,11 +585,18 @@ def dyn(kind, index, coll, location, yaw, mat, build_visual, colliders, mass, sf
     for i, spec in enumerate(colliders):
         shape = spec[0]
         if shape == 'box':
-            collider_box(f'{name}_{i}', coll, spec[1], spec[2], parent=root)
+            # ('box', centre, size[, (yaw, pitch)])
+            yaw_, pitch_ = spec[3] if len(spec) > 3 else (0.0, 0.0)
+            collider_box(f'{name}_{i}', coll, spec[1], spec[2], yaw=yaw_, pitch=pitch_, parent=root)
         elif shape == 'cyl':
-            collider_cylinder(f'{name}_{i}', coll, spec[1], spec[2], spec[3], parent=root)
+            # ('cyl', centre, r, h[, (yaw, pitch)])
+            yaw_, pitch_ = spec[4] if len(spec) > 4 else (0.0, 0.0)
+            collider_cylinder(f'{name}_{i}', coll, spec[1], spec[2], spec[3], yaw=yaw_, pitch=pitch_, parent=root)
         elif shape == 'sph':
             collider_sphere(f'{name}_{i}', coll, spec[1], spec[2], parent=root)
+        elif shape == 'hull':
+            # ('hull', build(MeshBuilder)) in the root's local space
+            collider_hull(f'{name}_{i}', coll, spec[1], parent=root)
     return root
 
 

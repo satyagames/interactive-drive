@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import arena_layout as L  # noqa: E402
 from _common import (  # noqa: E402
-    ROOT, Frame, MeshBuilder, area, args, collect, collider_box, collider_cylinder, dyn, empty,
+    ROOT, Frame, MeshBuilder, area, args, collect, collider_box, collider_cylinder, collider_hull, collider_ring,
+    collider_sphere, dyn, empty,
     fresh_scene, inst, load_seed, material, rng, save, sfx, solid_box, solid_cylinder, spawn, trigger, visual,
 )
 
@@ -45,49 +46,68 @@ def prop(coll, kind, index, frame, lx, lz, mat, y=None, yaw=0.0, suffix='', extr
     height = spec['y'] if y is None else y
     return dyn(kind, index, coll, (x, height, z), frame.yaw(yaw), mat, spec['visual'], spec['colliders'],
                spec['mass'], spec['sfx'], spec.get('friction', 0.5), spec.get('restitution', 0.2), suffix,
-               extra_props)
+               {**spec.get('extra', {}), **(extra_props or {})} or None)
+
+
+#: V3: colliders follow the visual. A 1 cm inset per side stays inside the
+#: bevel; the height is kept, so a prop rests on its own base instead of
+#: sinking 5 % of its height into the floor (the old 10 % rule).
+INSET = 0.01
 
 
 def _box_prop(w, h, d, mass, sfx_class, **extra):
-    inner = (w * 0.9, h * 0.9, d * 0.9)
+    inner = (w - 2 * INSET, h, d - 2 * INSET)
     return dict(y=h / 2, visual=lambda mb: mb.box((0, 0, 0), (w, h, d)), colliders=[('box', (0, 0, 0), inner)],
                 mass=mass, sfx=sfx_class, foot=max(w, d), **extra)
 
 
 def _cyl_prop(r, h, mass, sfx_class, segments=10, **extra):
+    # V3: the hull of the drawn prism, not a round cylinder: full-height round
+    # cylinders stacked on each other (Tax coins, PACE tyres) never settled
+    # (Rapier's curved contacts jitter), firing impacts and dust every frame.
     return dict(y=h / 2, visual=lambda mb: mb.cylinder((0, 0, 0), r, h, segments),
-                colliders=[('cyl', (0, 0, 0), r * 0.9, h * 0.9)], mass=mass, sfx=sfx_class, foot=2 * r, **extra)
+                # ...and 3 cm in, 1 cm off each face: stacked edge to edge at full
+                # size they wedged into each other and never settled.
+                colliders=[('hull', lambda mb: mb.cylinder((0, 0, 0), r - 0.03, h - 0.02, segments))], mass=mass, sfx=sfx_class,
+                foot=2 * r, **extra)
 
 
 def _ball_prop(r, mass, sfx_class, **extra):
     return dict(y=r, visual=lambda mb: mb.sphere((0, 0, 0), r, segments=12, rings=8, cap=18),
-                colliders=[('sph', (0, 0, 0), r * 0.92)], mass=mass, sfx=sfx_class, foot=2 * r, **extra)
+                colliders=[('sph', (0, 0, 0), r - INSET)], mass=mass, sfx=sfx_class, foot=2 * r, **extra)
 
 
 PROPS = {
     'cone': dict(y=0.45, visual=lambda mb: (mb.box((0, -0.4, 0), (0.7, 0.1, 0.7)), mb.cylinder((0, 0.05, 0), 0.32, 0.8, 8, top_radius=0.06)),
-                 colliders=[('box', (0, -0.4, 0), (0.62, 0.09, 0.62)), ('cyl', (0, 0.05, 0), 0.22, 0.72)], mass=0.4, sfx='plastic', foot=0.7),
+                 colliders=[('box', (0, -0.4, 0), (0.68, 0.1, 0.68)),
+                            ('hull', lambda mb: mb.cylinder((0, 0.05, 0), 0.32, 0.8, 8, top_radius=0.06))],
+                 mass=0.4, sfx='plastic', foot=0.7),
     'barblock': _box_prop(1.2, 1.2, 1.2, 1.0, 'wood'),
     'binder': _box_prop(0.4, 1.0, 0.8, 0.5, 'paper'),
-    'coin': _cyl_prop(0.6, 0.25, 0.6, 'metal', 14),
+    'coin': _cyl_prop(0.6, 0.25, 0.6, 'metal', 14, extra={'angularDamping': 1.5}),
     'percent': _box_prop(0.9, 1.4, 0.3, 0.6, 'plastic'),
-    'plane': dict(y=0.3, visual=lambda mb: mb.wedge((0, -0.3, 0), 1.4, 1.0, 0.5), colliders=[('box', (0, -0.05, 0), (0.9, 0.4, 1.2))], mass=0.3, sfx='paper', foot=1.4),
+    'plane': dict(y=0.3, visual=lambda mb: mb.wedge((0, -0.3, 0), 1.4, 1.0, 0.5),
+                  colliders=[('hull', lambda mb: mb.wedge((0, -0.3, 0), 1.4, 1.0, 0.5))], mass=0.3, sfx='paper', foot=1.4),
     'bulb': _ball_prop(0.45, 0.6, 'plastic', restitution=0.5),
     'gear': dict(y=0.9, visual=lambda mb: mb.cylinder((0, 0, 0), 0.9, 0.35, 12, pitch=1.5708),
-                 colliders=[('cyl', (0, 0, 0), 0.82, 0.3)], mass=1.5, sfx='metal', foot=1.8),
+                 colliders=[('cyl', (0, 0, 0), 0.89, 0.35, (0.0, 1.5708))], mass=1.5, sfx='metal', foot=1.8),
     'sticky': _box_prop(0.8, 0.8, 0.8, 0.4, 'paper'),
     'tyre': _cyl_prop(0.7, 0.45, 0.8, 'rubber', 12, restitution=0.5),
     'flag': dict(y=1.6, visual=lambda mb: (mb.cylinder((0, 0, 0), 0.07, 3.2, 6), mb.box((0.5, 1.2, 0), (0.9, 0.6, 0.05))),
-                 colliders=[('cyl', (0, 0, 0), 0.07, 2.9)], mass=0.6, sfx='metal', foot=1.0),
+                 colliders=[('cyl', (0, 0, 0), 0.07, 3.2), ('box', (0.5, 1.2, 0), (0.88, 0.58, 0.05))], mass=0.6, sfx='metal', foot=1.0),
     'paintcan': _cyl_prop(0.4, 0.7, 0.6, 'metal', 10),
-    'crayon': dict(y=0.35, visual=lambda mb: mb.cylinder((0, 0, 0), 0.3, 2.4, 6, pitch=1.5708),
-                   colliders=[('cyl', (0, 0, 0), 0.27, 2.2)], mass=0.8, sfx='wood', foot=2.4),
+    # V3: hexagonal like a real crayon (it was round and rolled for minutes),
+    # lying along local Z with its hull following the facets.
+    'crayon': dict(y=0.3, visual=lambda mb: mb.cylinder((0, 0, 0), 0.3, 2.4, 6, pitch=1.5708, facets=True),
+                   colliders=[('hull', lambda mb: mb.cylinder((0, 0, 0), 0.3, 2.4, 6, pitch=1.5708, facets=True))],
+                   mass=0.8, sfx='wood', foot=2.4),
     'frame': _box_prop(1.6, 1.2, 0.15, 0.6, 'wood'),
     'globe': _ball_prop(1.6, 3.0, 'rubber', restitution=0.45),
     'luggage': _box_prop(1.0, 0.8, 0.5, 0.9, 'plastic'),
     'eventcube': _box_prop(1.0, 1.0, 1.0, 0.7, 'plastic'),
     'pin': dict(y=0.9, visual=lambda mb: (mb.cylinder((0, -0.3, 0), 0.32, 1.2, 8, top_radius=0.2), mb.sphere((0, 0.5, 0), 0.3, 8, 6)),
-                colliders=[('cyl', (0, -0.1, 0), 0.28, 1.6)], mass=0.1, sfx='wood', restitution=0.3, foot=0.7),
+                colliders=[('hull', lambda mb: mb.cylinder((0, -0.3, 0), 0.32, 1.2, 8, top_radius=0.2)), ('sph', (0, 0.5, 0), 0.29)],
+                mass=0.1, sfx='wood', restitution=0.3, foot=0.7, extra={'angularDamping': 1.5}),
     'bowlingball': _ball_prop(0.9, 1.0, 'rubber'),
     'jenga': _box_prop(2.4, 0.5, 0.8, 0.6, 'wood'),
     'soccer': _ball_prop(0.8, 0.5, 'rubber', restitution=0.6),
@@ -129,7 +149,7 @@ def letter(coll, char, index, location, yaw, unit, depth, mat, mass):
     key = f'letter-{char}' if unit < 0.55 else f'letter-gold-{char}'
     return dyn(key, index, coll, (location[0], h / 2, location[2]), yaw, mat,
                lambda mb: [mb.box((cx, cy, 0), (bw, bh, depth)) for cx, cy, bw, bh in boxes],
-               [('box', (cx, cy, 0), (bw * 0.92, bh * 0.92, depth * 0.9)) for cx, cy, bw, bh in boxes],
+               [('box', (cx, cy, 0), (bw - 2 * INSET, bh, depth - 2 * INSET)) for cx, cy, bw, bh in boxes],
                mass, 'wood', suffix='')
 
 
@@ -152,7 +172,10 @@ def gateway(coll, ident, frame, radius, tint, label_mat):
             mb.box((0, 2.3, 0), (0.8, 3.8, 0.8)),
             mb.box((0, 4.35, 0), (1.0, 0.3, 1.0)),
         ), location=(x, 0, z), yaw=frame.yaw())
-        collider_box(name, coll, (x, 2.3, z), (0.8, 4.6, 0.8), yaw=frame.yaw())
+        # V3: plinth, shaft and cap, as drawn (was one 0.8 m box inside the plinth).
+        collider_box(f'{name}_plinth', coll, (x, 0.2, z), (1.0, 0.4, 1.0), yaw=frame.yaw())
+        collider_box(name, coll, (x, 2.3, z), (0.8, 3.8, 0.8), yaw=frame.yaw())
+        collider_box(f'{name}_cap', coll, (x, 4.35, z), (1.0, 0.3, 1.0), yaw=frame.yaw())
     x, z = frame.to_world(0, -radius + 1)
     visual(f'landmark_{ident}_lintel', coll, label_mat, lambda mb: mb.box((0, 4.9, 0), (9.2, 0.9, 0.5)),
            location=(x, 0, z), yaw=frame.yaw())
@@ -223,7 +246,11 @@ def trees_around(coll, ident, frame, radius, count, skip_front=60.0, skip_back=0
         lx, lz = rr * math.sin(math.radians(a)), -rr * math.cos(math.radians(a))
         x, z = frame.to_world(lx, lz)
         r.choice(['tree-a', 'tree-b', 'tree-c'])   # kept: the layout's random stream stays as before
-        inst(family, f'{ident}_{placed}', coll, (x, 0, z), r.uniform(0, math.tau), r.uniform(0.8, 1.2))
+        yaw = r.uniform(0, math.tau)
+        s = r.uniform(0.8, 1.2)
+        # V3: trees vary in width as before but never come out shorter than
+        # drawn, so every crown stays clear of the car's roof (gen_kit.py).
+        inst(family, f'{ident}_{placed}', coll, (x, 0, z), yaw, s, height=max(s, 1.0))
         placed += 1
 
 
@@ -265,6 +292,12 @@ def playground(coll, ident, frame, items, side, radius, mat_for, z0):
 
 # ---- landmarks (doc 02 §3.3 / §3.4) ----------------------------------------------------
 
+def lw(x, z, yaw, lx, lz):
+    """A point `(lx, lz)` in an object's local frame (at x, z, turned by yaw) -> game x, z."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    return x + lx * c + lz * s, z - lx * s + lz * c
+
+
 def landmark(coll, ident, frame, tint, radius):
     lx, lz = 0.0, radius * 0.45
     x, z = frame.to_world(lx, lz)
@@ -286,7 +319,8 @@ def landmark(coll, ident, frame, tint, radius):
         visual('landmark_audit_glass', coll, white, lambda mb: (mb.ring((0, 4.2, 0), 2.0, 0.45, segments=16),
                                                               mb.cylinder((0, 1.1, 0), 0.25, 2.2, 8)),
                location=(px, 0, pz), yaw=yaw)
-        collider_cylinder('landmark_audit_glass_handle', coll, (px, 1.1, pz), 0.3, 2.2)
+        collider_cylinder('landmark_audit_glass_handle', coll, (px, 1.1, pz), 0.25, 2.2)
+        collider_ring('landmark_audit_glass', coll, (px, 4.2, pz), 2.0, 0.45, 0.45, segments=16, yaw=yaw)   # V3: dips to 1.98 m
     elif ident == 'tax':   # calculator-key buildings + coin tower
         for i in range(9):
             px, pz = at((i % 3 - 1) * 3.2, (i // 3) * 3.2 - 2)
@@ -294,13 +328,15 @@ def landmark(coll, ident, frame, tint, radius):
         px, pz = at(7.0, 1.0)
         visual('landmark_tax_coins', coll, gold, lambda mb: [mb.cylinder((0, 0.6 + k * 1.2, 0), 1.6 - k * 0.12, 1.1, 16) for k in range(6)],
                location=(px, 0, pz))
-        collider_cylinder('landmark_tax_coins', coll, (px, 3.6, pz), 1.6, 7.2)
+        for k in range(6):   # V3: one per coin (one 1.6 m cylinder was 0.6 m wide of the top coins)
+            collider_cylinder(f'landmark_tax_coins_{k}', coll, (px, 0.6 + k * 1.2, pz), 1.6 - k * 0.12, 1.1)
     elif ident == 'consulting':   # interlocking gears + a flowchart bridge you drive over
         for i, dx in enumerate((-3.0, 2.2)):
             px, pz = at(dx, 3.5)
             visual(f'landmark_consulting_gear_{i}', coll, main if i else accent,
                    lambda mb, r=3.2 - i * 0.8: mb.ring((0, r + 0.2, 0), r, 0.9, segments=12, thickness=0.8), location=(px, 0, pz), yaw=yaw)
-            collider_box(f'landmark_consulting_gear_{i}', coll, (px, 3.0 - i * 0.8, pz), (6.4 - i * 1.6, 6.0 - i * 1.6, 0.8), yaw=yaw)
+            r = 3.2 - i * 0.8   # V3: follow the band, hole left open (was one box over the hole)
+            collider_ring(f'landmark_consulting_gear_{i}', coll, (px, r + 0.2, pz), r, 0.9, 0.8, segments=12, yaw=yaw)
         # Along the back edge, so it never crosses the playground or pods.
         bridge(coll, 'landmark_consulting_bridge', frame, (0.0, radius + 2.5), white, deck=1.6, deck_len=6.0)
     elif ident == 'pace':   # mini oval track + pace-car tower + chequered flags
@@ -323,23 +359,33 @@ def landmark(coll, ident, frame, tint, radius):
                lambda mb: mb.cylinder((0, 13.2, 0), 1.3, 2.0, 6, top_radius=0.32, facets=True), location=(px, 0, pz))
         visual('landmark_studio_pencil_lead', coll, material('dark'),
                lambda mb: mb.cylinder((0, 14.55, 0), 0.32, 0.7, 6, top_radius=0.03, facets=True), location=(px, 0, pz))
-        collider_cylinder('landmark_studio_pencil', coll, (px, 6.0, pz), 1.3, 12.0)
+        # V3: eraser, ferrule, the hexagonal body and the sharpened tip, as drawn.
+        collider_cylinder('landmark_studio_pencil_eraser', coll, (px, 0.35, pz), 1.25, 0.7)
+        collider_cylinder('landmark_studio_pencil_ferrule', coll, (px, 1.05, pz), 1.36, 0.7)
+        collider_hull('landmark_studio_pencil', coll, lambda mb: mb.cylinder((0, 6.8, 0), 1.3, 10.8, 6, facets=True), location=(px, 0, pz))
+        collider_hull('landmark_studio_pencil_wood', coll, lambda mb: mb.cylinder((0, 13.2, 0), 1.3, 2.0, 6, top_radius=0.32, facets=True),
+                      location=(px, 0, pz))
         sx, sz = at(4.0, 2.5)
         swatches = ('#E86A5C', '#E3B505', '#86BC25', '#00A3E0', '#7F5BA6')
         for i, colour in enumerate(swatches):
             visual(f'landmark_studio_swatch_{i}', coll, material('ivory', colour),
                    lambda mb, k=i: mb.box((0, 3.0, 0), (1.0, 6.0, 0.2), yaw=-0.5 + k * 0.25), location=(sx, 0, sz), yaw=yaw)
-        collider_box('landmark_studio_swatches', coll, (sx, 3.0, sz), (3.0, 6.0, 1.4), yaw=yaw)
+        for i in range(len(swatches)):   # V3: one per swatch (was one 3 x 1.4 m box round the fan)
+            collider_box(f'landmark_studio_swatch_{i}', coll, (sx, 3.0, sz), (1.0, 6.0, 0.2), yaw=yaw - 0.5 + i * 0.25)
         ex, ez = at(0.5, -2.5)
         visual('landmark_studio_easel', coll, white, lambda mb: (mb.box((0, 2.0, 0), (2.4, 1.8, 0.15)), mb.box((0, 1.0, 0.4), (0.15, 2.0, 0.15))),
                location=(ex, 0, ez), yaw=yaw)
+        collider_box('landmark_studio_easel', coll, (ex, 2.0, ez), (2.4, 1.8, 0.15), yaw=yaw)   # V3: had none
+        lx_, lz_ = lw(ex, ez, yaw, 0, 0.4)
+        collider_box('landmark_studio_easel_leg', coll, (lx_, 1.0, lz_), (0.15, 2.0, 0.15), yaw=yaw)
     elif ident == 'catalyst':   # arched bridge with a gap + globe + twin clocks
         bridge(coll, 'landmark_catalyst_bridge', frame, (0.0, radius + 2.5), white, deck=2.2, deck_len=6.0, gap=4.0, drop=0.7)
         gx, gz = at(-6.5, 3.5)
         visual('landmark_catalyst_globe', coll, main, lambda mb: (mb.sphere((0, 3.2, 0), 2.4, 14, 8),
                                                                    mb.ring((0, 3.2, 0), 3.0, 0.15, segments=16, thickness=0.15)),
                location=(gx, 0, gz), yaw=yaw)
-        collider_cylinder('landmark_catalyst_globe', coll, (gx, 2.6, gz), 2.4, 5.2)
+        collider_sphere('landmark_catalyst_globe', coll, (gx, 3.2, gz), 2.4)   # V3: was a 2.4 m cylinder to the floor
+        collider_ring('landmark_catalyst_globe_band', coll, (gx, 3.2, gz), 3.0, 0.15, 0.15, segments=16, yaw=yaw)
         for i, dx in enumerate((5.5, 8.0)):
             cx, cz = at(dx, 4.0)
             solid_box(f'landmark_catalyst_clock_{i}', coll, accent, (cx, 0, cz), (1.8, 4.2, 1.0), yaw=yaw)
@@ -349,7 +395,7 @@ def landmark(coll, ident, frame, tint, radius):
         px, pz = at(0, 0)
         visual('landmark_innovation_dome', coll, material('glass'),
                lambda mb: mb.sphere((0, 0, 0), 7.0, 18, 10), location=(px, 0, pz))
-        collider_cylinder('landmark_innovation_dome', coll, (px, 2.5, pz), 6.3, 5.0)
+        collider_sphere('landmark_innovation_dome', coll, (px, 0, pz), 7.0)   # V3: the dome itself (was a 6.3 m cylinder)
         for i in range(2):
             # anim_: kept out of the static merge and spun by the runtime.
             ring = visual(f'anim_innovation_ring_{i}', coll, white,
@@ -365,30 +411,32 @@ def landmark(coll, ident, frame, tint, radius):
         visual('landmark_rnr_stadium', coll, accent,
                lambda mb: mb.ring((0, 1.0, 0), 6.0, 1.2, segments=24, thickness=2.0, vertical=False, skip=entrance),
                location=(px, 0, pz), yaw=yaw)
-        for i in range(24):
-            if i in entrance:
-                continue
-            a = (i + 0.5) / 24 * math.tau
-            ox, oz = 6.0 * math.cos(a), 6.0 * math.sin(a)
-            wx, wz = frame.to_world(lx + ox, lz + 2.0 + oz)
-            collider_box(f'landmark_rnr_stadium_{i:02d}', coll, (wx, 1.0, wz), (1.7, 2.0, 1.2), yaw=yaw - a - math.pi / 2)
+        collider_ring('landmark_rnr_stadium', coll, (px, 1.0, pz), 6.0, 1.2, 2.0, segments=24, vertical=False, yaw=yaw, skip=entrance)
         visual('landmark_rnr_trophy', coll, gold, lambda mb: (mb.cylinder((0, 0.6, 0), 1.6, 1.2, 12),
                                                                 mb.cylinder((0, 2.4, 0), 0.4, 2.4, 8),
                                                                 mb.cylinder((0, 5.0, 0), 1.0, 2.8, 12, top_radius=2.2),
                                                                 mb.ring((0, 5.2, 0), 1.0, 0.25, segments=10, yaw=0.0)),
                location=(px, 0, pz))
-        collider_cylinder('landmark_rnr_trophy', coll, (px, 3.2, pz), 1.6, 6.4)
+        # V3: base, stem and cup (one 1.6 m cylinder was a 1.2 m invisible wall round the stem).
+        collider_cylinder('landmark_rnr_trophy_base', coll, (px, 0.6, pz), 1.6, 1.2)
+        collider_cylinder('landmark_rnr_trophy_stem', coll, (px, 2.4, pz), 0.4, 2.4)
+        collider_hull('landmark_rnr_trophy', coll, lambda mb: mb.cylinder((0, 5.0, 0), 1.0, 2.8, 12, top_radius=2.2), location=(px, 0, pz))
     elif ident == 'lnd':   # open-book amphitheatre + graduation-cap pavilion
         bx, bz = at(0, 1.0)
         visual('landmark_lnd_book', coll, white, lambda mb: (mb.box((-3.2, 1.6, 0), (6.2, 0.4, 8.0), yaw=0.0, pitch=0.0),
                                                               mb.box((3.2, 1.6, 0), (6.2, 0.4, 8.0))),
                location=(bx, 0, bz), yaw=yaw)
         visual('landmark_lnd_spine', coll, main, lambda mb: mb.box((0, 0.8, 0), (0.6, 1.6, 8.0)), location=(bx, 0, bz), yaw=yaw)
-        collider_box('landmark_lnd_book', coll, (bx, 0.9, bz), (12.8, 1.8, 8.0), yaw=yaw)
+        # V3: the two pages and the spine (one 12.8 x 1.8 m block filled the space under the pages).
+        for k, dx in enumerate((-3.2, 3.2)):
+            qx, qz = lw(bx, bz, yaw, dx, 0)
+            collider_box(f'landmark_lnd_book_page_{k}', coll, (qx, 1.6, qz), (6.2, 0.4, 8.0), yaw=yaw)
+        collider_box('landmark_lnd_spine', coll, (bx, 0.8, bz), (0.6, 1.6, 8.0), yaw=yaw)
         cx, cz = at(-8.0, -1.0)
         solid_box('landmark_lnd_pavilion', coll, accent, (cx, 0, cz), (3.0, 3.0, 3.0), yaw=yaw)
         visual('landmark_lnd_cap', coll, material('dark'), lambda mb: mb.box((0, 3.3, 0), (4.6, 0.3, 4.6), yaw=0.785),
                location=(cx, 0, cz), yaw=yaw)
+        collider_box('landmark_lnd_cap', coll, (cx, 3.3, cz), (4.6, 0.3, 4.6), yaw=yaw + 0.785)
     elif ident == 'toolkit':   # giant toolbox building, lid open
         px, pz = at(0, 1.0)
         solid_box('landmark_toolkit_box', coll, material('red-tape'), (px, 0, pz), (12.0, 5.0, 6.0), yaw=yaw)
@@ -407,7 +455,7 @@ def landmark(coll, ident, frame, tint, radius):
         collider_cylinder('landmark_culture_bandstand', coll, (px, 0.4, pz), 5.0, 0.8)
         for k in range(8):
             a = k / 8 * math.tau
-            collider_cylinder(f'landmark_culture_post_{k}', coll, (px + 4.2 * math.cos(a), 2.6, pz + 4.2 * math.sin(a)), 0.2, 3.6)
+            collider_cylinder(f'landmark_culture_post_{k}', coll, (px + 4.2 * math.cos(a), 2.6, pz + 4.2 * math.sin(a)), 0.18, 3.6)
         for k in range(6):
             sx, sz = at(-9.0 + k * 3.6, 6.8)
             solid_cylinder(f'landmark_culture_lightpole_{k}', coll, material('dark'), (sx, 0, sz), 0.1, 4.2, 6)
@@ -436,6 +484,15 @@ def bridge(coll, name, frame, local_centre, mat, deck, deck_len, gap=0.0, drop=0
         solid_box(f'{name}_{label}', coll, mat, (x, h - 0.4, z), (length, 0.4, width), yaw=frame.yaw())
         visual(f'{name}_{label}_pier', coll, material('stone'),
                lambda mb, hh=h: mb.box((0, (hh - 0.4) / 2, 0), (0.8, hh - 0.4, width * 0.8)), location=(x, 0, z), yaw=frame.yaw())
+        collider_box(f'{name}_{label}_pier', coll, (x, (h - 0.4) / 2, z), (0.8, h - 0.4, width * 0.8), yaw=frame.yaw())   # V3: had none
+    if gap > 0:
+        # V3: an invisible ramp in the gap, from the floor at the near deck
+        # up to the far deck. Too slow for the jump, the car used to drop
+        # into a 4 m slot it could neither leave nor turn in (it is 3.25 m
+        # long): the probe's stuck spot. Now it drives on up and out.
+        x, z = frame.to_world(lx, lz)
+        collider_hull(f'{name}_invisible_gap_ramp', coll, lambda mb: mb.wedge((0, 0, 0), gap, width, far_h),
+                      location=(x, 0, z), yaw=frame.yaw(-math.pi / 2))
     for side, (end, h) in zip(('in', 'out'), ends):
         ramp_len = h / math.tan(slope)
         direction = -1 if side == 'in' else 1
@@ -445,8 +502,10 @@ def bridge(coll, name, frame, local_centre, mat, deck, deck_len, gap=0.0, drop=0
         ramp_yaw = frame.yaw(-math.pi / 2 if side == 'in' else math.pi / 2)
         visual(f'{name}_ramp_{side}', coll, mat, lambda mb, hh=h, ll=ramp_len: mb.wedge((0, 0, 0), ll, width, hh),
                location=(x, 0, z), yaw=ramp_yaw)
-        collider_box(f'{name}_ramp_{side}', coll, (x, h / 2 - 0.2, z), (width, 0.4, math.hypot(ramp_len, h)),
-                     yaw=ramp_yaw, pitch=math.atan2(h, ramp_len))
+        # V3: the whole wedge (a thin tilted slab let the car wedge under its
+        # high end and against its open sides: V0's stuck spots).
+        collider_hull(f'{name}_ramp_{side}', coll, lambda mb, hh=h, ll=ramp_len: mb.wedge((0, 0, 0), ll, width, hh),
+                      location=(x, 0, z), yaw=ramp_yaw)
 
 
 # ---- per-district specs ------------------------------------------------------------------
@@ -593,13 +652,23 @@ def jenga(coll, frame, origin, mat):
 
 
 def red_tape_wall(coll, frame, origin, mat):
-    """Red Tape Wall: 6 x 4 bricks, staggered, across the approach."""
+    """
+    Red Tape Wall: four staggered courses across the approach. V3: each course
+    rests on the one below (rows 0.6 m apart, the brick's height) and the
+    stagger ends in a header brick turned across the wall, so no brick
+    overhangs its support. The old layout (0.61 m rows, end bricks 6 cm past
+    the brick below) slumped once woken and threw a brick off (nav test
+    F7:toolkit).
+    """
     ox, oz = origin
     index = 0
     for row in range(4):
-        for k in range(6):
-            offset = 0.6 if row % 2 else 0.0
-            prop(coll, 'brick', index, frame, ox + (k - 2.5) * 1.22 + offset, oz, mat, y=0.3 + row * 0.61, suffix='toolkit_')
+        if row % 2 == 0:
+            spots = [((k - 2.5) * 1.2, 0.0) for k in range(6)]
+        else:
+            spots = [((k - 2.0) * 1.2, 0.0) for k in range(5)] + [(-3.3, math.pi / 2), (3.3, math.pi / 2)]
+        for dx, turn in spots:
+            prop(coll, 'brick', index, frame, ox + dx, oz, mat, y=0.3 + row * 0.6, yaw=turn, suffix='toolkit_')
             index += 1
 
 
@@ -635,6 +704,13 @@ def build_hq(coll, info):
     visual('landmark_hq_beacon', coll, green, lambda mb: mb.sphere((0, 28.6, 0), 1.3, 18, 10), location=(0, 0, -4.0))
     collider_cylinder('landmark_hq_tower_base', coll, (0, 5.0, -4.0), 6.0, 10.0)
     collider_cylinder('landmark_hq_tower_mid', coll, (0, 14.5, -4.0), 4.6, 9.0)
+    collider_cylinder('landmark_hq_tower_top', coll, (0, 22.5, -4.0), 3.2, 7.0)
+    # V3: the white base band and the fins stand proud of the glass.
+    collider_cylinder('landmark_hq_tower_bands', coll, (0, 0.3, -4.0), 6.6, 0.6)
+    collider_cylinder('landmark_hq_tower_bands_1', coll, (0, 10.1, -4.0), 6.3, 0.4)
+    for k in range(8):
+        a = (k + 0.5) / 8 * math.tau
+        collider_box(f'landmark_hq_tower_fin_{k}', coll, (6.05 * math.cos(a), 5.2, -4.0 + 6.05 * math.sin(a)), (0.35, 9.4, 0.7), yaw=-a)
 
     # Leadership Balcony (raised, off the tower) + "Our COE at a glance" kiosk.
     solid_box('pod_hq_leadership', coll, white, (-9.6, 0, -4.0), (3.4, 3.2, 3.0))
@@ -646,12 +722,16 @@ def build_hq(coll, info):
 
     # Submission Portal: a green ring on the south approach (the Dash finish).
     # anim_: the portal's ring turns slowly about its own axis (doc 02 §3.2).
+    # V3: set 0.7 m into the plaza so its lower band is under the floor and
+    # the car drives through the ring on its colliders (it used to cross a
+    # band with no collider, between two invisible side posts).
+    portal_y = 2.9
     portal = visual('anim_hq_portal', coll, green, lambda mb: mb.ring((0, 0, 0), 3.4, 0.6, segments=16, thickness=0.8),
-                    location=(0, 3.6, 13.0))
+                    location=(0, portal_y, 13.0))
     portal['spin'] = 0.6
     portal['axis'] = 'z'
-    for k, x in enumerate((-3.6, 3.6)):
-        collider_box(f'landmark_hq_portal_{k}', coll, (x, 2.0, 13.0), (0.7, 4.0, 0.8))
+    # The ring spins about its own axis, so fixed pieces along the band stay true.
+    collider_ring('landmark_hq_portal', coll, (0, portal_y, 13.0), 3.4, 0.6, 0.8, segments=16)
     area('hq_submission_portal', coll, (0, 0, 13.0), (2.6, 2.0, 1.6))
 
     # The "10" monument: a "1" and a "0" arch you drive through (ring with
@@ -666,24 +746,35 @@ def build_hq(coll, info):
     ), location=(-14.0, 0, 6.0), yaw=math.radians(38))
     visual('landmark_hq_one_plinth', coll, white, lambda mb: mb.box((0, 0.25, 0), (3.4, 0.5, 2.4)),
            location=(-14.0, 0, 6.0), yaw=math.radians(38))
-    collider_box('landmark_hq_one', coll, (-14.0, 3.5, 6.0), (1.6, 7.0, 1.6), yaw=math.radians(38))
+    one_yaw = math.radians(38)
+    collider_box('landmark_hq_one', coll, (-14.0, 3.75, 6.0), (1.6, 6.5, 1.6), yaw=one_yaw)
+    collider_box('landmark_hq_one_plinth', coll, (-14.0, 0.25, 6.0), (3.4, 0.5, 2.4), yaw=one_yaw)   # V3: had none
+    fx_, fz_ = lw(-14.0, 6.0, one_yaw, -1.35, 0)
+    collider_box('landmark_hq_one_flag', coll, (fx_, 6.35, fz_), (1.1, 0.9, 1.6), yaw=one_yaw)
     zero_segments = 16
     zero_r = 3.4
-    open_bottom = {11, 12}   # segment i sits at (i + 0.5) / 16 of a turn from +X; 11 and 12 are lowest
+    # Segment i sits at (i + 0.5) / 16 of a turn from +X; 11 and 12 are lowest.
+    # V3: four open, not two. The ring stands at 38 deg, so a car crossing it
+    # on the grid meets the opening at an angle and needs about 3 m of it; with
+    # two it wedged between the legs (probe, 270 deg at 8 m/s).
+    open_bottom = {10, 11, 12, 13}
 
     def zero(mb):
         mb.ring((0, zero_r + 0.4, 0), zero_r, 0.7, segments=zero_segments, thickness=1.2, skip=open_bottom)
     visual('landmark_hq_zero', coll, green, zero, location=(-9.0, 0, 9.0), yaw=math.radians(38))
-    for i in range(zero_segments):
-        if i in open_bottom:
-            continue
-        a = (i + 0.5) / zero_segments * math.tau
-        lx, ly = zero_r * math.cos(a), zero_r * math.sin(a) + zero_r + 0.4
-        if ly < 0.9:
-            continue
-        c, s = math.cos(math.radians(38)), math.sin(math.radians(38))
-        collider_box(f'landmark_hq_zero_{i:02d}', coll, (-9.0 + lx * c, ly, 9.0 - lx * s), (1.4, 0.7, 1.2),
-                     yaw=math.radians(38))
+    # V3: tangent pieces along the band down to the open legs (the old boxes
+    # were never turned to the tangent and stopped 0.9 m up).
+    collider_ring('landmark_hq_zero', coll, (-9.0, zero_r + 0.4, 9.0), zero_r, 0.7, 1.2, segments=zero_segments,
+                  yaw=math.radians(38), skip=open_bottom)
+    # V3: the two legs of the opening ended in mid-air (0.3-1.0 m up), and the
+    # car wedged against their ends (probe). Each now stands on a foot.
+    zc, zs = math.cos(math.radians(38)), math.sin(math.radians(38))
+    for k, a in enumerate((min(open_bottom), max(open_bottom) + 1)):
+        ang = a / zero_segments * math.tau
+        lx = zero_r * math.cos(ang)
+        top = zero_r + 0.4 + zero_r * math.sin(ang) + 0.2
+        # Round, so a car meeting one at an angle slides off it rather than lodging.
+        solid_cylinder(f'landmark_hq_zero_foot_{k}', coll, green, (-9.0 + lx * zc, 0, 9.0 - lx * zs), 0.45, top, 16)
     trigger('loop_zero', coll, (-9.0, 0, 9.0), (1.0, 2.5, 1.2), yaw=math.radians(38))
     collect('shuriken', 'hq_zero', coll, (-9.0, 4.2, 9.0))
 

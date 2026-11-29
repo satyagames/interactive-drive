@@ -110,8 +110,9 @@ export function createMemoryLane(ctx) {
       const p = frame.toWorld(lx, lz)
       // Facing the plaza centre.
       const yaw = frame.yaw((-a * 180) / Math.PI)
-      b.box('ivory', '#FFFFFF', [p.x, y, p.z], [size + 0.14, size + 0.14, 0.1], yaw)
-      b.box('ivory', colour, [p.x, L.lift / 2, p.z], [0.12, L.lift, 0.12], yaw)
+      // V3: the frame and its post collide (the car used to drive through them).
+      b.box('ivory', '#FFFFFF', [p.x, y, p.z], [size + 0.14, size + 0.14, 0.1], yaw, { collide: true })
+      b.box('ivory', colour, [p.x, L.lift / 2, p.z], [0.12, L.lift, 0.12], yaw, { collide: true })
       for (const face of [0, 1]) {
         const fy = yaw + face * Math.PI
         const n = { x: Math.sin(fy), z: Math.cos(fy) }

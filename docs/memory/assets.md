@@ -75,3 +75,17 @@ hero), pod 1.2k, prop 300, letter 400, tree 320, cart 4k, mascot 1.5k.
 - At export, `export_arena.py` moves the tint into COLOR_0 (linear, multiplied into any painted colour) and renames the material to `mc_<matcap>`. Every rendered mesh gets COLOR_0, white when untinted.
 - At runtime, one material per matcap × bake × effect profile serves all tints, so `mergeStatics` draws one mesh per matcap per district (plus the LOD sets).
 - The cart and mascots export themselves and still use tinted material names, which `parseMatcapMaterialName` reads as before.
+
+## Colliders (V3)
+Every `collision_` proxy is generated with its visual (`blender/scripts/gen_*.py`); `art:validate` checks the fit
+(`fit_check.py`). Shapes: box, `_cyl` (any rotation), `_sph`, `_hull`; rings via `collider_ring()`. Invisible on
+purpose: `collision_*_invisible_*` (the Catalyst gap ramp) and the 48 boundary walls. No collider on purpose: the hedge
+berm, floor paint, collectibles, Champions posts (pickups), R&R trays (drive-in).
+
+| | V2 | V3 |
+|---|---:|---:|
+| All GLBs | 2,200,900 B | 2,557,384 B (+16 %, proxies) |
+| Core GLBs (first load) | 1,538,640 B | 1,812,616 B |
+| AO bakes | 2,170,129 B | 2,178,634 B |
+| First load, production build | — | 9.58 MB decoded |
+| Triangles authored | 87,310 | 88,118 |

@@ -240,10 +240,24 @@ export function createArcadePhysics({ world, RAPIER, position, rotation }) {
     flipTimer += dt
     if (flipTimer < a.flipDelay) return
 
+    // The kick goes in on the side the roof faces (the car's up, flattened
+    // onto the floor), so it always rolls the car back over. V3: it used to
+    // be levered along world +X, which can't roll a car lying along X (the
+    // collider probe found it stuck on its side twice).
+    let lx = up.x
+    let lz = up.z
+    const lh = Math.hypot(lx, lz)
+    if (lh > 0.2) {
+      lx /= lh
+      lz /= lh
+    } else {
+      lx = 1
+      lz = 0
+    }
     scratch.set(0, a.flipImpulse * s, 0)
     body.applyImpulseAtPoint(
       scratch,
-      { x: translation.x + a.flipLever * s, y: translation.y, z: translation.z },
+      { x: translation.x + lx * a.flipLever * s, y: translation.y, z: translation.z + lz * a.flipLever * s },
       true,
     )
     flipTimer = 0

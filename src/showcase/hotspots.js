@@ -1,4 +1,4 @@
-import { settings } from '../config.js'
+import { rebuild, settings } from '../config.js'
 import { t } from '../content/ui.js'
 
 /**
@@ -16,7 +16,13 @@ import { t } from '../content/ui.js'
  * A hotspot that does something other than open a card gives `action(item)`:
  * the words after "Press Enter to" (the reset pads: "rebuild the wall").
  *
- * `near(position, radius)` is the test for a single point.
+ * Reach is the drawn fence (doc 16 V3): a hotspot is live while the car's
+ * footprint touches its anchor square, the same square `areaMarkers` draws.
+ * A test only names the candidate (`score`, `item`) within
+ * `settings.showcase.hotspotSearch`; `inReach()` decides.
+ *
+ * `near(position, size)` is the test for a single point, with a fence `size`
+ * m square (default `settings.areas.fence.hotspotSize`).
  */
 const MARKER = 'hotspot'
 
@@ -65,7 +71,7 @@ export function createHotspots({ announce, markers = null }) {
       if (!blocked) {
         for (const spot of spots) {
           const hit = spot.test(car)
-          if (hit && hit.score < bestScore) {
+          if (hit && hit.score < bestScore && inReach(car, spot.anchor?.(hit.item) ?? spot.test.anchor)) {
             best = spot
             bestItem = hit.item
             bestScore = hit.score
@@ -91,12 +97,41 @@ export function createHotspots({ announce, markers = null }) {
   }
 }
 
-/** Hotspot test for one point on the floor. */
-export function near(position, radius) {
+/** Hotspot test for one point on the floor, with a fence `size` m square. */
+export function near(position, size = settings.areas.fence.hotspotSize) {
   const test = (car) => {
     const d = Math.hypot(car.position.x - position.x, car.position.z - position.z)
-    return d <= radius ? { score: d, item: 0 } : null
+    return d <= settings.showcase.hotspotSearch ? { score: d, item: 0 } : null
   }
-  test.anchor = { x: position.x, z: position.z }
+  test.anchor = { x: position.x, z: position.z, size }
   return test
 }
+
+/**
+ * Does the car's footprint (its chassis box seen from above) touch the
+ * anchor's square? A separating-axis test of two rectangles on the floor.
+ */
+export function inReach(car, anchor) {
+  if (!anchor) return false
+  const s = rebuild.worldScale
+  const hw = (rebuild.arcade.chassis.width * s) / 2
+  const hl = (rebuild.arcade.chassis.depth * s) / 2
+  const half = (anchor.size ?? settings.areas.fence.hotspotSize) / 2
+  const q = car.quaternion
+  // The car's heading on the floor (local -Z forward), then its right.
+  const fx = -2 * (q.x * q.z + q.w * q.y)
+  const fz = -(1 - 2 * (q.x * q.x + q.y * q.y))
+  const fl = Math.hypot(fx, fz) || 1
+  const car2 = { c: [car.position.x, car.position.z], u: [[fx / fl, fz / fl], [-fz / fl, fx / fl]], h: [hl, hw] }
+  const yaw = anchor.yaw ?? 0
+  const sq = { c: [anchor.x, anchor.z], u: [[Math.cos(yaw), -Math.sin(yaw)], [Math.sin(yaw), Math.cos(yaw)]], h: [half, half] }
+  const d = [car2.c[0] - sq.c[0], car2.c[1] - sq.c[1]]
+  for (const axis of [...car2.u, ...sq.u]) {
+    const ra = car2.h[0] * Math.abs(dot(car2.u[0], axis)) + car2.h[1] * Math.abs(dot(car2.u[1], axis))
+    const rb = sq.h[0] * Math.abs(dot(sq.u[0], axis)) + sq.h[1] * Math.abs(dot(sq.u[1], axis))
+    if (Math.abs(dot(d, axis)) > ra + rb) return false
+  }
+  return true
+}
+
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1]

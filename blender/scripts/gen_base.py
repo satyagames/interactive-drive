@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import arena_layout as L  # noqa: E402
 from _common import (  # noqa: E402
-    ROOT, MeshBuilder, args, collect, collider_box, dyn, fresh_scene, inst, load_seed,
+    ROOT, MeshBuilder, args, collect, collider_box, collider_hull, dyn, fresh_scene, inst, load_seed,
     material, polar, rng, save, sfx, visual,
 )
 
@@ -82,17 +82,21 @@ def build(coll, seed):
         # Clockwise travel round the loop: the ramp faces along the tangent.
         yaw = math.radians(-angle) - math.pi / 2
         visual(f'ramp_{i}', coll, ramp, lambda mb: mb.wedge((0, 0, 0), L.RAMP_LENGTH, 4.0, height), location=(x, 0, z), yaw=yaw)
-        # A thin box tilted to the wedge's slope; its low edge sinks into the ground.
-        c, s = math.cos(yaw), math.sin(yaw)
-        collider_box(f'ramp_{i}', coll, (x, height / 2 - 0.15 * math.cos(pitch), z), (4.0, 0.3, L.RAMP_LENGTH / math.cos(pitch)),
-                     yaw=yaw, pitch=pitch)
+        # V3: the whole wedge, so its sides and high end are solid (a thin
+        # tilted slab left the car room to wedge under the lip).
+        collider_hull(f'ramp_{i}', coll, lambda mb: mb.wedge((0, 0, 0), L.RAMP_LENGTH, 4.0, height), location=(x, 0, z), yaw=yaw)
 
     # ---- fingerposts at the Deadline Loop junctions (knockable) -----------------------
     for i, angle in enumerate(range(0, 360, 30)):
         x, z = polar(L.DEADLINE_LOOP[0] - 2.2, angle + 6)
         dyn('fingerpost', i, coll, (x, 1.6, z), math.radians(-angle), post,
-            lambda mb: (mb.cylinder((0, 0, 0), 0.09, 3.2, segments=6), mb.box((0.55, 1.2, 0), (1.3, 0.32, 0.08))),
-            [('cyl', (0, 0, 0), 0.08, 2.9), ('box', (0.55, 1.2, 0), (1.15, 0.28, 0.07))],
+            # V3: a foot plate. With its collider now reaching the floor (it
+            # stopped 15 cm short), the bare pole and its arm toppled the
+            # moment anything woke it; the plate keeps the centre of mass
+            # over the base until the car knocks it.
+            lambda mb: (mb.cylinder((0, 0, 0), 0.09, 3.2, segments=6), mb.box((0.55, 1.2, 0), (1.3, 0.32, 0.08)),
+                        mb.box((0, -1.55, 0), (0.6, 0.1, 0.6))),
+            [('cyl', (0, 0, 0), 0.08, 3.2), ('box', (0.55, 1.2, 0), (1.28, 0.3, 0.08)), ('box', (0, -1.55, 0), (0.58, 0.1, 0.58))],
             mass=2.0, sfx_class='wood', suffix='base_')
 
     # ---- trees + lamps --------------------------------------------------------------------
@@ -123,7 +127,10 @@ def build(coll, seed):
         attempts += 1
         x, z = r.uniform(-L.BOUNDARY, L.BOUNDARY), r.uniform(-L.BOUNDARY, L.BOUNDARY)
         if free_spot(x, z):
-            inst(r.choice(['tree-a', 'tree-b', 'tree-c']), trees, coll, (x, 0, z), r.uniform(0, math.tau), r.uniform(0.85, 1.25))
+            kind = r.choice(['tree-a', 'tree-b', 'tree-c'])
+            yaw = r.uniform(0, math.tau)
+            s = r.uniform(0.85, 1.25)
+            inst(kind, trees, coll, (x, 0, z), yaw, s, height=max(s, 1.0))   # never shorter (V3)
             trees += 1
 
     lamps = 0

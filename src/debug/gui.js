@@ -14,7 +14,7 @@ const PRESETS = ['arcade2019', 'sim']
  * Tuned values can be stashed in localStorage so a good feel survives a
  * refresh, and dumped as JSON to paste back into `src/config.js`.
  */
-export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, debugMode, propStress, gameTest, navTest, audioTest, shading }) {
+export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, debugMode, propStress, gameTest, navTest, audioTest, colliderProbe, shading }) {
   const gui = new GUI({ title: 'Tuning', width: Math.min(300, window.innerWidth - 30) })
   // On a phone the panel would cover most of the screen, so start it shut.
   if (window.matchMedia?.('(pointer: coarse)').matches) gui.close()
@@ -288,9 +288,23 @@ export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, 
   vignetteFolder.add(settings.post.vignette, 'offset', 0, 3, 0.01).name('offset')
   vignetteFolder.add(settings.post.vignette, 'darkness', 0, 2, 0.01).name('darkness')
 
+  // ---- physics (doc 16 V3) --------------------------------------------------
+  // Every Rapier collider as a wireframe, in Rapier's debug colours
+  // (src/debug/physicsDebug.js). Nothing is drawn or read back while it is off. `npm run probe:colliders` is the scripted check.
+  const physicsFolder = gui.addFolder('Physics').close()
+  physicsFolder.add(settings.debug, 'showColliders').name('Show colliders')
+  if (import.meta.env.DEV && colliderProbe) {
+    physicsFolder.add({
+      async run() {
+        const report = await colliderProbe({ quick: true })
+        for (const line of report.fails) console.log(line)
+        console.log(report.passed ? 'Collider probe (quick): passed.' : 'Collider probe (quick): failed.', report)
+      },
+    }, 'run').name('Quick collider probe (console)')
+  }
+
   // ---- debug --------------------------------------------------------------
   const debugFolder = gui.addFolder('Debug').close()
-  debugFolder.add(settings.debug, 'showColliders').name('collider wireframes')
   debugFolder.add(settings.debug, 'forceTouchControls').name('force touch pad')
   debugFolder.add(settings.debug, 'showHud').name('speed HUD').onChange((value) => {
     hud.hidden = !value

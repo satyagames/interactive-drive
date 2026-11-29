@@ -203,3 +203,25 @@ Territories use tree-a (round crown), pillars tree-b (stacked), the RFP Gate tre
 mix. Doc 10's hero-silhouette idea, and one instanced batch per district instead of three or four. The layout's
 random stream is unchanged, so tree positions did not move.
 
+## 2026-11-29 — V3: the penetration gate is "held", not "touched"
+A hard hit puts the car up to 0.5 m into what it hits for up to 14 steps, on exact boxes too; Rapier's natural
+frequency (60) and iterations (8) did not shorten it, and driving feel is frozen. So `probe:colliders` fails a depth
+over 5 cm held more than 15 steps, or more than 12 while the car is under 0.5 m/s. Peaks are reported.
+
+## 2026-11-29 — V3: hotspot reach is the drawn fence
+Owner's choice ("reach shrinks to the fence"). Implemented as "the car's footprint touches the fence square",
+because several fences surround solid exhibits (signposts, frames, the newsstand) where the car's centre can't go.
+
+## 2026-11-29 — V3: layout changes made for stuck spots
+HQ portal sunk 0.7 m (the car drives through the ring); HQ "0" opening 4 segments on two round feet; an invisible ramp
+in the Catalyst bridge gap (a slow car could not leave the 4 m slot); tree crowns lifted to 2.1 m with instances never
+scaled shorter (a crown collider pinned the car; no collider let it clip); fingerposts on a foot plate. Each is on
+the V3 board's hand-check list.
+
+## 2026-11-29 — V3: prop colliders follow the visual
+Full height, 1 cm side inset (the old "10 % inside" sank big props and left stack gaps); cylinder props are prism
+hulls 3 cm in, because round full-height cylinders stacked on each other never settled. Masses unchanged.
+
+## 2026-11-29 — V3: one +1 draw call left open
+The R&R view draws Audit's tree batch (122 m away) since the crowns were lifted. Fixing it needs the reference's far
+plane (~128 m) or distance culling: an owner decision, not a collider change.

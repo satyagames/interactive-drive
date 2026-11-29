@@ -82,10 +82,11 @@ export function createNewsstand(ctx) {
     const r = L.radius
     const H = L.height
     const b = createBuilder({ world: ctx.world, RAPIER: ctx.RAPIER, renderAssets: ctx.renderAssets, name: 'innovation:newsstand' })
-    b.cylinder('ivory', '#FFFFFF', [p.x, 0.12, p.z], r + 0.35, 0.24, { segments: 26 })
+    b.cylinder('ivory', '#FFFFFF', [p.x, 0.12, p.z], r + 0.35, 0.24, { segments: 26, collide: true }) // V3: plinth, band and roof collide
     b.cylinder('dark', null, [p.x, H * 0.4, p.z], r, H * 0.8, { segments: n * 2, collide: true })
-    b.cylinder('ivory', colour, [p.x, H * 0.8 + 0.06, p.z], r + 0.25, 0.12, { segments: 26 })
+    b.cylinder('ivory', colour, [p.x, H * 0.8 + 0.06, p.z], r + 0.25, 0.12, { segments: 26, collide: true })
     b.cylinder('ivory', colour, [p.x, H * 0.8 + 0.5, p.z], r + 0.55, 0.9, { segments: 26, top: 0.05 })
+    b.collideCone([p.x, H * 0.8 + 0.5, p.z], r + 0.55, 0.05, 0.9)
     b.cylinder('brand-green', null, [p.x, H + 0.15, p.z], 0.18, 0.3, { segments: 10 })
     for (const mesh of b.finish()) info.staticGroup.add(mesh)
 
@@ -117,7 +118,7 @@ export function createNewsstand(ctx) {
         const dx = car.position.x - centre.x
         const dz = car.position.z - centre.z
         const d = Math.hypot(dx, dz)
-        if (d > r + settings.showcase.hotspotRadius) return null
+        if (d > r + settings.showcase.hotspotSearch) return null
         const step = (Math.PI * 2) / n
         const i = ((Math.round((Math.atan2(dx, dz) - baseYaw) / step) % n) + n) % n
         return { score: d, item: i }

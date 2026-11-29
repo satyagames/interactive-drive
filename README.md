@@ -26,6 +26,7 @@ npm run build      # static output in dist/
 npm run preview    # serve the built dist/ at http://localhost:4173
 npm run serve:dist # same thing, spelled out for anyone just here to demo it
 npm run probe:feel # arcade car vs docs/pursuit-arena/07-feel-targets.md (Node, no browser)
+npm run probe:colliders # headless Chrome: car into every landmark, roads, arena edge, prop drops, area edges (--quick for a smoke run)
 npm run content:check # validate content/*.json against their schemas
 npm run content:exhibits # rebuild the seed's `exhibits` from docs/content-backup/data (after a site re-import)
 npm run test:serve # both offline servers' self-tests, and that they answer identically
@@ -199,6 +200,8 @@ blender/
 tools/
   generate-matcaps.mjs  the colour palette + the matcaps it bakes it into
   feel-probe.mjs        npm run probe:feel -- runs src/debug/feelProbe.js in Node
+  collider-probe.mjs    npm run probe:colliders -- Vite + headless Chrome, runs src/debug/colliderProbe.js
+  lib/cdp.mjs           minimal DevTools-protocol client for the headless probes
   blender.mjs           npm run art:* -- the headless arena pipeline
   content-check.mjs     npm run content:check -- schema + image-path checks
   site-export/          the 2D-site importer (Python) + build-exhibits.mjs (npm run content:exhibits)

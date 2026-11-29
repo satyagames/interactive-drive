@@ -388,6 +388,14 @@ async function bootstrap() {
     })
     : null
 
+  // Collider checks (doc 16 V3, `npm run probe:colliders`): development only.
+  const colliderProbe = import.meta.env.DEV
+    ? async (options) => (await import('./debug/colliderProbe.js')).runColliderProbe({
+      loop, vehicle, world, RAPIER, gameWorld, post, areas,
+      ...options,
+    })
+    : null
+
   // The tuning panel (and any tune saved from it) is a `#debug` tool, as in
   // the reference; visitors get the clean HUD.
   if (debugMode) {
@@ -396,6 +404,7 @@ async function bootstrap() {
       gameTest: () => runGameTest({ game, gameWorld, vehicle, reveal, stationPanel, content, seed: arena, showcase }),
       navTest,
       audioTest,
+      colliderProbe,
       shading,
     })
   }
@@ -559,6 +568,8 @@ async function bootstrap() {
     window.__proto.loop = loop
     window.__proto.navTest = navTest
     window.__proto.audioTest = audioTest
+    window.__proto.colliderProbe = colliderProbe
+    window.__proto.RAPIER = RAPIER
   }
 }
 

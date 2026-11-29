@@ -59,7 +59,7 @@ export function createSignposts(ctx) {
       const tiers = 2
       const height = 2.0 + tiers * 0.42 + 0.9
       b.cylinder('ivory', '#FFFFFF', [p.x, height / 2, p.z], 0.11, height, { segments: 10, collide: true })
-      b.cylinder('ivory', colour, [p.x, 0.1, p.z], 0.5, 0.2, { segments: 14 })
+      b.cylinder('ivory', colour, [p.x, 0.1, p.z], 0.5, 0.2, { segments: 14, collide: true }) // V3: the foot collides
       // The cap sign: the group's name, facing the camera, both faces.
       const cap = atlas.add(700, 120, (g, w, h) => drawPlate(g, w, h, { title: group.title, bg: '#1A1A1A', fg: '#FFFFFF', accent: '#86BC25' }))
       for (const face of [0, 1]) {
@@ -101,7 +101,7 @@ export function createSignposts(ctx) {
           const dx = car.position.x - pole.centre.x
           const dz = car.position.z - pole.centre.z
           const d = Math.hypot(dx, dz)
-          if (d > settings.showcase.hotspotRadius || (best && d >= best.score)) continue
+          if (d > settings.showcase.hotspotSearch || (best && d >= best.score)) continue
           const a = Math.atan2(dx, dz)
           let pick = null
           let gap = Infinity

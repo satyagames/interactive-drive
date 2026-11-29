@@ -111,7 +111,10 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
         // A stand-in for rolling resistance, which Rapier doesn't model: a
         // coin or tyre knocked onto its edge would otherwise roll in circles
         // for minutes and keep its whole district awake.
-        .setAngularDamping(settings.props.angularDamping)
+        // A prop may ask for more (`angularDamping` in its extras): round
+        // ones that tip onto their side (pins, trophies) otherwise roll in
+        // circles for minutes and keep the district awake (V3 probe).
+        .setAngularDamping(Number(data.angularDamping ?? settings.props.angularDamping))
         .setSleeping(true),
     )
 

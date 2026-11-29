@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 
-import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { near } from './hotspots.js'
@@ -152,7 +151,7 @@ export function createPeopleWalls(ctx) {
       // Enter at either wing opens the team's roster.
       const rosterStation = d.stations.find((s) => s.roles?.length) ?? d.stations[0]
       ctx.hotspots.add({
-        test: near(frame.toWorld(lx, L.lz - 2.2), settings.showcase.hotspotRadius - 1),
+        test: near(frame.toWorld(lx, L.lz - 2.2)),
         label: () => t('showcase.openWall', { team }),
         open: () => ctx.openStation(rosterStation.id),
       })
