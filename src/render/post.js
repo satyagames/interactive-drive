@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
-import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js'
+import { FXAAPass } from './fxaa.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
@@ -53,7 +53,7 @@ const TiltShiftShader = {
     }`,
 }
 
-/** A soft radial wash of light colour, strongest at uPosition (screen UV). */
+/** A soft radial wash of light colour, strongest at uPosition (screen UV); the reference's formula. */
 const GlowShader = {
   name: 'GlowShader',
   uniforms: {
@@ -75,7 +75,13 @@ const GlowShader = {
     void main() {
       vec4 base = texture2D(tDiffuse, vUv);
       float glow = clamp((1.0 - distance(vUv, uPosition) / uRadius) * uAlpha, 0.0, 1.0);
-      gl_FragColor = vec4(mix(base.rgb, uColor, glow), base.a);
+      // The reference mixes in display (gamma) space; this pass runs on linear
+      // values before OutputPass, so mix in an approximate gamma space to get
+      // the same perceived wash (a linear mix toward a pale colour is far
+      // milkier at the same alpha).
+      vec3 display = pow(max(base.rgb, 0.0), vec3(1.0 / 2.2));
+      vec3 mixed = mix(display, pow(uColor, vec3(1.0 / 2.2)), glow);
+      gl_FragColor = vec4(pow(mixed, vec3(2.2)), base.a);
     }`,
 }
 

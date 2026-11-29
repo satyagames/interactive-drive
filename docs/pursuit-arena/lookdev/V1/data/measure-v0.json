@@ -1,0 +1,234 @@
+{
+ "high": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "calls": 175,
+    "tris": 109097,
+    "gpuMs": 0.808
+   },
+   "hq_plaza": {
+    "calls": 173,
+    "tris": 111699,
+    "gpuMs": 0.863
+   },
+   "decade_drive": {
+    "calls": 166,
+    "tris": 107253,
+    "gpuMs": 0.783
+   },
+   "audit": {
+    "calls": 156,
+    "tris": 105985,
+    "gpuMs": 0.866
+   },
+   "tax": {
+    "calls": 166,
+    "tris": 110787,
+    "gpuMs": 0.799
+   },
+   "consulting": {
+    "calls": 188,
+    "tris": 112505,
+    "gpuMs": 0.831
+   },
+   "pace": {
+    "calls": 209,
+    "tris": 115355,
+    "gpuMs": 0.875
+   },
+   "studio": {
+    "calls": 201,
+    "tris": 114697,
+    "gpuMs": 0.749
+   },
+   "catalyst": {
+    "calls": 160,
+    "tris": 103221,
+    "gpuMs": 0.679
+   },
+   "innovation": {
+    "calls": 142,
+    "tris": 102469,
+    "gpuMs": 0.703
+   },
+   "rnr": {
+    "calls": 155,
+    "tris": 106091,
+    "gpuMs": 0.678
+   },
+   "lnd": {
+    "calls": 189,
+    "tris": 108943,
+    "gpuMs": 0.667
+   },
+   "toolkit": {
+    "calls": 158,
+    "tris": 102805,
+    "gpuMs": 0.757
+   },
+   "culture": {
+    "calls": 138,
+    "tris": 100251,
+    "gpuMs": 0.749
+   }
+  },
+  "console": []
+ },
+ "medium": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "calls": 173,
+    "tris": 105431,
+    "gpuMs": 0.779
+   },
+   "hq_plaza": {
+    "calls": 171,
+    "tris": 111693,
+    "gpuMs": 0.811
+   },
+   "decade_drive": {
+    "calls": 165,
+    "tris": 107257,
+    "gpuMs": 0.766
+   },
+   "audit": {
+    "calls": 155,
+    "tris": 103553,
+    "gpuMs": 0.69
+   },
+   "tax": {
+    "calls": 164,
+    "tris": 108197,
+    "gpuMs": 0.634
+   },
+   "consulting": {
+    "calls": 185,
+    "tris": 107121,
+    "gpuMs": 0.669
+   },
+   "pace": {
+    "calls": 207,
+    "tris": 111369,
+    "gpuMs": 0.67
+   },
+   "studio": {
+    "calls": 199,
+    "tris": 111049,
+    "gpuMs": 0.789
+   },
+   "catalyst": {
+    "calls": 157,
+    "tris": 103213,
+    "gpuMs": 1.067
+   },
+   "innovation": {
+    "calls": 140,
+    "tris": 102467,
+    "gpuMs": 0.963
+   },
+   "rnr": {
+    "calls": 154,
+    "tris": 104363,
+    "gpuMs": 1.224
+   },
+   "lnd": {
+    "calls": 186,
+    "tris": 105339,
+    "gpuMs": 0.773
+   },
+   "toolkit": {
+    "calls": 156,
+    "tris": 101827,
+    "gpuMs": 1.282
+   },
+   "culture": {
+    "calls": 136,
+    "tris": 100249,
+    "gpuMs": 0.939
+   }
+  },
+  "console": [
+   "warning: THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)"
+  ]
+ },
+ "low": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "calls": 158,
+    "tris": 105416,
+    "gpuMs": 0.704
+   },
+   "hq_plaza": {
+    "calls": 155,
+    "tris": 107740,
+    "gpuMs": 0.874
+   },
+   "decade_drive": {
+    "calls": 150,
+    "tris": 105976,
+    "gpuMs": 0.722
+   },
+   "audit": {
+    "calls": 140,
+    "tris": 103538,
+    "gpuMs": 0.686
+   },
+   "tax": {
+    "calls": 149,
+    "tris": 108178,
+    "gpuMs": 0.776
+   },
+   "consulting": {
+    "calls": 171,
+    "tris": 107108,
+    "gpuMs": 0.711
+   },
+   "pace": {
+    "calls": 191,
+    "tris": 108470,
+    "gpuMs": 0.829
+   },
+   "studio": {
+    "calls": 184,
+    "tris": 111030,
+    "gpuMs": 0.829
+   },
+   "catalyst": {
+    "calls": 143,
+    "tris": 103202,
+    "gpuMs": 0.789
+   },
+   "innovation": {
+    "calls": 125,
+    "tris": 102452,
+    "gpuMs": 0.692
+   },
+   "rnr": {
+    "calls": 138,
+    "tris": 104346,
+    "gpuMs": 0.738
+   },
+   "lnd": {
+    "calls": 171,
+    "tris": 105324,
+    "gpuMs": 0.796
+   },
+   "toolkit": {
+    "calls": 141,
+    "tris": 101812,
+    "gpuMs": 0.765
+   },
+   "culture": {
+    "calls": 122,
+    "tris": 100236,
+    "gpuMs": 0.761
+   }
+  },
+  "console": [
+   "warning: THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)"
+  ]
+ }
+}

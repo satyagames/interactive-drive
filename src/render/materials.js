@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 
 import { rendering, settings } from '../config.js'
+import { BOUNCE, REVEAL_DISCARD, REVEAL_VERTEX, SCREEN_FLOOR, SCREEN_FOG, SHADING_PARS, SHADOW_TINT, shadingUniforms } from './shading/index.js'
 
 /**
  * The prototype's shading model, in one place.
@@ -12,13 +13,17 @@ import { rendering, settings } from '../config.js'
  * matcaps themselves are made.
  *
  * Static geometry additionally multiplies in an ambient-occlusion bake from
- * Blender. The bake rides in the material's `map` slot, which for a matcap
- * material is a plain multiplier over the matcap colour -- exactly what a
- * lightmap wants to be -- sampled on UV channel 1 so channel 0 stays free for
- * real art later (`blender/bake_ao.py` guarantees that layout).
+ * Blender. The bake rides in the material's `map` slot, sampled on UV channel
+ * 1 so channel 0 stays free for real art later (`blender/bake_ao.py`
+ * guarantees that layout). Since V1 (doc 16) it is not a grey multiply: the
+ * occlusion multiplies toward the one shared warm shadow colour
+ * (`settings.shading.shadowColor`) and fades in with the reveal.
  *
- * The shader patch keeps AO strength live-tunable and adds restrained Fresnel
- * rims plus time, speed, and trigger-response accents without replacing the
+ * The shader patch also carries the 2019-style shading model
+ * (`src/render/shading/`): the warm floor bounce on low surfaces, the reveal
+ * that raises the world out of the floor, and fog toward the screen-space
+ * floor. It keeps AO strength live-tunable and adds restrained Fresnel rims
+ * plus time, speed, and trigger-response accents without replacing the
  * matcap look.
  */
 
@@ -173,6 +178,7 @@ function getMaterial(assets, matcapName, bakeFile, profile = effectProfile(matca
 
 function patchMaterial(material, profile) {
   material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, shadingUniforms)
     shader.uniforms.uAoIntensity = aoIntensity
     shader.uniforms.uTime = shaderEffects.time
     shader.uniforms.uSpeed = shaderEffects.speed
@@ -182,16 +188,44 @@ function patchMaterial(material, profile) {
     shader.uniforms.uEmissionStrength = { value: profile.emission }
     shader.uniforms.uAccentColor = { value: new THREE.Color(profile.color) }
 
+    // Vertex: world position + normal for the bounce, and the reveal's rise
+    // out of the floor (src/render/shading/chunks.js).
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+${SHADING_PARS}`)
+      .replace('#include <project_vertex>', REVEAL_VERTEX)
+
     shader.fragmentShader = shader.fragmentShader
       .replace(
-        '#include <map_pars_fragment>',
-        '#include <map_pars_fragment>\nuniform float uAoIntensity;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uInteraction;\nuniform float uFresnelStrength;\nuniform float uFresnelPower;\nuniform float uEmissionStrength;\nuniform vec3 uAccentColor;',
+        '#include <common>',
+        `#include <common>
+${SHADING_PARS}
+${SCREEN_FLOOR}
+${BOUNCE}
+${SHADOW_TINT}`,
       )
+      .replace(
+        '#include <map_pars_fragment>',
+        `#include <map_pars_fragment>
+        uniform float uAoIntensity;
+        uniform float uTime;
+        uniform float uSpeed;
+        uniform float uInteraction;
+        uniform float uFresnelStrength;
+        uniform float uFresnelPower;
+        uniform float uEmissionStrength;
+        uniform vec3 uAccentColor;`,
+      )
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+${REVEAL_DISCARD}`)
+      // The AO bake no longer multiplies the base colour grey: it becomes a
+      // warm multiplier (shared shadow colour), applied after the bounce.
       .replace(
         '#include <map_fragment>',
         `
+        vec3 shAo = vec3( 1.0 );
         #ifdef USE_MAP
-          diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( map, vMapUv ).rgb, uAoIntensity );
+          shAo = shShadowTint( texture2D( map, vMapUv ).g, uAoIntensity );
         #endif
         `,
       )
@@ -200,6 +234,7 @@ function patchMaterial(material, profile) {
       .replace(
         '#include <opaque_fragment>',
         `
+        outgoingLight = mix( outgoingLight, uBounceColor, shBounce( vShWorld, normalize( vShNormal ) ) ) * shAo;
         float fresnel = pow( 1.0 - max( dot( normal, normalize( -vViewPosition ) ), 0.0 ), uFresnelPower );
         float pulse = 0.5 + 0.5 * sin( uTime * 2.2 + dot( vViewPosition, vec3( 0.17, 0.11, 0.07 ) ) );
         float animatedAccent = mix( 0.35, 1.0, pulse ) * ( 0.35 + 0.65 * uInteraction );
@@ -208,6 +243,7 @@ function patchMaterial(material, profile) {
         #include <opaque_fragment>
         `,
       )
+      .replace('#include <fog_fragment>', SCREEN_FOG)
   }
   material.customProgramCacheKey = () => `matcap-effects:${profile.name}`
 }

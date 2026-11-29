@@ -6,6 +6,11 @@
 - 2026-11-12: 2D PursuitArena content imported (backup in docs/content-backup/, runtime in content/arena.seed.json,
   public/content/site, public/content/docs). content:check OK (43 nodes, 23 placeholder); build OK.
 
+- 2026-11-29: **V1 done** (doc 16, render stack, folio-2019 source values): `src/render/shading/` with warm bounce, a
+  screen-space floor shared with the sky dome, one warm shadow multiplier and one sun, a world reveal from the RFP Gate,
+  re-tuned matcaps, and reference post (tilt-shift 1 on touch too, glow (0, 0.25) a 0.55, bloom 0.25, no vignette, FXAA
+  warnings fixed, DPR 2/1.5/1). Draw calls −1 to −3 in every view, GPU equal at equal DPR. lookdev/V1.
+
 - 2026-11-13: **LD-C (Layer 2) done**, commits LD-C 1–9: Percy + 5 buddies, HQ wins board, People of Pursuits
   walls, R&R trophies + BrightStar, Memory Lane, newsstand, L&D garden, Toolkit signposts, champion plates, 5 exhibit
   badges. Badge test 22/22 from a clean store; probe:feel, content:check, build green.
@@ -418,8 +423,8 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 16: V0 done; next V1 (render stack) after the owner answers the V0 open points (lookdev/V0 §6, doc 16
-   corrections in decisions.md). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
+0. Doc 16: V0 and V1 done (V1 2026-11-29, source values, lookdev/V1); next V2 (bevelled models). V1 human checks in
+   lookdev/V1 §6 (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.
@@ -433,5 +438,5 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - 9 colleagues placed with low confidence ("team to confirm"); the Israel Catalyst roster (3) is inferred from creation order.
 - Birthday/service names exist only inside banner images in the export (not imported).
 - `_to_delete/` holds temporary PNGs, superseded script copies and build-check zips: safe to delete.
-- Not yet from the reference: paving tiles along paths, in-world start label (R4), warm indirect bounce in the matcap shader (R5). The area fence, floor key labels, reset pads and board reveal are R3 (`3282788`).
+- Not yet from the reference: paving tiles along paths, in-world start label (R4), warm bounce done in V1. The area fence, floor key labels, reset pads and board reveal are R3 (`3282788`).
 - Red Tape Wall reset pad: one brick lands 2.2 m from home (nav test F7:toolkit).

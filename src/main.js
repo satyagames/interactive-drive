@@ -6,7 +6,7 @@ import arena from '../content/arena.seed.json'
 
 import { createAudio } from './audio/index.js'
 import { createCameraRig } from './camera/cameraRig.js'
-import { qualityTiers, rebuild, rendering, settings, world as worldConfig } from './config.js'
+import { qualityTiers, rebuild, settings, world as worldConfig } from './config.js'
 import { loadBuildInfo } from './content/buildInfo.js'
 import { createExploreMenu } from './content/explore.js'
 import { buildContentModel } from './content/model.js'
@@ -28,6 +28,7 @@ import { createFloorGradient } from './render/floorGradient.js'
 import { loadRenderAssets, syncRenderSettings, syncShaderEffects } from './render/materials.js'
 import { createPostProcessing } from './render/post.js'
 import { createShadowBlob } from './render/shadowBlob.js'
+import { createShading } from './render/shading/index.js'
 import { createSky } from './render/sky.js'
 import { createShowcase } from './showcase/index.js'
 import { createGame } from './game/index.js'
@@ -126,6 +127,12 @@ async function bootstrap() {
   const { renderer, scene, camera, resize, onResize } = createRenderer(canvas)
   createLighting(scene)
   const sky = createSky(scene)
+  // The 2019 shading model's shared uniforms and the world reveal (doc 16 V1).
+  const shading = createShading({ renderer, scene })
+  shading.revealOrigin = { x: arena.rfpGate.position[0], z: arena.rfpGate.position[2] }
+  // Until Start the world is still under the floor; the reveal raises it.
+  shading.reveal.hide(shading.revealOrigin)
+  shading.update(0)
 
   // Matcaps and the AO bakes. Fetched up front because every mesh built below
   // asks for a material the moment it is created.
@@ -143,9 +150,9 @@ async function bootstrap() {
   // the first frame (see the loop below).
   const gameWorld = await createWorld({ scene, world, RAPIER, renderAssets, blobs })
 
-  // The ground's colour becomes the world-space gradient, and an outer
-  // plane carries that gradient out into the fog.
-  const floor = createFloorGradient({ scene, ground: gameWorld.ground, fogColor: rendering.sky.fog })
+  // The ground's colour becomes the screen-space floor gradient (the sky
+  // dome paints the same colour past its edge).
+  const floor = createFloorGradient({ ground: gameWorld.ground })
   const propStress = debugMode ? createPropStress({ scene, world, RAPIER, renderAssets, blobs }) : null
 
   // The boot spawn is the one the content names (the RFP Gate); it overrides
@@ -389,6 +396,7 @@ async function bootstrap() {
       gameTest: () => runGameTest({ game, gameWorld, vehicle, reveal, stationPanel, content, seed: arena, showcase }),
       navTest,
       audioTest,
+      shading,
     })
   }
   // Speed / fps readout: a development tool, so only with #debug.
@@ -411,6 +419,7 @@ async function bootstrap() {
     vehicle.respawn()
     cameraRig.playIntro()
     reveal.playIntro()
+    shading.reveal.play({ origin: shading.revealOrigin })
   })
 
   // Handy from the devtools console while tuning:
@@ -419,7 +428,7 @@ async function bootstrap() {
   if (import.meta.env.DEV) {
     window.__proto = {
       vehicle, world, scene, camera, settings, input, stationPanel, explore, content, progress, gameWorld,
-      renderer, renderAssets, post, shadowBlob, sky, fps, cameraRig, floor, blobs, propStress, areas, reveal,
+      renderer, renderAssets, post, shadowBlob, sky, fps, cameraRig, floor, blobs, propStress, areas, reveal, shading,
       game, passport, vfx, impacts, audio, soundPanel, menu, hud, minimap, showcase, panChip, areaMarkers,
       benchmark: {
         run: (options) => runPostBenchmark({ renderer, scene, camera }, options),
@@ -530,6 +539,7 @@ async function bootstrap() {
     floor.update()
     physicsDebug.update()
     syncRenderSettings()
+    shading.update(delta)
     syncShaderEffects({
       time: elapsed,
       speed: Math.min(vehicle.state.speed / Math.max(vehicle.topSpeed, 1), 1),

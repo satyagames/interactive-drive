@@ -154,3 +154,27 @@ to the clone and the board in `lookdev/V0/README.md` cites source values instead
 4. "Static shadows tinted warm umber": the source uses the saturated floor orange `#d04500` for shadows and the bounce.
 5. Doc 08 #24 "8 matcaps": the source has 13 shades plus 3 pure colours.
 Doc 16 itself is left as written; V1 should follow the source values unless the owner prefers the doc's.
+
+## 2026-11-29 — V1: folio-2019 source values, our palette
+Owner: "Source values, go V1". Where doc 16 and the source disagreed (the 2026-11-28 entry above), V1 follows the
+source's mechanics and numbers:
+- the reveal raises geometry out of the floor;
+- the glow sits at (0, 0.25), r 0.7, a 0.55;
+- tilt-shift stays on for touch;
+- DPR is 2 on high.
+
+Colours do **not** copy the reference's orange (CLAUDE.md rule 4: green on neutrals). The relationships are kept:
+- warm-sand floor corners;
+- a bounce colour and a shadow multiplier from the floor family;
+- floor and background as one surface.
+
+Doc 02 §2's world-space "where am I" floor gradient is retired for the reference's screen-space one (doc 16 V1.3).
+
+## 2026-11-29 — V1: no matcap aliasing yet
+Foliage and hedges multiply `accent-cool` by a per-mesh `__RRGGBB` tint, so folding matcaps into fewer textures
+recolours tinted meshes. V1 keeps the 13 files (re-tuned) and leaves material and colour consolidation to V4, which
+owns the clutter and colour count. Draw calls still fell (outer floor plane and vignette pass removed).
+
+## 2026-11-29 — V1: DPR 2 on the high tier (owner to verify on the 2020 iGPU)
++0.27 ms on this GPU at 1280 × 720 on a 2× display (source value). If a 2020 integrated-GPU laptop with a hi-DPI
+screen drops below 60 fps on high, `qualityTiers.high.pixelRatioCap` goes back to 1.5.

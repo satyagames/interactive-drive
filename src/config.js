@@ -290,21 +290,71 @@ export const settings = {
   },
 
   /**
-   * World-space floor gradient (`render/floorGradient.js`). Corner colours
-   * from docs/pursuit-arena/02 §2; the colour tells you roughly where on the
-   * map you are -- a deliberate change from the reference's screen-space one.
+   * Screen-space floor gradient (doc 16 V1.3; `render/floorGradient.js`,
+   * `render/sky.js`): four corner colours of the *screen*, shared by the
+   * ground and the background, so the floor is always even and has no
+   * horizon. Same structure as the reference (darker, more saturated top,
+   * lightest bottom right) in our warm-neutral sand family instead of its
+   * orange (CLAUDE.md rule 4). Until V1 this was a world-space map (doc 02 §2).
    */
   floor: {
-    northWest: 0x0b3d2e,
-    northEast: 0x0d5b5f,
-    southEast: 0xe9e2d0,
-    southWest: 0xdadfe3,
-    /** The gradient spans -halfExtent..+halfExtent on X and Z, m. */
-    halfExtent: 135,
-    /** Beyond this radius the floor dissolves into the fog colour... */
-    boundaryRadius: 135,
-    /** ...over this many metres. */
-    fadeWidth: 45,
+    topLeft: 0xd8b98e,
+    topRight: 0xe2c49a,
+    bottomRight: 0xf4e6cb,
+    bottomLeft: 0xe6cca3,
+  },
+
+  /**
+   * The 2019-style shading model (doc 16 V1; `src/render/shading/`). Values
+   * from folio-2019 scaled by `rebuild.worldScale` (1.6 m per unit) where
+   * they are lengths; colours from our palette.
+   */
+  shading: {
+    /**
+     * The one shadow colour: a *multiplier*. Full AO occlusion multiplies by
+     * it, and blob / car shadows multiply the floor toward it by their alpha,
+     * so every shadow is the same warm umber, never grey.
+     */
+    shadowColor: 0x9c6a45,
+    /**
+     * The shared sun: horizontal shadow shift per metre of height (prop
+     * blobs and the car's blob). Reference sun (-2.5, -2.65, 3.75) in its
+     * Z-up frame -> (0.667, -0.707) here.
+     */
+    sun: { x: 0.667, z: -0.707 },
+    /**
+     * Warm floor bounce on low surfaces facing down or sideways:
+     * mix(colour, bounce, (1 - y/distance)^power * clamp(-n.y * angleStrength + angleOffset) * strength).
+     */
+    bounce: {
+      enabled: true,
+      color: 0xc88a4e,
+      strength: 0.5,
+      /** m (reference 1.75 units). */
+      distance: 2.8,
+      power: 2,
+      angleStrength: 1.5,
+      angleOffset: 0.6,
+    },
+    /**
+     * The world reveal: a front expanding from the RFP Gate; geometry behind
+     * it rises out of the floor. Then the baked and blob shadows fade in.
+     */
+    reveal: {
+      /** s for the front to cross `radius`. */
+      duration: 3,
+      /** Exponent on time: > 1 lingers near the origin, where the camera is. */
+      curve: 1.6,
+      /** m: far enough from the gate to cover the arena. */
+      radius: 260,
+      /** m over which a point goes from fully sunk to in place. */
+      width: 24,
+      /** m (reference 3.2 units). */
+      amplitude: 5.1,
+      /** Shadows wait this long after the front, s, then fade in over `shadowFade` s. */
+      shadowDelay: 0.5,
+      shadowFade: 3,
+    },
   },
 
   /**
@@ -314,12 +364,8 @@ export const settings = {
    */
   blobShadows: {
     enabled: true,
-    tint: 0x2b1d14,
-    /** Overall opacity (reference: 0.5 after the intro fade-in). */
+    /** Overall opacity (reference: 0.5 after the intro fade-in). Colour and sun: `shading`. */
     opacity: 0.5,
-    /** Horizontal shift per metre of height; reference sun (-2.5, -2.65, 3.75) -> (0.667, 0.707) in its Z-up frame. */
-    sunOffsetX: 0.667,
-    sunOffsetZ: -0.707,
     /** Fully faded at this height above the floor, m (3 reference units x 1.6). */
     fadeHeight: 4.8,
     fadePower: 2,
@@ -705,14 +751,7 @@ export const settings = {
     radiusZ: 3.35,
     /** Opacity with the wheels on the ground. */
     maxOpacity: 0.82,
-    /**
-     * Shadow colour. Not black: the blob is alpha-blended, so a neutral black
-     * drags the warm ground towards grey wherever it lands, which is exactly
-     * the note the whole palette pass was trying to fix. A deep warm brown
-     * darkens the sand without desaturating it, and matches the multiplied
-     * (and therefore automatically warm) Blender bake under everything else.
-     */
-    tint: 0x2b1d14,
+    /* Colour: `shading.shadowColor` (a multiplier, shared with the bakes and prop blobs). */
     /** Height above the ground at which the shadow has faded out entirely, m. */
     fadeHeight: 9,
     /** Extra spread per metre of altitude. 0 = the blob never grows. */
@@ -826,15 +865,17 @@ export const settings = {
      */
     bloom: {
       enabled: true,
-      strength: 0.85,
+      /** V1: the reference has no bloom; ours stays for emissives only, subtle (doc 16 V1.6: <= 0.25). */
+      strength: 0.25,
       radius: 0.45,
       /** Linear luminance; keep it above 1.0 so matcap surfaces never bloom. */
       threshold: 1.15,
       /** Ramp width above the threshold (UnrealBloomPass's smoothWidth). */
       softness: 0.6,
     },
+    /** V1: off, as in the reference (re-enable from #debug to compare). */
     vignette: {
-      enabled: true,
+      enabled: false,
       /** Higher = the darkening starts closer to the centre. */
       offset: 1.0,
       darkness: 1.05,
@@ -843,32 +884,31 @@ export const settings = {
      * The reference's "miniature" depth (folio-2019 Application.js setPasses):
      * a separable 9-tap blur, horizontal then vertical, mixed in by
      * 1 - sin(pi * y), so the middle band of the screen stays sharp and the
-     * top and bottom go soft. Like the reference it is off on touch screens
-     * (it reads as out-of-focus on small displays) and on the low tier.
+     * top and bottom go soft. As in the reference it stays on for touch
+     * screens (V0 read the source: it never turns it off); the low tier
+     * turns it off for cost.
      */
     tiltShift: {
       enabled: true,
-      /** Blur radius multiplier in pixels (the reference uses 1 on each axis). */
-      strength: 1.2,
-      /** Pixel-ratio aware: the radius is in CSS pixels, scaled by the DPR. */
-      onTouch: false,
+      /** Blur radius multiplier in CSS pixels, scaled by the DPR (the reference uses 1 on each axis). */
+      strength: 1,
+      onTouch: true,
       /** Shape: 1 = the reference's 1 - sin(pi*y); higher keeps a wider sharp band. */
       falloff: 1,
     },
     /**
-     * The reference's soft radial glow (Application.js: #ffcfe0, at (0, 0.25),
-     * radius 0.7, alpha 0.55). Retinted to our golden-hour palette and placed
-     * where the warm light comes from (upper left), a little lighter so the
-     * sand floor does not wash out.
+     * The reference's soft radial glow: at (0, 0.25) screen UV (left edge,
+     * a quarter up), radius 0.7, alpha 0.55 -- its numbers. The colour is a
+     * pale warm pink from our palette rather than its #ffcfe0.
      */
     glow: {
       enabled: true,
-      color: '#fff0d9',
+      color: '#ffe6da',
       /** Screen UV of the glow centre (0,0 = bottom left). */
       x: 0.0,
-      y: 0.85,
-      radius: 0.85,
-      alpha: 0.35,
+      y: 0.25,
+      radius: 0.7,
+      alpha: 0.55,
     },
   },
 
@@ -894,8 +934,11 @@ export const settings = {
      * quality loss on this stylised low-poly matcap look (not a
      * detail/texture-driven scene) is far less noticeable than it would be
      * on realistic art. Read live by `renderer.js`'s resize handler.
+     *
+     * V1 (doc 16): back to 2 on the high tier, the reference's ratio; medium
+     * 1.5, low 1. The quality tier sets it; cost measured in lookdev/V1.
      */
-    pixelRatioCap: 1.5,
+    pixelRatioCap: 2,
     /**
      * Render interpolation: blend the car and awake props between the last two
      * fixed physics steps (src/core/physics.js `step.alpha`). Off = snap to the
@@ -1213,48 +1256,13 @@ export const rendering = {
   hubMatcap: 'ivory',
 
   /**
-   * The background gradient (`src/render/sky.js`).
-   *
-   * A flat `scene.background` colour was the giveaway that this was a
-   * viewport and not a picture: a real sky is never one value, and the eye
-   * reads the missing vertical falloff as "unfinished" long before it can say
-   * why. This is a two-stop warm gradient -- pale cream at the horizon
-   * lifting into apricot overhead -- built from the same palette family as
-   * the geometry (`tools/generate-matcaps.mjs`).
-   *
-   * Colours are authored in sRGB, like every other hex in the project; three
-   * converts them to the linear working space on the way into the uniform,
-   * and `OutputPass` tone-maps and re-encodes at the end of the chain, so
-   * on-screen the sky sits a little deeper than these values.
+   * The background dome (`src/render/sky.js`) paints the floor's screen-space
+   * gradient (`settings.floor`) since V1, so only the fog lives here. Matcap
+   * materials fog toward that gradient; the colour below is the boot value
+   * of three's flat fog, which `shading/index.js` then keeps on the floor's
+   * top edge for labels and VFX.
    */
   sky: {
-    /** Colour at eye level, where the ground plane's far edge meets it. */
-    horizon: 0xfae7c6,
-    /**
-     * Colour straight up. A dusty rose rather than another sand tone: the
-     * ground is already warm yellow, and a sky that only differs from it in
-     * brightness leaves the frame reading as one flat material with a line
-     * across it.
-     */
-    zenith: 0xc4614f,
-    /**
-     * Colour straight down. Only ever visible off the edge of the 240 m
-     * ground plane or mid-jump, but a hard cut there would read as a bug.
-     */
-    nadir: 0xb0574a,
-    /**
-     * Exponent on |direction.y|, so `zenith` reaches down towards the horizon
-     * as this drops below 1 and retreats towards straight up as it rises
-     * above 1. Chase-camera framing only ever shows the first 20-25 degrees
-     * of sky, so a value near 1 puts the entire gradient off the top of the
-     * screen and the visible band reads as a flat wash -- which is what 0.72
-     * did. 0.42 brings the rose down into frame.
-     */
-    falloff: 0.42,
-    /**
-     * Distance fog, matched to the horizon so the ground plane's far edge
-     * dissolves into the sky instead of ending in a visible line.
-     */
     fog: 0xf1e1c4,
     fogNear: 80,
     fogFar: 240,
@@ -1270,8 +1278,8 @@ export const defaultSettings = structuredClone(settings)
  * `#debug` preset) assigns these fields into `settings` and resizes -- it is
  * a convenience preset, not a mode the rest of the app branches on.
  *
- *   high    SMAA, bloom, full VFX, pixel ratio up to 1.5, landmark LOD at 95 m
- *   medium  FXAA, bloom, 60% VFX, pixel ratio 1, LOD at 70 m
+ *   high    SMAA, bloom, full VFX, pixel ratio up to 2 (the reference's), landmark LOD at 95 m
+ *   medium  FXAA, bloom, 60% VFX, pixel ratio up to 1.5, LOD at 70 m
  *   low     FXAA, no bloom, 35% VFX, pixel ratio 1, LOD at 45 m
  *
  * Doc 06 also lists "half-res blobs" for Low; our blob shadows are analytic
@@ -1283,7 +1291,7 @@ export const defaultSettings = structuredClone(settings)
  * test them on yet (the 2020 integrated-GPU laptop target).
  */
 export const qualityTiers = {
-  high: { pixelRatioCap: 1.5, aaMode: 'smaa', postEnabled: true, bloom: true, tiltShift: true, vfxDensity: 1, lodDistance: 95 },
-  medium: { pixelRatioCap: 1, aaMode: 'fxaa', postEnabled: true, bloom: true, tiltShift: true, vfxDensity: 0.6, lodDistance: 70 },
+  high: { pixelRatioCap: 2, aaMode: 'smaa', postEnabled: true, bloom: true, tiltShift: true, vfxDensity: 1, lodDistance: 95 },
+  medium: { pixelRatioCap: 1.5, aaMode: 'fxaa', postEnabled: true, bloom: true, tiltShift: true, vfxDensity: 0.6, lodDistance: 70 },
   low: { pixelRatioCap: 1, aaMode: 'fxaa', postEnabled: true, bloom: false, tiltShift: false, vfxDensity: 0.35, lodDistance: 45 },
 }

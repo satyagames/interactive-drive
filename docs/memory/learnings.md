@@ -97,3 +97,18 @@
   filter predicate that skips it (the ground collider sits at (0, -0.5, 0)).
 - The live 2019 site runs headless (Chrome 158, `--autoplay-policy=no-user-gesture-required`); click the START label
   at its screen position, a click elsewhere does nothing. Howler throws a stack overflow without the autoplay flag.
+- GPU A/B timing (V1, 2026-11-29): this machine's GPU changes clock state between sessions, and the same build read
+  about 2× apart an hour later. Compare builds only as alternating pairs in one session: serve the old commit from a
+  `git worktree` on a second port, with its own Vite `cacheDir` (a junctioned `node_modules` otherwise fights over
+  `.vite`). Remove the junction with `cmd /c rmdir` before `git worktree remove`, so the real `node_modules` is never
+  followed.
+- three's FXAA warnings on ANGLE D3D11 (X3595 gradient in a loop, X4000 uninitialized return) go away with
+  `textureLod(…, 0.0)` in `Sample()` and a single exit point in `ApplyFXAA`. See `src/render/fxaa.js`, which asserts
+  the patch applied.
+- Multiply-blended shadows without premultiplied alpha: `CustomBlending` with `DstColorFactor` / `ZeroFactor`, output
+  `mix(1, colour, a)` with alpha 1, fog off and `toneMapped: false` (fog or tone mapping would bend the multiplier).
+- A post pass that copies a reference's colour mix must mix in display gamma when it runs before `OutputPass`. A
+  linear mix toward a pale colour at the same alpha reads much milkier.
+- Scripted string edits can turn an escaped newline meant for a JS single-quoted string into a real line break, which
+  breaks the module. Vite then serves a 500 for that file and the app never boots. `node --check` a copy of every
+  touched file before loading the page.

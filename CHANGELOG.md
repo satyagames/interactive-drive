@@ -2,6 +2,39 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V1 — Reference render stack: bounce, screen floor, warm shadows, reveal, post (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V1; owner chose the folio-2019 **source values** where doc 16
+disagreed. Board, numbers and frames: `docs/pursuit-arena/lookdev/V1/README.md`.
+
+- **New `src/render/shading/`**: GLSL chunks with a TSL port list, shared uniforms and the reveal runtime. Every matcap
+  material goes through it via `materials.js`.
+- **Warm bounce** on low surfaces facing down or sideways (`settings.shading.bounce`, source numbers × 1.6 m).
+- **Floor is screen-space**: four warm-sand corners (`settings.floor`), and the sky dome paints the same colour, so
+  there is no horizon edge at any zoom. Matcap fog fades to it. The world-space gradient (doc 02 §2) and its outer plane
+  are gone.
+- **One shadow colour** (`settings.shading.shadowColor`, a multiplier): it tints the AO bakes, the prop blobs and the
+  car blob alike. **One sun** for prop and car blobs. `blobShadows.tint`, `.sunOffsetX/Z` and `shadow.tint` are
+  removed.
+- **Reveal**: the world rises out of the floor from the RFP Gate on Start (3 s), then the shadows fade in. Hidden
+  before Start, instant under reduced motion. Debug → Shading → Play reveal.
+- **Matcaps** re-tuned into families (same 13 file names, shared warm bounce and cool sky rim); regenerate with
+  `node tools/generate-matcaps.mjs`.
+- **Post**:
+  - tilt-shift strength 1, on for touch;
+  - glow at the source's (0, 0.25), r 0.7, a 0.55, mixed in display gamma;
+  - bloom 0.25; vignette off;
+  - patched FXAA (`render/fxaa.js`), which removes the X3595/X4000 warnings;
+  - DPR high 2 / medium 1.5 / low 1.
+- **Measured** (same harness before and after):
+  - draw calls −1 to −3 in all 14 views on every tier (worst high 209 → 207), triangles −740;
+  - GPU high −0.012 ms and low −0.004 ms at equal DPR;
+  - DPR 2 on a 2× display costs +0.27 ms on this GPU.
+- **Gates**: probe:feel all 19 in tolerance; content:check, privacy:scan, test:privacy, test:serve, build OK; audio
+  22/22; nav 67/68 (F7:toolkit, the same known fail as V0); console clean on all three tiers.
+- **Not done**: matcap aliasing (would recolour tinted foliage; moved to V4); labels and VFX are not part of the
+  reveal; stretch shadow map (V1.7) needs the owner's OK.
+
 ## V0 — Look audit and target board, measure only (2026-11-28)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V0. HEAD `3d52765`; no app code changed. Board, method and the

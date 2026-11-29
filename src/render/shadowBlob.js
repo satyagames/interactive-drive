@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 
 import { settings } from '../config.js'
+import { MULTIPLY_BLEND } from './blobShadows.js'
+import { shadingUniforms } from './shading/index.js'
 
 /**
  * The car's contact shadow.
@@ -23,10 +25,13 @@ const TEXTURE_SIZE = 64
 export function createShadowBlob({ scene, world, RAPIER, vehicle }) {
   const texture = createFalloffTexture()
 
+  // Multiplies the floor toward the shared shadow colour (doc 16 V1.4), the
+  // same multiplier the AO bakes and the prop blobs use.
   const material = new THREE.MeshBasicMaterial({
-    color: settings.shadow.tint,
+    color: 0xffffff,
     alphaMap: texture,
     transparent: true,
+    ...MULTIPLY_BLEND,
     // Written into the depth buffer it would punch a hole in anything drawn
     // after it, and it sits only centimetres off the ground.
     depthWrite: false,
@@ -36,8 +41,21 @@ export function createShadowBlob({ scene, world, RAPIER, vehicle }) {
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -2,
-    fog: true,
+    fog: false,
+    // A multiplier, not a colour: tone mapping (post off) would darken it.
+    toneMapped: false,
   })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uShadowColor = shadingUniforms.uShadowColor
+    shader.uniforms.uShadowAlpha = shadingUniforms.uShadowAlpha
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uShadowColor;\nuniform float uShadowAlpha;')
+      .replace(
+        '#include <opaque_fragment>',
+        '#include <opaque_fragment>\ngl_FragColor = vec4( mix( vec3( 1.0 ), uShadowColor, diffuseColor.a * uShadowAlpha ), 1.0 );',
+      )
+  }
+  material.customProgramCacheKey = () => 'vehicle-shadow-multiply'
 
   // PlaneGeometry lies in its own XY plane with +Z as its normal, which makes
   // it straightforward to orient from a basis: +Z to the ground normal, +Y
@@ -99,13 +117,16 @@ export function createShadowBlob({ scene, world, RAPIER, vehicle }) {
     // almost gone by the top of a ramp jump, which reads as the shadow being
     // broken rather than as the car being high up.
     material.opacity = s.maxOpacity * Math.pow(fade, 0.75)
-    if (material.color.getHex() !== s.tint) material.color.setHex(s.tint)
 
     const spread = (1 + height * s.growth) * footprint
 
     // The ray points straight down, so the hit is simply that far below.
     contact.set(origin.x, origin.y - hit.timeOfImpact, origin.z)
     contact.addScaledVector(normal, s.offset)
+    // Falls the same way as every prop blob: along the shared sun, by height.
+    const sun = settings.shading.sun
+    contact.x += sun.x * height
+    contact.z += sun.z * height
 
     // Basis: +Z is the ground normal, +Y is the car's heading flattened onto
     // the surface, +X follows from those two.

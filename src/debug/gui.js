@@ -14,7 +14,7 @@ const PRESETS = ['arcade2019', 'sim']
  * Tuned values can be stashed in localStorage so a good feel survives a
  * refresh, and dumped as JSON to paste back into `src/config.js`.
  */
-export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, debugMode, propStress, gameTest, navTest, audioTest }) {
+export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, debugMode, propStress, gameTest, navTest, audioTest, shading }) {
   const gui = new GUI({ title: 'Tuning', width: Math.min(300, window.innerWidth - 30) })
   // On a phone the panel would cover most of the screen, so start it shut.
   if (window.matchMedia?.('(pointer: coarse)').matches) gui.close()
@@ -211,23 +211,39 @@ export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, 
     .name('pixel ratio cap')
     .onChange(() => resize())
 
-  const floorFolder = renderFolder.addFolder('Floor gradient').close()
+  const floorFolder = renderFolder.addFolder('Floor gradient (screen corners)').close()
   const fl = settings.floor
-  floorFolder.addColor(fl, 'northWest').name('NW')
-  floorFolder.addColor(fl, 'northEast').name('NE')
-  floorFolder.addColor(fl, 'southEast').name('SE')
-  floorFolder.addColor(fl, 'southWest').name('SW')
-  floorFolder.add(fl, 'halfExtent', 20, 400, 1).name('half extent (m)')
-  floorFolder.add(fl, 'boundaryRadius', 20, 400, 1).name('boundary radius (m)')
-  floorFolder.add(fl, 'fadeWidth', 1, 200, 1).name('fade width (m)')
+  floorFolder.addColor(fl, 'topLeft').name('top left')
+  floorFolder.addColor(fl, 'topRight').name('top right')
+  floorFolder.addColor(fl, 'bottomRight').name('bottom right')
+  floorFolder.addColor(fl, 'bottomLeft').name('bottom left')
+
+  const shadingFolder = renderFolder.addFolder('Shading (V1)').close()
+  const sd = settings.shading
+  shadingFolder.addColor(sd, 'shadowColor').name('shadow colour (multiplier)')
+  shadingFolder.add(sd.sun, 'x', -2, 2, 0.01).name('sun x / m height')
+  shadingFolder.add(sd.sun, 'z', -2, 2, 0.01).name('sun z / m height')
+  const bounceFolder = shadingFolder.addFolder('Warm bounce')
+  bounceFolder.add(sd.bounce, 'enabled').name('enabled')
+  bounceFolder.addColor(sd.bounce, 'color').name('colour')
+  bounceFolder.add(sd.bounce, 'strength', 0, 1, 0.01).name('strength')
+  bounceFolder.add(sd.bounce, 'distance', 0.1, 10, 0.1).name('distance (m)')
+  bounceFolder.add(sd.bounce, 'power', 0.25, 4, 0.05).name('power')
+  bounceFolder.add(sd.bounce, 'angleStrength', 0, 3, 0.05).name('angle strength')
+  bounceFolder.add(sd.bounce, 'angleOffset', -1, 1, 0.01).name('angle offset')
+  const revealFolder = shadingFolder.addFolder('Reveal')
+  revealFolder.add(sd.reveal, 'duration', 0.2, 10, 0.1).name('duration (s)')
+  revealFolder.add(sd.reveal, 'curve', 0.25, 4, 0.05).name('curve')
+  revealFolder.add(sd.reveal, 'width', 1, 80, 1).name('front width (m)')
+  revealFolder.add(sd.reveal, 'amplitude', 0, 20, 0.1).name('rise (m)')
+  revealFolder.add(sd.reveal, 'shadowDelay', 0, 3, 0.1).name('shadow delay (s)')
+  revealFolder.add(sd.reveal, 'shadowFade', 0, 6, 0.1).name('shadow fade (s)')
+  if (shading) revealFolder.add({ play: () => shading.reveal.play({ origin: shading.revealOrigin }) }, 'play').name('Play reveal')
 
   const blobFolder = renderFolder.addFolder('Prop blob shadows').close()
   const bl = settings.blobShadows
   blobFolder.add(bl, 'enabled').name('enabled')
   blobFolder.add(bl, 'opacity', 0, 1, 0.01).name('opacity')
-  blobFolder.addColor(bl, 'tint').name('tint')
-  blobFolder.add(bl, 'sunOffsetX', -2, 2, 0.01).name('sun offset x / m height')
-  blobFolder.add(bl, 'sunOffsetZ', -2, 2, 0.01).name('sun offset z / m height')
   blobFolder.add(bl, 'fadeHeight', 0.5, 20, 0.1).name('fade height (m)')
   blobFolder.add(bl, 'fadePower', 0.5, 4, 0.1).name('fade power')
 
@@ -235,7 +251,6 @@ export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, 
   const sh = settings.shadow
   shadowFolder.add(sh, 'enabled').name('enabled')
   shadowFolder.add(sh, 'maxOpacity', 0, 1, 0.01).name('opacity (grounded)')
-  shadowFolder.addColor(sh, 'tint').name('tint')
   shadowFolder.add(sh, 'radiusX', 0.2, 4, 0.05).name('half width (m)')
   shadowFolder.add(sh, 'radiusZ', 0.2, 6, 0.05).name('half length (m)')
   shadowFolder.add(sh, 'fadeHeight', 1, 25, 0.5).name('fade-out height (m)')

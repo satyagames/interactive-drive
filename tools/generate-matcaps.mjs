@@ -45,7 +45,23 @@ const BOUNCE = normalize([0.1, -0.85, 0.52])
 const VIEW = [0, 0, 1]
 
 /**
+ * V1 (doc 16): one rig for the whole set -- warm key upper-left, a *shared*
+ * warm bounce from below (the floor's colour, so every object picks up the
+ * same ground light the shader's bounce adds near the floor) and a *shared*
+ * cool sky rim. Variants may still override `bounce` where the colour solve
+ * needs it (red-tape), but by default they all see the same ground and sky.
+ */
+const RIG_BOUNCE = [0.40, 0.29, 0.18]
+const RIG_SKY = [0.36, 0.46, 0.66]
+
+/**
  * The project's colour palette, and the one place it is defined.
+ *
+ * V1 (doc 16) re-tuned the set into the families white (paper), cream (ivory),
+ * warm grey (stone), green (brand-green, accent-cool), gold, orange
+ * (accent-warm), brown (accent-deep), dark, plus glass, the brand red and the
+ * sim car's blue; the file names are unchanged so no GLB has to be
+ * re-exported. The history below describes the pre-V1 colours.
  *
  * Eight colours, designed as a set rather than picked per object: a warm sand
  * ground, three exhibit accents spanning warm -> cool -> violet, a muted warm
@@ -87,8 +103,10 @@ const PALETTE = {
   // Ground. Warm and saturated enough to be a colour rather than a backdrop,
   // but the lightest thing in the scene, so everything sitting on it reads
   // against it by value alone.
+  // V1: warm sand, the floor's family (the ground itself now draws the
+  // screen-space gradient; this is the fallback matcap).
   neutral: {
-    hex: '#DDA871',
+    hex: '#E6CDA4',
     key: [1.15, 1.06, 0.92],
     fill: [0.36, 0.44, 0.62],
     bounce: [0.30, 0.24, 0.18],
@@ -98,8 +116,9 @@ const PALETTE = {
   },
   // Exhibit accent, warm. Also the car's nose bar and tail fin, which is what
   // ties the vehicle to the exhibits instead of leaving it a separate object.
+  // V1: the "orange" family (was ember red #D2543C).
   'accent-warm': {
-    hex: '#D2543C',
+    hex: '#E07A2E',
     key: [1.20, 1.02, 0.80],
     fill: [0.28, 0.38, 0.60],
     bounce: [0.38, 0.22, 0.10],
@@ -108,8 +127,10 @@ const PALETTE = {
     ambient: 0.06,
   },
   // Exhibit accent, cool.
+  // V1: a soft leaf green in the brand-green family (was lagoon teal
+  // #2E9E8F). Foliage multiplies it by its own tint (gen_kit.py).
   'accent-cool': {
-    hex: '#2E9E8F',
+    hex: '#8DBB5A',
     key: [1.12, 1.14, 1.12],
     fill: [0.26, 0.44, 0.62],
     bounce: [0.12, 0.24, 0.24],
@@ -119,8 +140,9 @@ const PALETTE = {
   },
   // Exhibit accent, deep. The one violet in the set; kept lower in saturation
   // than the other two accents so it reads as a third sibling, not a novelty.
+  // V1: the "brown" family (was plum #8E4F9E; no arena mesh uses it).
   'accent-deep': {
-    hex: '#8E4F9E',
+    hex: '#8A5E3C',
     key: [1.14, 1.04, 1.16],
     fill: [0.30, 0.36, 0.64],
     bounce: [0.24, 0.14, 0.28],
@@ -131,8 +153,9 @@ const PALETTE = {
   // Ramps and wheel hubs: a muted warm stone. Structural geometry the eye
   // should skip over on its way to an exhibit, so it is the least saturated
   // thing here that isn't the near-black.
+  // V1: warm grey (was #9C7E62, a brown that competed with the sand).
   stone: {
-    hex: '#9C7E62',
+    hex: '#A89A86',
     // The only variant with a deliberately warm fill. Every other surface in
     // the scene gets the cool blue fill, which is what keeps the shadow side
     // of things from going muddy -- but the ramps are broad, near-flat and
@@ -172,8 +195,9 @@ const PALETTE = {
   },
   // Headlamps and wheel hubs. The brightest thing in the scene by some way,
   // which is what lets two 26 cm discs read as lamps at driving distance.
+  // V1: the "cream" family.
   ivory: {
-    hex: '#F3E6CC',
+    hex: '#F1E4C8',
     key: [1.10, 1.06, 1.00],
     fill: [0.34, 0.40, 0.56],
     bounce: [0.26, 0.24, 0.20],
@@ -217,8 +241,9 @@ const PALETTE = {
     ambient: 0.07,
   },
   // Paper: the RFP Gate's document arch, binders, forms. Matte, warm white.
+  // V1: the "white" family.
   paper: {
-    hex: '#F4F2EC',
+    hex: '#F6F3EC',
     key: [1.06, 1.04, 1.00],
     fill: [0.36, 0.42, 0.56],
     bounce: [0.26, 0.25, 0.22],
@@ -235,6 +260,9 @@ const PALETTE = {
     key: [1.18, 0.96, 0.92],
     fill: [0.26, 0.10, 0.40],
     bounce: [0.34, 0.04, 0.08],
+    // The brand red can't take the shared rig's green-bearing bounce and sky.
+    bounceOverride: [0.34, 0.04, 0.08],
+    rimOverride: [0.26, 0.10, 0.40],
     spec: [0.08, 36],
     rim: [0.32, 2.6],
     ambient: 0.01,
@@ -290,9 +318,10 @@ function lightTerms(n, p) {
 
   const mul = [0, 0, 0]
   const add = [0, 0, 0]
+  const bounceColour = p.bounceOverride ?? RIG_BOUNCE
   for (let c = 0; c < 3; c++) {
-    mul[c] = p.ambient + (p.key[c] * key + p.fill[c] * fill + p.bounce[c] * bounce) * grounding
-    add[c] = spec * p.key[c] + rim * p.fill[c]
+    mul[c] = p.ambient + (p.key[c] * key + p.fill[c] * fill + bounceColour[c] * bounce) * grounding
+    add[c] = spec * p.key[c] + rim * (p.rimOverride ?? RIG_SKY)[c]
   }
   return { mul, add }
 }
