@@ -35,7 +35,7 @@ R0 tally for §A: 22 done, 17 partial, 5 missing, 1 n/a. After R1 (#19, #22, #28
 ### A3. Camera
 | # | Feature | Detail | Ours |
 |---|---|---|---|
-| 17 | Lens | FOV 40, near 1, **far 80** (a short far plane keeps depth precision high) | 🟡 FOV 40 ✅; near 0.1 / far 1000 (`core/renderer.js:25`) against the reference's 1 / 80: depth precision is ~100× coarser, which is why coplanar surfaces fight when zoomed out (navTest D) |
+| 17 | Lens | FOV 40, near 1, **far 80** (a short far plane keeps depth precision high) | 🟡 FOV 40 ✅; near 1 ✅ (`isoCamera.near`); V4: far 1000 → **240 m** (`isoCamera.far`, the fog's end). The reference's 80 u (128 m) visibly clipped districts at the top of the frame when zoomed out, so it isn't matched (`lookdev/V4/farplane/`) |
 | 18 | Angle | fixed direction vector, never rotates with the car | ✅ `camera/isoFollowCamera.js` |
 | 19 | **Zone angles** | entering the projects zone tweens the camera to a steeper, more top-down angle over 2 s (power1.inOut), so boards on the floor read better; leaving restores it | ✅ R1: pitch eases in and out and the tilt-shift blur eases to 0 with it in the board zones (Decade Drive, Memory Lane, the newsstand): navTest C, 11 rows. The dead `zoom` field is gone (zoom stays the visitor's) |
 | 20 | Follow | exponential easing 0.15 per frame; follows x/y only (not jumps) | ✅ exact integration for a moving target (`camera/isoFollowCamera.js`; navTest A2 0.0003) |

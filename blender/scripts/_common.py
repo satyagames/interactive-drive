@@ -136,7 +136,13 @@ class Frame:
         if abs(x) < 1e-6 and abs(z) < 1e-6:
             return cls(0.0, 0.0, 0.0)
         # Local forward (0, -1) must point from (x, z) towards the origin.
-        return cls(x, z, math.atan2(x, z))
+        # V4: snapped to the nearest 15 deg step when within 0.1 deg: the seed
+        # rounds pillar centres (90.9, 52.5 for 90.933, 52.5), which turned
+        # every pillar by 0.01 deg off the layout grid.
+        yaw = math.atan2(x, z)
+        step = math.radians(15)
+        snapped = round(yaw / step) * step
+        return cls(x, z, snapped if abs(snapped - yaw) < math.radians(0.1) else yaw)
 
     def to_world(self, lx, lz):
         c, s = math.cos(self.yaw_rad), math.sin(self.yaw_rad)
@@ -602,3 +608,24 @@ def dyn(kind, index, coll, location, yaw, mat, build_visual, colliders, mass, sf
 
 def rng(seed_text):
     return random.Random(seed_text)
+
+
+def tag(obj, layout=None, group=None, palette=None):
+    """Layout exemptions and assemblies for layout_check.py (doc 16 V4), on an object or its name."""
+    if isinstance(obj, str):
+        obj = bpy.data.objects[obj]
+    if layout:
+        obj['layout'] = layout
+    if group:
+        obj['group'] = group
+    if palette:
+        obj['palette'] = palette
+    return obj
+
+
+def layout_context(frame, family, accent=''):
+    """What layout_check.py needs from a district file: its frame and its colour family."""
+    scene = bpy.context.scene
+    scene['layout_frame'] = (frame.x, frame.z, frame.yaw_rad)
+    scene['layout_family'] = [h.upper() for h in family]
+    scene['layout_accent'] = accent

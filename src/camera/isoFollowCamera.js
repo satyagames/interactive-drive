@@ -432,6 +432,11 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
       camera.near = c.near
       projection = true
     }
+    const far = c.far ?? 1000
+    if (camera.far !== far) {
+      camera.far = far
+      projection = true
+    }
     if (camera.fov !== c.fov) {
       camera.fov += (c.fov - camera.fov) * (1 - Math.exp(-6 * dt))
       if (Math.abs(camera.fov - c.fov) < 0.01) camera.fov = c.fov

@@ -11,6 +11,11 @@
   re-tuned matcaps, and reference post (tilt-shift 1 on touch too, glow (0, 0.25) a 0.55, bloom 0.25, no vignette, FXAA
   warnings fixed, DPR 2/1.5/1). Draw calls −1 to −3 in every view, GPU equal at equal DPR. lookdev/V1.
 
+- 2026-11-29: **V4 done** (doc 16, layout):
+  - layout rules in `docs/blender-conventions.md`, enforced by `art:validate` (`layout_check.py`): ~520 findings → 0;
+  - pods re-spaced with 3.2 m areas, grid and contact fixes, ≤ 4 colour families, RFP strips removed, lamps 12 per ring;
+  - camera far 240 m; probe:colliders, nav 68/68, audio 22/22; draw calls unchanged, triangles −8.7k. lookdev/V4.
+
 - 2026-11-29: **V3 done** (doc 16, colliders):
   - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
   - colliders refitted in the generators (hulls, rings, rotated cylinders); stuck spots fixed (portal sunk, "0" wider on

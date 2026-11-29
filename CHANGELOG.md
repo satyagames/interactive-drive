@@ -2,6 +2,31 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V4 — Alignment, spacing and a clean world (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V4, with the owner's choices (colour families, conservative
+declutter, re-spaced pods with smaller areas, shorter far plane). Board: `docs/pursuit-arena/lookdev/V4/README.md`.
+
+- **Layout rules** written in `docs/blender-conventions.md` and **enforced by `art:validate`**
+  (`blender/scripts/layout_check.py`): 0.5 m grid in the district frame, 15° yaw, ground contact ±1 cm, overlaps,
+  area and gateway clearance, 1.5 m between exhibit clusters, even rows, ≤ 4 colour families; tagged exemptions.
+  About 520 findings when first run, 0 now.
+- **Pods** re-spaced (pillars 0.7R at ±30°/±60°, territories ±30°/±75°), areas 3.2 m and no longer overlapping; HQ pods
+  1.5 m clear of the tower.
+- **Grid and contact**: gateposts ±4.5 with the lintel on the caps, landmark offsets on 0.5 m, Decade posts ±5.5, base
+  lamps 12 per ring on 30° steps; L&D cap, Toolkit handle and lid, HQ rail and beacon, Consulting gears, Tax coins and
+  the Catalyst globe all sit on what carries them.
+- **Palette**: every district ≤ 4 colour families (Studio's swatches and pencil exempt).
+- **Declutter**: RFP gate "printed lines" removed.
+- **Stuck spots the moves created, fixed**: Culture bandstand on a sloped plinth; R&R trophy base slimmer and the spot
+  tray 1 m out; Toolkit reset pad beside the wall; a coplanar gear z-fight (nav D) fixed by setting the gear back.
+- **Camera far plane** 1000 → 240 m (the fog's end; 128 m clipped visibly); sky dome radius 100.
+- **Measured**: sweep (101 positions) worst 114, median 76, 0 ≥ 150, same as V3; 14 views' worst unchanged
+  (138 / 136 / 121); triangles worst 125.3k → 116.6k.
+- **Gates**: probe:colliders passes; probe:feel OK; nav 68/68; audio 22/22; content:check, privacy:scan, test:privacy,
+  test:serve, build OK; console clean.
+- **Open**: label facing for radial exhibits (V5); runtime exhibits outside the layout check; the R&R +1 draw call.
+
 ## V3 — Collider recheck and fixes (2026-11-29)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V3. Board, numbers and frames: `docs/pursuit-arena/lookdev/V3/README.md`.

@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import arena_layout as L  # noqa: E402
 from _common import (  # noqa: E402
-    ROOT, MeshBuilder, args, collect, collider_box, collider_hull, dyn, fresh_scene, inst, load_seed,
+    ROOT, Frame, MeshBuilder, args, collect, collider_box, collider_hull, dyn, fresh_scene, inst, layout_context, load_seed, tag,
     material, polar, rng, save, sfx, visual,
 )
 
@@ -65,7 +65,8 @@ def build(coll, seed):
     visual('road_kerbs', coll, road_edge, kerbs)
 
     # ---- boundary ------------------------------------------------------------------
-    visual('boundary_berm', coll, hedge, lambda mb: mb.ring((0, 0.5, 0), L.BOUNDARY, 2.4, segments=72, thickness=1.2, vertical=False))
+    tag(visual('boundary_berm', coll, hedge, lambda mb: mb.ring((0, 0.5, 0), L.BOUNDARY, 2.4, segments=72, thickness=1.2, vertical=False)),
+        layout='ring,sunk')   # a hedge round the whole arena: its box is the arena
     segments = 48
     for i in range(segments):
         a = (i + 0.5) / segments * 360
@@ -81,7 +82,8 @@ def build(coll, seed):
         x, z = polar(mid, angle)
         # Clockwise travel round the loop: the ramp faces along the tangent.
         yaw = math.radians(-angle) - math.pi / 2
-        visual(f'ramp_{i}', coll, ramp, lambda mb: mb.wedge((0, 0, 0), L.RAMP_LENGTH, 4.0, height), location=(x, 0, z), yaw=yaw)
+        tag(visual(f'ramp_{i}', coll, ramp, lambda mb: mb.wedge((0, 0, 0), L.RAMP_LENGTH, 4.0, height), location=(x, 0, z), yaw=yaw),
+            layout='radial')   # on the Outer Loop ring
         # V3: the whole wedge, so its sides and high end are solid (a thin
         # tilted slab left the car room to wedge under the lip).
         collider_hull(f'ramp_{i}', coll, lambda mb: mb.wedge((0, 0, 0), L.RAMP_LENGTH, 4.0, height), location=(x, 0, z), yaw=yaw)
@@ -133,13 +135,15 @@ def build(coll, seed):
             inst(kind, trees, coll, (x, 0, z), yaw, s, height=max(s, 1.0))   # never shorter (V3)
             trees += 1
 
+    # V4: 12 lamps per ring on 30 deg steps, 15 deg off the spokes so none
+    # stands at a junction, each turned to the ring (yaw on the 15 deg grid).
+    # Was 18 + 28 at 20 / 12.9 deg steps, 2-7 deg off the grid.
     lamps = 0
     for loop in (L.DEADLINE_LOOP, L.OUTER_LOOP):
-        count = 18 if loop is L.DEADLINE_LOOP else 28
-        for i in range(count):
-            angle = (i + 0.5) / count * 360 + 3
+        for i in range(12):
+            angle = 15 + 30 * i
             x, z = polar(loop[1] + 1.6, angle)
-            inst('lamp', lamps, coll, (x, 0, z), math.radians(-angle) + math.pi / 2)
+            tag(inst('lamp', lamps, coll, (x, 0, z), math.radians(-angle) + math.pi / 2), layout='radial')
             lamps += 1
 
     # ---- collectibles -------------------------------------------------------------------------
@@ -172,6 +176,7 @@ def build(coll, seed):
 def main():
     out = args().get('out') or os.path.join(ROOT, 'blender', 'districts', 'base.blend')
     coll = fresh_scene('District')
+    layout_context(Frame(0.0, 0.0, 0.0), [], 'stone')
     build(coll, load_seed())
     save(out)
     print(f'[gen_base] wrote {out}')

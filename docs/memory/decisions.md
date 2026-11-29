@@ -225,3 +225,25 @@ hulls 3 cm in, because round full-height cylinders stacked on each other never s
 ## 2026-11-29 — V3: one +1 draw call left open
 The R&R view draws Audit's tree batch (122 m away) since the crowns were lifted. Fixing it needs the reference's far
 plane (~128 m) or distance culling: an owner decision, not a collider change.
+
+## 2026-11-29 — V4: layout rules apply in the district frame
+Districts are turned by multiples of 30°, so a world-space 0.5 m grid is impossible; statics snap to 0.5 m in their
+own frame (the generators record it with `layout_context()`). Props are exempt from the grid (physics moves them).
+
+## 2026-11-29 — V4: palette = colour families
+Owner's choice: a district's seed colour and its `lighten()` steps count as one family; the four are that family,
+white, grey and one accent. Studio's swatches and pencil are exempt (`palette = "exempt"`); the brand green is not
+counted.
+
+## 2026-11-29 — V4: pods re-spaced, areas 3.2 m
+Owner's choice. Pillars 0.7R at ±30°/±60°, territories 0.6R at ±30°/±75°, the far-side pod away from the playground;
+areas 3.2 m square, 3 m in from the pod. Station areas no longer overlap.
+
+## 2026-11-29 — V4: camera far plane 240 m, not the reference's 128 m
+The owner asked for ~130 m. At max zoom-out and in the overview it visibly cut districts off along the top of the
+frame (3 % of pixels vs 0.3 % noise); 240 m (the fog's end) matched 1000 m within noise, so 240 m it is. The V3 R&R +1
+draw call (Audit's trees at 122 m) therefore stays.
+
+## 2026-11-29 — V4: no object merges
+The runtime already merges statics per material (`mergeStatics`), and the multi-part pieces use different materials,
+so object-level merges would not change a draw call. Conservative declutter removed only the RFP "printed lines".

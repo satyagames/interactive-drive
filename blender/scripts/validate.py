@@ -18,6 +18,8 @@ Errors (the build fails on any):
     height band more than 5 cm outside every collider, a collider standing
     clear of every visual (an invisible wall), or a prop whose colliders
     don't follow its visual
+  - layout rules (layout_check.py, doc 16 V4): grid, 15 deg yaw, ground
+    contact, overlaps, spacing, rows and palette
 
 Cross-file checks (every content id has exactly one area) live in
 tools/blender.mjs, which reads all the reports.
@@ -35,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _common import BUDGETS, SFX_CLASSES, args  # noqa: E402
 import fit_check  # noqa: E402
+import layout_check  # noqa: E402
 
 PREFIXES = ('collision_', 'dyn_', 'inst_', 'area_', 'trigger_', 'collect_', 'spawn_', 'sfx_', 'decal_', 'anim_')
 # Optional behaviour properties on dyn_ roots (src/world/dynamicProps.js).
@@ -237,9 +240,11 @@ def main():
 
     fit_errors, fit = fit_check.check(objects, is_dynamic)
     errors.extend(fit_errors)
+    layout_errors, layout = layout_check.check(objects, bpy.context.scene, file_label)
+    errors.extend(layout_errors)
 
     report = dict(
-        file=file_label, fit=fit, triangles=total_tris, budget=budget, landmarkTriangles=landmark_tris, lod1Triangles=lod1_tris,
+        file=file_label, fit=fit, layout=layout, triangles=total_tris, budget=budget, landmarkTriangles=landmark_tris, lod1Triangles=lod1_tris,
         areas=sorted(areas), errors=errors, warnings=warnings, **counts,
     )
     os.makedirs(reports_dir, exist_ok=True)

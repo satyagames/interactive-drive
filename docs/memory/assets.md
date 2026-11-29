@@ -89,3 +89,8 @@ berm, floor paint, collectibles, Champions posts (pickups), R&R trays (drive-in)
 | AO bakes | 2,170,129 B | 2,178,634 B |
 | First load, production build | — | 9.58 MB decoded |
 | Triangles authored | 87,310 | 88,118 |
+
+## Layout (V4)
+- Base lamps 46 → 24 (12 per ring on 30° steps). RFP gate "printed lines" mesh removed.
+- Triangles authored 88,118 → 84,982. Every district file carries `layout_frame`, `layout_family` and `layout_accent`
+  scene properties (`layout_context()`), read by `layout_check.py`.

@@ -42,8 +42,11 @@ const FRAGMENT = /* glsl */ `
   }
 `
 
-/** Comfortably inside the camera's far plane (1000 m), and far past the world. */
-const RADIUS = 400
+/**
+ * Inside the iso camera's far plane (240 m, V4) so it is never clipped. It is
+ * drawn first with no depth test, so its size never hides anything.
+ */
+const RADIUS = 100
 
 export function createSky(scene) {
   const config = rendering.sky

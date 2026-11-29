@@ -139,3 +139,11 @@
   open ground and reuse spots (reset each prop home after its drop).
 - Draw-call regressions: attribute per object (`lookdev/V2/scripts/attrib.mjs`) before guessing. V3's "+1 everywhere"
   was impact dust from restless props, not geometry.
+- Two rings modelled in the same plane with the same thickness (Consulting's gears) have coplanar faces where they
+  overlap: they z-fight in the zoomed-out view, intermittently (nav D, 2 of 5 runs). Offset one in depth.
+- Grid-snapping or re-spacing a layout moves runtime-placed things relative to generated ones: the Toolkit reset pad
+  ended up inside a station area (Enter went to the area) and the R&R spot tray left a car-sized slot by the stadium.
+  Run `probe:colliders` and the nav test after any layout move; the Blender layout check cannot see `src/config.js`.
+- A far-plane change needs a frame diff at max zoom and in the overview, against a same-settings repeat for noise
+  (animated collectibles and the portal swirl change ~0.3-4 % of pixels by themselves).
+- Rounding in a seed (90.9 for 90.933) turns a computed frame yaw 0.01° off the grid; snap derived yaws.

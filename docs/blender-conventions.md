@@ -77,6 +77,40 @@ invisible ramp at a stuck spot, such as the Catalyst bridge gap) has
 within 3 cm of the band), odd shapes `collider_hull()` (ramp wedges, the
 hexagonal pencil, tree crowns).
 
+## Layout rules (doc 16 V4)
+
+`art:validate` enforces these on every district file (`blender/scripts/layout_check.py`). The generators write the
+district frame and colour family into the scene (`layout_context()` in `_common.py`), so the rules are checked in the
+district's own frame. Districts are turned by multiples of 30°, so a world grid would be impossible.
+
+| Rule | Value | Notes |
+|---|---|---|
+| Grid | statics, areas, triggers and kit instances on **0.5 m** in the district frame | the object's origin, else its box centre; props are exempt (they settle where physics puts them) |
+| Yaw | world yaw on **15°** steps; no tilt | props too |
+| Ground contact | underside within **±1 cm** of the floor or of the top of a static under it | flat floor paint (< 12 cm tall, under 0.2 m) is exempt |
+| Overlap | two statics of different assemblies interpenetrate by **≤ 5 cm** | |
+| Spacing | station areas overlap nothing; the gateway opening is clear for **2 m** each side; exhibit clusters keep **1.5 m** apart | |
+| Rows | props of one kind in a row: largest gap / smallest **≤ 1.15** | |
+| Palette | **≤ 4** colour families per district: its own (seed colour and `lighten()` steps), white, grey, one accent | `ACCENT` in `gen_district.py`; brand green is not counted |
+
+Assemblies are found by name: a district's `landmark_*` parts, the gateway (posts + lintel), each pod with its roof,
+each Decade arch, HQ's tower / "1" / "0" / portal. Use the custom property `group` to join others.
+
+Exemptions are custom properties naming what is exempt and why (`tag()` in `_common.py`):
+
+| `layout =` | Meaning | Used on |
+|---|---|---|
+| `organic` | no grid, no yaw | trees |
+| `radial` | no grid (placed on a ring or fan); yaw still on 15° | pods and their areas, base lamps, Outer Loop ramps |
+| `camera` | faces the camera azimuth (38°) | the HQ "1" and "0", its feet and trigger |
+| `sunk` | below the floor on purpose | Innovation dome, HQ portal, hedge berm |
+| `span` | carried by supports beside it | Toolkit lid, clock faces, L&D book pages, Innovation rings, HQ "0", portal |
+| `ring` | its box is meaningless | the hedge berm round the arena |
+| `figure` | props laid out as a shape, no row test | Decade cones ("10"), the Red Tape Wall bond |
+
+`palette = "exempt"` keeps an object's colours out of the count where colour is the subject (Studio's swatches and
+pencil). Several tags combine with commas (`"camera,span"`).
+
 ## Units, scale, and pivots
 
 - Blender's unit system is **Metric, unit scale 1.0** -- 1 Blender unit =

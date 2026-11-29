@@ -206,6 +206,13 @@ export const settings = {
      * value) is ten times finer than the old 0.1 m at the overview distance.
      */
     near: 1,
+    /**
+     * Far clip plane, m (V4): the fog's end (`rendering.sky.fogFar`), past
+     * which everything is fully fogged, so nothing can pop. The reference's
+     * 80 u (128 m) visibly clipped districts along the top of the frame when
+     * zoomed out (lookdev/V4 farplane/), so it isn't used. Was 1000.
+     */
+    far: 240,
     /** Degrees below horizontal (C2: atan(1.15 / hypot(1.135, 1.45))). */
     pitch: 32.0,
     /** Camera position seen from the car, degrees east of due south (C3). */
@@ -1146,7 +1153,8 @@ export const rebuild = {
     rnr: {
       /** Thank It Forward trays, one per award (the award id from the content). */
       trays: {
-        spot: { lx: -10.6, lz: 4.2, cols: 9, pitch: 0.52 },
+        // V4: 1 m further out, so the gap to the stadium wall fits a car (the probe wedged one there).
+        spot: { lx: -11.6, lz: 4.2, cols: 9, pitch: 0.52 },
         applause: { lx: -11.4, lz: -0.6, cols: 7, pitch: 0.52 },
         outstanding: { lx: -7.6, lz: -0.6, cols: 2, pitch: 0.8 },
       },
@@ -1165,8 +1173,9 @@ export const rebuild = {
      * prop type it rebuilds, `label` a key under showcase.* in ui.json.
      */
     resetPads: [
-      // In front of the wall (bricks span lx 6..12.7 at lz -1), a car's length clear of it and of area toolkit_4.
-      { district: 'toolkit', type: 'brick', lx: 10.6, lz: -4.8, label: 'resetWall' },
+      // Beside the wall's inner end (bricks span lx 5.7..12.3 at lz -1): V4 put a pod and its area where the pad
+      // used to stand (lx 10.6, lz -4.8), and an active area takes Enter from a hotspot.
+      { district: 'toolkit', type: 'brick', lx: 2.5, lz: -1.0, label: 'resetWall' },
       // In front of the pin triangle (pins span lx 12.2..15.8, lz -1..2.3; the stars start at lz 4.6).
       { district: 'rnr', type: 'pin', lx: 14, lz: -4.4, label: 'resetPins' },
     ],

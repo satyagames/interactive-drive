@@ -1,0 +1,42 @@
+{
+ "rfp_gate-zwheel": {
+  "far240VsFar1000": 0.217,
+  "noiseFar1000Twice": 0.273
+ },
+ "hq_plaza-zwheel": {
+  "far240VsFar1000": 4.174,
+  "noiseFar1000Twice": 4.271
+ },
+ "rnr_arena-zwheel": {
+  "far240VsFar1000": 2.63,
+  "noiseFar1000Twice": 2.693
+ },
+ "edge_ne-zwheel": {
+  "far240VsFar1000": 0.089,
+  "noiseFar1000Twice": 0.359
+ },
+ "spoke_w-zwheel": {
+  "far240VsFar1000": 0.37,
+  "noiseFar1000Twice": 0.418
+ },
+ "rfp_gate-zoverview": {
+  "far240VsFar1000": 0.304,
+  "noiseFar1000Twice": 0.41
+ },
+ "hq_plaza-zoverview": {
+  "far240VsFar1000": 3.774,
+  "noiseFar1000Twice": 3.859
+ },
+ "rnr_arena-zoverview": {
+  "far240VsFar1000": 4.127,
+  "noiseFar1000Twice": 4.207
+ },
+ "edge_ne-zoverview": {
+  "far240VsFar1000": 0.306,
+  "noiseFar1000Twice": 0.417
+ },
+ "spoke_w-zoverview": {
+  "far240VsFar1000": 0.321,
+  "noiseFar1000Twice": 0.387
+ }
+}
