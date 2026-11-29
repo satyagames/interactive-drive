@@ -1,0 +1,224 @@
+{
+ "cart.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 31,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 30
+  },
+  "validator": "2.0.0-dev.3.10",
+  "tris": 3140
+ },
+ "district_audit.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 44,
+   "I:NODE_EMPTY": 5
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_base.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 16,
+   "I:NODE_EMPTY": 33
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_catalyst.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 49
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_consulting.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 49
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_culture.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 49
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_decade_drive.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 49
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_hq.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 42,
+   "I:NODE_EMPTY": 7
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_innovation.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 42,
+   "I:NODE_EMPTY": 7
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_lnd.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 44,
+   "I:NODE_EMPTY": 5
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_pace.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 44,
+   "I:NODE_EMPTY": 5
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_rfp_gate.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 45,
+   "I:NODE_EMPTY": 4
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_rnr.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 43,
+   "I:NODE_EMPTY": 6
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_studio.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 49
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_tax.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 49
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "district_toolkit.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 50,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 44,
+   "I:NODE_EMPTY": 5
+  },
+  "validator": "2.0.0-dev.3.10"
+ },
+ "kit.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 14,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 13
+  },
+  "validator": "2.0.0-dev.3.10",
+  "tris": 952
+ },
+ "mascots.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 31,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 30
+  },
+  "validator": "2.0.0-dev.3.10",
+  "tris": 4784
+ },
+ "vehicle.glb": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 10,
+  "hints": 0,
+  "codes": {
+   "I:UNSUPPORTED_EXTENSION": 1,
+   "I:UNUSED_OBJECT": 9
+  },
+  "validator": "2.0.0-dev.3.10",
+  "tris": 1256
+ }
+}

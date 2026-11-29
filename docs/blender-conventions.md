@@ -49,6 +49,13 @@ Optional `dyn_` behaviour properties (src/world/dynamicProps.js):
 material isn't named that way (the car) fall back to the object-name prefix
 rules in `rendering.matcapRules`.
 
+Since V2 the arena's tints travel as **vertex colours**:
+- `export_arena.py` moves the `__<RRGGBB>` tint into COLOR_0 (linear, the `Col` attribute) and exports the material as `mc_<matcap>`;
+- `MeshBuilder.paint(hex)` colours parts inside one mesh (tree trunks), and the export multiplies the tint into that;
+- the runtime then needs one material per matcap per district, so tints don't cost draw calls.
+
+Keep every rendered mesh in a generated file on an `mc_` material.
+
 A `collision_` proxy is a **separate object** from its visual mesh, not the
 same mesh reused -- e.g. `pod_audit_managers` (visual) and
 `collision_pod_audit_managers` (proxy) are two objects at the same transform.
@@ -198,12 +205,13 @@ environment or `.env.local`, else the default install path):
      triangles). The runtime merges LOD0 and LOD1 landmarks into two sets and
      shows one by camera distance (`settings.lod.distance`, set by the
      quality tier).
-   - **Bevel**: every static visual (2 segments, 5–6 cm), dynamic-prop visual
-     and kit piece (1 segment, 3 cm) gets a rounded, smooth-shaded edge,
-     written into the mesh with bmesh. Props of one look share a mesh, and
-     that sharing is what the runtime batches them by, so the bevel goes on
-     the shared mesh, once. Floors, roads, plazas, decals and kit trees are
-     left alone.
+   - **Bevel by size** (V2, `polish_lib.bevel_by_size`):
+     - Each loose part of every static visual, dynamic-prop visual and kit piece gets its own width: 3 % of its smallest side, 2–12 cm, at most 0.3 × that side.
+     - Segments: 3 on landmark parts ≥ 2 m, 2 on other statics, `anim_` and gold letters, 2 on props ≥ 0.8 m, else 1. Profile 0.6.
+     - Shading: smooth-by-angle 30°, then face-area weighted normals.
+     - Everything is written into the mesh, not a modifier. Props of one look share a mesh, and that sharing is what the runtime batches them by, so the bevel goes on the shared mesh, once.
+     - Floors, roads, plazas and decals are left alone. Kit canopies are only smooth-shaded.
+     - Round primitives get at least one side per 0.6 m of circumference (8–28; `_common.round_segments`, `facets=True` keeps a deliberate hexagon), and `MeshBuilder.ring` sweeps one seamless band.
    - **AO**: the district's static visuals share one atlas on the `bake` UV
      layer (TEXCOORD_1), 1024² (HQ 2048²), baked against each other and a
      temporary ground plane. Downward faces and LOD1 twins sample the

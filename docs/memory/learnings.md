@@ -112,3 +112,19 @@
 - Scripted string edits can turn an escaped newline meant for a JS single-quoted string into a real line break, which
   breaks the module. Vite then serves a 500 for that file and the app never boots. `node --check` a copy of every
   touched file before loading the page.
+- Weighted normals on shared mesh data (V2): a modifier can't be applied to multi-user data. Instead:
+  1. add the modifier to a temporary object that uses the mesh;
+  2. `bpy.data.meshes.new_from_object(tmp.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)`;
+  3. `old.user_remap(new)` and remove the old mesh.
+  Copy the old mesh's custom properties first, because `new_from_object` drops them.
+- Rings built from separate box segments show a dark seam at every joint once bevelled. Sweep one band
+  (`MeshBuilder.ring`): seamless, and fewer triangles.
+- Two blobs that intersect at a shallow angle depth-fight in stripes from the zoomed-out camera. The nav test's
+  section D caught it once in three runs. Overlap blobs so their surfaces meet steeply.
+- Blender 5.2's glTF exporter writes vertex colours only with `export_vertex_color='ACTIVE'` (the default 'MATERIAL'
+  needs a node that uses them). A flat colour per mesh costs about 5 % of a district file under Draco.
+- `export_draco_color_quantization` made no size difference for flat per-mesh colours. Geometry (bevels, rounds and
+  the vertex splits from custom normals) is what grows a GLB.
+- The Khronos glTF-Validator does not decode Draco: on our GLBs it reports only infos. Check geometry after loading
+  as well (finite positions, unit normals, colours in range).
+

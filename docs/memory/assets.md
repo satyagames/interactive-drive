@@ -1,6 +1,6 @@
 # Assets
 
-Generated and authored runtime assets, where they come from and how to rebuild them. Started in V1 (doc 16). V2 adds
+Generated and authored runtime assets, where they come from and how to rebuild them. Started in V1 (doc 16). V2 added
 the Blender model and bevel inventory.
 
 ## Matcaps (`public/textures/matcaps/*.png`, 256 × 256, sRGB)
@@ -31,4 +31,47 @@ centre texel of each file equals its `hex` (the script checks the round trip).
 
 ## Bakes and models
 `public/models/*.glb`, `public/textures/bake/*.jpg` and `cart-ao.jpg` come from `npm run art:build` / `art:cart` (see
-AGENTS.md). Inventory to follow in V2.
+AGENTS.md). Never edit the `.blend` files; they are rebuilt from the generators.
+
+### Model inventory (V2, 2026-11-29; V1 → V2)
+Tris are rendered meshes in the `.blend`, colliders excluded, LOD1 twins included in "tris" and listed separately.
+Bevel is the range of per-part widths `polish.py` used (`blender/reports/bevel/*.json`, git-ignored). Every district
+has LOD1 twins for its `landmark_*` meshes (`<name>_LOD1`, the pre-bevel blockout). AO bakes are 1024 px (HQ and base
+2048 px).
+
+| GLB | Tris | Landmark tris | LOD1 tris | Size | Bevel width (m) |
+|---|---|---|---|---|---|
+| kit.glb | 776 → 1,360 | — | — | 16.6 → 19.2 KB | 0.020 |
+| district_base.glb | 10,962 → 5,202 | — | — | 217.2 → 168.9 KB | 0.020–0.065 |
+| district_hq.glb | 9,868 → 10,020 | 5,232 → 5,148 | 1,296 → 1,468 | 163.5 → 162.9 KB | 0.020–0.120 |
+| district_rfp_gate.glb | 7,388 → 7,548 | 3,996 → 4,080 | 444 → 520 | 127.3 → 140.5 KB | 0.010–0.090 |
+| district_decade_drive.glb | 5,524 → 5,524 | 3,240 → 3,240 | 360 → 360 | 160.2 → 172.4 KB | 0.020–0.025 |
+| district_audit.glb | 4,898 → 5,622 | 2,596 → 2,308 | 292 → 404 | 111.5 → 117.5 KB | 0.020–0.090 |
+| district_tax.glb | 5,106 → 6,538 | 2,424 → 3,588 | 504 → 556 | 120.9 → 146.5 KB | 0.020–0.080 |
+| district_consulting.glb | 6,002 → 6,526 | 3,616 → 3,184 | 400 → 736 | 125.7 → 132.5 KB | 0.020–0.070 |
+| district_pace.glb | 3,694 → 4,566 | 620 → 1,132 | 140 → 188 | 78.6 → 92.3 KB | 0.015–0.070 |
+| district_studio.glb | 4,194 → 4,966 | 2,108 → 2,584 | 268 → 336 | 107.7 → 122.5 KB | 0.020–0.070 |
+| district_catalyst.glb | 4,958 → 5,636 | 3,432 → 3,392 | 632 → 1,172 | 120.1 → 136.6 KB | 0.020–0.070 |
+| district_innovation.glb | 8,110 → 7,462 | 648 → 1,484 | 360 → 812 | 100.9 → 110.4 KB | 0.020–0.070 |
+| district_rnr.glb | 8,454 → 8,362 | 4,128 → 3,472 | 512 → 752 | 138.4 → 143.1 KB | 0.020–0.085 |
+| district_lnd.glb | 2,462 → 3,346 | 864 → 1,376 | 96 → 144 | 73.1 → 88.5 KB | 0.020–0.090 |
+| district_toolkit.glb | 3,150 → 4,222 | 648 → 1,240 | 72 → 120 | 94.9 → 112.4 KB | 0.020–0.120 |
+| district_culture.glb | 6,406 → 8,702 | 2,900 → 4,444 | 372 → 692 | 148.0 → 181.0 KB | 0.020–0.070 |
+| cart.glb | 3,188 (budget 4k) | — | — | 47.4 → 48.2 KB | `gen_cart.py` |
+| mascots.glb | 712–980 each (budget 1.5k) | — | — | 43.3 → 42.6 KB | `gen_mascots.py` |
+| vehicle.glb | unchanged (`?vehicle=sim` only) | | | 11.3 KB | `blender/scene.blend` |
+
+Totals: arena GLBs 1,950,220 → 2,096,460 B (+7.5 %), all GLBs +7.1 %, bakes 2,274,725 → 2,170,129 B.
+
+**Kit pieces** (tris V1 → V2, one instanced draw per piece per district): tree-a 48 + 20 trunk mesh → 268 (trunk
+painted in), tree-b 100 → 188, tree-c 44 → 316, lamp 112 → 136, lamp head 44, dot 108, golden 124, shuriken 176.
+
+**Budgets** (`_common.BUDGETS`, checked by `art:validate`): district 25k, landmarks 6k per district (HQ 9k, the
+hero), pod 1.2k, prop 300, letter 400, tree 320, cart 4k, mascot 1.5k.
+
+### How colour reaches a mesh (V2)
+- Generators name materials `mc_<matcap>` or `mc_<matcap>__<RRGGBB>`.
+- `MeshBuilder.paint(hex)` writes per-part colours (tree trunks).
+- At export, `export_arena.py` moves the tint into COLOR_0 (linear, multiplied into any painted colour) and renames the material to `mc_<matcap>`. Every rendered mesh gets COLOR_0, white when untinted.
+- At runtime, one material per matcap × bake × effect profile serves all tints, so `mergeStatics` draws one mesh per matcap per district (plus the LOD sets).
+- The cart and mascots export themselves and still use tinted material names, which `parseMatcapMaterialName` reads as before.

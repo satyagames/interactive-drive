@@ -27,7 +27,8 @@ import { loadKit, placeKitInstances } from './kitInstances.js'
  *   sfx_*            ambient emitter (radius = scale), for Phase 8
  *   anim_*           kinematic visual, spun about its own axis (props spin, axis)
  *   anything else    static visual; merged per material per district so a
- *                    whole district costs a handful of draw calls
+ *                    whole district costs a handful of draw calls (tints
+ *                    are vertex colours since V2, so one material per matcap)
  *   landmark_*[_LOD1] a static visual with a level of detail: LOD0 (bevelled)
  *                    and LOD1 (the plain blockout, art:polish) merge into two
  *                    separate sets, and `updateLod()` shows one by distance
@@ -277,8 +278,10 @@ function mergeStatics(meshes, id) {
   for (const [material, members] of byMaterial) {
     const geometries = members.map((mesh) => {
       const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
-      // Keep the bake UVs (uv1): a baked material samples them.
+      // Keep the bake UVs (uv1): a baked material samples them. Keep the
+      // vertex colours (the tints since V2) when the material reads them.
       for (const name of Object.keys(g.attributes)) {
+        if (name === 'color' && material.vertexColors) continue
         if (name !== 'position' && name !== 'normal' && name !== 'uv1') g.deleteAttribute(name)
       }
       g.applyMatrix4(mesh.matrixWorld)

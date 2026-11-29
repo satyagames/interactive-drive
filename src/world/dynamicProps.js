@@ -56,7 +56,9 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
       const prop = createProp(root, name)
       if (!prop) continue
       props.push(prop)
-      const key = `${prop.type}|${prop.visual.material.uuid}`
+      // Geometry too: since V2 a tint lives in the mesh's vertex colours, so
+      // two looks of one type can share a material but not a mesh.
+      const key = `${prop.type}|${prop.visual.geometry.uuid}|${prop.visual.material.uuid}`
       if (!byLook.has(key)) byLook.set(key, [])
       byLook.get(key).push(prop)
     }
@@ -68,8 +70,10 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
       mesh.name = `${name}:dyn:${members[0].type}`
       mesh.userData.dynamic = true
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-      // Props move, so the batch is never frustum-culled as a whole.
-      mesh.frustumCulled = false
+      // Props move, so the batch's bounding sphere is refreshed whenever a
+      // member's matrix is written (`update()`); with it the batch is
+      // frustum-culled like any mesh (V2: every batch in the arena was drawn
+      // in every view, about 70 draw calls).
       group.add(mesh)
       const batch = { mesh, members }
       members.forEach((prop, index) => {
@@ -78,6 +82,7 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
         writeInstance(prop)
       })
       mesh.instanceMatrix.needsUpdate = true
+      refreshBounds(mesh)
       batches.push(batch)
       meshes.push(mesh)
     }
@@ -193,6 +198,16 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
     prop.prevPos.set(t.x, t.y, t.z)
     prop.prevQuat.set(r.x, r.y, r.z, r.w)
     prop.hasPrev = true
+  }
+
+  /**
+   * The union of the batch's instance spheres, padded a little: the reveal
+   * (src/render/shading) moves vertices in the shader, outside these bounds.
+   * O(members), no allocation after the first call.
+   */
+  function refreshBounds(mesh) {
+    mesh.computeBoundingSphere()
+    mesh.boundingSphere.radius += BOUNDS_PAD
   }
 
   function writeInstance(prop, alpha = 1) {
@@ -313,7 +328,10 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
           awakeByDistrict.get(prop.district).push(prop)
         }
       }
-      if (dirty) batch.mesh.instanceMatrix.needsUpdate = true
+      if (dirty) {
+        batch.mesh.instanceMatrix.needsUpdate = true
+        refreshBounds(batch.mesh)
+      }
     }
 
     // Rapier's own sleep misses bodies held by a joint (bulbs, balloons hover
@@ -365,6 +383,8 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
 
 /** Seconds a prop must stay nearly still before it is put to sleep. */
 const IDLE_SLEEP = 1.0
+/** m added to a prop batch's bounding sphere (see `refreshBounds`). */
+const BOUNDS_PAD = 0.5
 
 function isStill(body) {
   const w = body.angvel()

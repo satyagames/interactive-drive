@@ -9,8 +9,8 @@ landmark, one pod + `area_<station id>` per content station, a themed
 playground of dynamic props, trees, a spawn point and an ambience emitter.
 HQ, the RFP Gate and the Decade Drive have their own layouts.
 
-Shapes are deliberately primitive (Phase 10 replaces them with final art);
-what matters here is names, positions, colliders and budgets.
+Shapes are simple and rounded by polish.py (V2: bevel by size, weighted
+normals); what matters here is names, positions, colliders and budgets.
 """
 
 import math
@@ -60,7 +60,7 @@ def _cyl_prop(r, h, mass, sfx_class, segments=10, **extra):
 
 
 def _ball_prop(r, mass, sfx_class, **extra):
-    return dict(y=r, visual=lambda mb: mb.sphere((0, 0, 0), r, segments=12, rings=8),
+    return dict(y=r, visual=lambda mb: mb.sphere((0, 0, 0), r, segments=12, rings=8, cap=18),
                 colliders=[('sph', (0, 0, 0), r * 0.92)], mass=mass, sfx=sfx_class, foot=2 * r, **extra)
 
 
@@ -145,7 +145,14 @@ def gateway(coll, ident, frame, radius, tint, label_mat):
     post = material('ivory', WHITE)
     for side in (-1, 1):
         x, z = frame.to_world(side * 4.2, -radius + 1)
-        solid_box(f'landmark_{ident}_gatepost_{"lr"[side > 0]}', coll, post, (x, 0, z), (0.8, 4.6, 0.8), yaw=frame.yaw())
+        name = f'landmark_{ident}_gatepost_{"lr"[side > 0]}'
+        # V2: a post with a plinth and a cap, not a bare box (doc 16 V2.3).
+        visual(name, coll, post, lambda mb: (
+            mb.box((0, 0.2, 0), (1.0, 0.4, 1.0)),
+            mb.box((0, 2.3, 0), (0.8, 3.8, 0.8)),
+            mb.box((0, 4.35, 0), (1.0, 0.3, 1.0)),
+        ), location=(x, 0, z), yaw=frame.yaw())
+        collider_box(name, coll, (x, 2.3, z), (0.8, 4.6, 0.8), yaw=frame.yaw())
     x, z = frame.to_world(0, -radius + 1)
     visual(f'landmark_{ident}_lintel', coll, label_mat, lambda mb: mb.box((0, 4.9, 0), (9.2, 0.9, 0.5)),
            location=(x, 0, z), yaw=frame.yaw())
@@ -186,14 +193,22 @@ def pods(coll, ident, frame, stations, radius, tint):
         x, z = frame.to_world(lx, lz)
         yaw = frame.yaw(math.pi - a)   # local -Z towards the centre
         solid_box(f'pod_{station["id"]}', coll, body, (x, 0, z), (3.2, 2.6, 2.4), yaw=yaw)
-        visual(f'pod_{station["id"]}_roof', coll, roof, lambda mb: mb.box((0, 2.75, 0), (3.8, 0.3, 3.0)),
-               location=(x, 0, z), yaw=yaw)
+        # V2: a stepped, soft roof (eave + raised cap), not a flat slab.
+        visual(f'pod_{station["id"]}_roof', coll, roof, lambda mb: (
+            mb.box((0, 2.75, 0), (3.8, 0.3, 3.0)),
+            mb.box((0, 3.04, 0), (2.9, 0.28, 2.1)),
+        ), location=(x, 0, z), yaw=yaw)
         inner = ring - 4.2
         ax, az = frame.to_world(inner * math.sin(a), -inner * math.cos(a))
         area(station['id'], coll, (ax, 0, az), (2.2, 1.5, 2.2), yaw=yaw)
 
 
-def trees_around(coll, ident, frame, radius, count, skip_front=60.0, skip_back=0.0):
+#: V2 (doc 16 V2.3, doc 10's hero-silhouette idea): one tree silhouette per
+#: district, so each reads as a place, and one instanced batch instead of three.
+TREE_FAMILY = {'territory': 'tree-a', 'pillar': 'tree-b', 'rfp_gate': 'tree-c'}
+
+
+def trees_around(coll, ident, frame, radius, count, skip_front=60.0, skip_back=0.0, family='tree-a'):
     """Trees on a band just outside the plaza; angle 0 = the gateway (front) side."""
     r = rng(f'trees-{ident}')
     placed = 0
@@ -207,7 +222,8 @@ def trees_around(coll, ident, frame, radius, count, skip_front=60.0, skip_back=0
         rr = radius + r.uniform(1.5, 4.5)
         lx, lz = rr * math.sin(math.radians(a)), -rr * math.cos(math.radians(a))
         x, z = frame.to_world(lx, lz)
-        inst(r.choice(['tree-a', 'tree-b', 'tree-c']), f'{ident}_{placed}', coll, (x, 0, z), r.uniform(0, math.tau), r.uniform(0.8, 1.2))
+        r.choice(['tree-a', 'tree-b', 'tree-c'])   # kept: the layout's random stream stays as before
+        inst(family, f'{ident}_{placed}', coll, (x, 0, z), r.uniform(0, math.tau), r.uniform(0.8, 1.2))
         placed += 1
 
 
@@ -298,15 +314,15 @@ def landmark(coll, ident, frame, tint, radius):
         visual('landmark_pace_tower_cab', coll, accent, lambda mb: mb.box((0, 11.8, 0), (4.0, 1.6, 4.0)), location=(tx, 0, tz), yaw=yaw)
     elif ident == 'studio':   # pencil obelisk + swatch fan wall + easel
         px, pz = at(-3.0, 1.0)
-        visual('landmark_studio_pencil', coll, main, lambda mb: mb.cylinder((0, 6.8, 0), 1.3, 10.8, 6), location=(px, 0, pz))
+        visual('landmark_studio_pencil', coll, main, lambda mb: mb.cylinder((0, 6.8, 0), 1.3, 10.8, 6, facets=True), location=(px, 0, pz))
         visual('landmark_studio_pencil_eraser', coll, material('ivory', '#E86A5C'),
                lambda mb: mb.cylinder((0, 0.35, 0), 1.25, 0.7, 12), location=(px, 0, pz))
         visual('landmark_studio_pencil_ferrule', coll, material('stone', '#C9CED6'),
                lambda mb: mb.cylinder((0, 1.05, 0), 1.36, 0.7, 12), location=(px, 0, pz))
         visual('landmark_studio_pencil_wood', coll, material('ivory', '#E8C99A'),
-               lambda mb: mb.cylinder((0, 13.2, 0), 1.3, 2.0, 6, top_radius=0.32), location=(px, 0, pz))
+               lambda mb: mb.cylinder((0, 13.2, 0), 1.3, 2.0, 6, top_radius=0.32, facets=True), location=(px, 0, pz))
         visual('landmark_studio_pencil_lead', coll, material('dark'),
-               lambda mb: mb.cylinder((0, 14.55, 0), 0.32, 0.7, 6, top_radius=0.03), location=(px, 0, pz))
+               lambda mb: mb.cylinder((0, 14.55, 0), 0.32, 0.7, 6, top_radius=0.03, facets=True), location=(px, 0, pz))
         collider_cylinder('landmark_studio_pencil', coll, (px, 6.0, pz), 1.3, 12.0)
         sx, sz = at(4.0, 2.5)
         swatches = ('#E86A5C', '#E3B505', '#86BC25', '#00A3E0', '#7F5BA6')
@@ -506,7 +522,7 @@ def build_district(coll, ident, info, seed):
         playground(coll, ident, frame, items, side, radius, mat_for, z0=z0)
 
     trees_around(coll, ident, frame, radius, 10 if info['kind'] == 'territory' else 14,
-                 skip_back=70.0 if ident in ('consulting', 'catalyst') else 0.0)
+                 skip_back=70.0 if ident in ('consulting', 'catalyst') else 0.0, family=TREE_FAMILY[info['kind']])
     sfx(ident, coll, (frame.x, 2.0, frame.z), radius + 6)
 
     if ident in SHURIKEN:
@@ -750,7 +766,7 @@ def build_gate(coll, info):
     for i in range(4):
         prop(coll, 'cone', i, frame, -3.0 + i * 2.0, -15.0, material('ivory', '#ED8B00'), suffix='gate_')
     sfx('rfp_gate', coll, (frame.x, 2, frame.z), L.PILLAR_RADIUS + 6)
-    trees_around(coll, 'rfp_gate', frame, L.PILLAR_RADIUS, 12)
+    trees_around(coll, 'rfp_gate', frame, L.PILLAR_RADIUS, 12, family=TREE_FAMILY['rfp_gate'])
 
 
 def build_decade_drive(coll, seed):

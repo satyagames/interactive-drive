@@ -125,8 +125,13 @@ export function applyMatcapMaterials(root, assets, { bakeFor = null } = {}) {
     const named = parseMatcapMaterialName(object.material?.name)
     const matcapName = named?.matcap ?? matchRule(rendering.matcapRules, name)?.matcap ?? rendering.defaultMatcap
 
+    // Since V2 the arena's tints arrive as vertex colours (COLOR_0, written
+    // by blender/scripts/export_arena.py), so one material per matcap serves
+    // every tint and the per-material merge (world.js) needs fewer draws.
+    const vertexColors = Boolean(object.geometry?.attributes.color)
+
     if (object.material) replaced.add(object.material)
-    object.material = getMaterial(assets, matcapName, bakeFile, effectProfile(name), named?.tint ?? null)
+    object.material = getMaterial(assets, matcapName, bakeFile, effectProfile(name), named?.tint ?? null, vertexColors)
   })
 
   // Skip anything from the shared cache -- calling this twice (world, then
@@ -157,8 +162,8 @@ export function parseMatcapMaterialName(name) {
   return { matcap, tint: match[2] ? `#${match[2].toUpperCase()}` : null }
 }
 
-function getMaterial(assets, matcapName, bakeFile, profile = effectProfile(matcapName), tint = null) {
-  const key = `${matcapName}|${bakeFile ?? ''}|${profile.name}|${tint ?? ''}`
+function getMaterial(assets, matcapName, bakeFile, profile = effectProfile(matcapName), tint = null, vertexColors = false) {
+  const key = `${matcapName}|${bakeFile ?? ''}|${profile.name}|${tint ?? ''}${vertexColors ? '|vc' : ''}`
   const cached = assets.cache.get(key)
   if (cached) return cached
 
@@ -167,6 +172,7 @@ function getMaterial(assets, matcapName, bakeFile, profile = effectProfile(matca
     map: bakeFile ? assets.bakes.get(bakeFile) ?? null : null,
     // A tint multiplies the matcap (authored sRGB, like every hex here).
     color: tint ?? 0xffffff,
+    vertexColors,
     fog: true,
   })
   material.name = `matcap:${key}`

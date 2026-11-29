@@ -46,9 +46,14 @@ SEED_PATH = os.path.join(ROOT, 'content', 'arena.seed.json')
 BUDGETS = {
     'district': 25000,
     'landmark': 6000,
+    # V2: HQ is the hero (doc 16 V2.4 allows a hero up to 50k); its tower,
+    # bands and "10" carry the 32-segment rounds and 3-segment bevels.
+    'landmark_hero': 9000,
     'pod': 1200,
     'prop': 300,
-    'tree': 250,
+    # V2: blob canopies (doc 16 V2.3). Doc 04 said 250; doc 16 allows props
+    # up to 5k. Trees are instanced, so this is per tree type, not per tree.
+    'tree': 320,
     'letter': 400,
 }
 
@@ -158,15 +163,57 @@ def material(matcap, tint=None):
 
 # ---- mesh building -----------------------------------------------------------
 
+#: V2 (doc 16 V2.2): round things get at least one segment per this many
+#: metres of circumference (0.6 m: a 6 m tower at 28 sides bulges 4 cm, under a
+#: pixel at default zoom), at least SEG_MIN and (unless asked) at most SEG_MAX,
+#: so no cylinder or sphere shows polygons at default zoom.
+SEG_LENGTH = 0.6
+SEG_MIN = 8
+SEG_MAX = 28
+
+
+def round_segments(radius, segments, facets=False):
+    if facets:
+        return segments
+    want = math.ceil(math.tau * radius / SEG_LENGTH)
+    return max(segments, SEG_MIN, min(want, SEG_MAX))
+
+
+def srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_linear(hexcode):
+    h = hexcode.lstrip('#')
+    return tuple(srgb_to_linear(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4))
+
+
+#: Name of the colour attribute the exporter writes as COLOR_0 (V2: tints).
+COLOR_ATTR = 'Col'
+
+
 class MeshBuilder:
     """
     Accumulates game-space primitives into one bmesh, so a whole compound
     shape (a landmark, a letter) becomes one object and one draw.
     Positions are relative to the object's origin, in game axes.
+
+    `paint(hex)` colours the primitives that follow (a per-vertex colour that
+    multiplies the mesh's material tint; export_arena.py), so one mesh and one
+    draw can carry, say, a green canopy on a brown trunk.
     """
 
     def __init__(self):
         self.bm = bmesh.new()
+        self._paint = None
+        self._painted = []   # (first new vertex index, colour)
+        self._any_paint = False
+
+    def paint(self, hexcode=None):
+        self.bm.verts.ensure_lookup_table()
+        self._painted.append((len(self.bm.verts), hex_linear(hexcode) if hexcode else (1.0, 1.0, 1.0)))
+        self._any_paint = self._any_paint or hexcode is not None
+        return self
 
     def _matrix(self, centre, size, yaw=0.0, pitch=0.0):
         # Game (w, h, d) -> Blender (w, d, h); rotations as documented above.
@@ -179,7 +226,8 @@ class MeshBuilder:
         bmesh.ops.create_cube(self.bm, size=1.0, matrix=self._matrix(centre, size, yaw, pitch))
         return self
 
-    def cylinder(self, centre, radius, height, segments=12, top_radius=None, yaw=0.0, pitch=0.0):
+    def cylinder(self, centre, radius, height, segments=12, top_radius=None, yaw=0.0, pitch=0.0, facets=False):
+        segments = round_segments(max(radius, top_radius or 0.0), segments, facets)
         m = self._matrix(centre, (1, 1, 1), yaw, pitch)
         bmesh.ops.create_cone(
             self.bm, cap_ends=True, cap_tris=False, segments=segments,
@@ -188,11 +236,26 @@ class MeshBuilder:
         )
         return self
 
-    def sphere(self, centre, radius, segments=10, rings=6):
+    def sphere(self, centre, radius, segments=10, rings=6, cap=SEG_MAX):
+        segments = min(round_segments(radius, segments), max(segments, cap))
+        rings = max(rings, segments // 2)
         bmesh.ops.create_uvsphere(
             self.bm, u_segments=segments, v_segments=rings, radius=radius,
             matrix=self._matrix(centre, (1, 1, 1)),
         )
+        return self
+
+    def blob(self, centre, radius, squash=1.0, stretch=1.0, subdivisions=2, segments=None):
+        """
+        A soft organic lump (canopies, bushes), `squash` scales its height,
+        `stretch` its width: an icosphere (80 tris at subdivisions 2), or with
+        `segments` a UV sphere, whose rounder silhouette suits a lone canopy.
+        """
+        m = self._matrix(centre, (radius * stretch, radius * squash, radius * stretch))
+        if segments:
+            bmesh.ops.create_uvsphere(self.bm, u_segments=segments, v_segments=segments // 2, radius=1.0, matrix=m)
+        else:
+            bmesh.ops.create_icosphere(self.bm, subdivisions=subdivisions, radius=1.0, matrix=m)
         return self
 
     def wedge(self, centre, length, width, height, yaw=0.0):
@@ -207,34 +270,65 @@ class MeshBuilder:
 
     def ring(self, centre, radius, tube, segments=16, thickness=None, vertical=True, yaw=0.0, skip=()):
         """
-        A ring of box segments (the "0", portals, arches, stadium walls).
-        Vertical rings stand in the local XY plane; segment i sits at angle
-        (i + 0.5) / segments * 360° from local +X (vertical: towards +Y;
-        horizontal: towards +Z). `skip` leaves segments out (openings).
+        A ring band (the "0", portals, arches, stadium walls): a rectangle
+        `tube` wide (radially) and `thickness` deep, swept round a circle.
+        Vertical rings stand in the local XY plane (yawed about +Y), angle 0 at
+        local +X, counter-clockwise towards +Y; horizontal rings lie on the
+        floor, angle 0 at +X towards +Z (no yaw: the caller's object yaw turns
+        them). `segments` divides the circle for `skip` (openings: segment i
+        spans i/segments to (i+1)/segments of a turn); each run is swept as one
+        seamless band, subdivided finely enough to look round (V2: these were
+        separate boxes, faceted and seamed).
         """
         depth = thickness or tube
-        for i in range(segments):
-            if i in skip:
-                continue
-            a = (i + 0.5) / segments * math.tau
-            seg_len = 2 * radius * math.sin(math.pi / segments) + tube * 0.3
+        fine = max(round_segments(radius + tube / 2, segments), segments)
+        per = max(1, math.ceil(fine / segments))
+        c, s = math.cos(yaw), math.sin(yaw)
+        inner, outer = radius - tube / 2, radius + tube / 2
+
+        def point(r, a, d):
             if vertical:
-                lx, ly = radius * math.cos(a), radius * math.sin(a)
-                c, s = math.cos(yaw), math.sin(yaw)
-                pos = (centre[0] + lx * c, centre[1] + ly, centre[2] - lx * s)
-                # Tangent (-sin a, cos a) in the game XY plane is Blender
-                # (-sin a, 0, cos a): a rotation of -(a + 90°) about Blender Y.
-                m = (Matrix.Translation(g2b(*pos)) @ Matrix.Rotation(yaw, 4, 'Z')
-                     @ Matrix.Rotation(-(a + math.pi / 2), 4, 'Y')
-                     @ Matrix.Diagonal((seg_len, depth, tube, 1.0)))
-            else:
-                lx, lz = radius * math.cos(a), radius * math.sin(a)
-                pos = (centre[0] + lx, centre[1], centre[2] + lz)
-                # Tangent (-sin a, cos a) on the game floor is Blender
-                # (-sin a, -cos a, 0): a rotation of -(a + 90°) about Blender Z.
-                m = (Matrix.Translation(g2b(*pos)) @ Matrix.Rotation(-(a + math.pi / 2), 4, 'Z')
-                     @ Matrix.Diagonal((seg_len, tube, depth, 1.0)))
-            bmesh.ops.create_cube(self.bm, size=1.0, matrix=m)
+                lx, ly, lz = r * math.cos(a), r * math.sin(a), d
+                return g2b(centre[0] + lx * c + lz * s, centre[1] + ly, centre[2] - lx * s + lz * c)
+            return g2b(centre[0] + r * math.cos(a), centre[1] + d, centre[2] + r * math.sin(a))
+
+        # Runs of consecutive kept segments (wrapping round when the ring has an opening).
+        kept = [i for i in range(segments) if i not in skip]
+        if not kept:
+            return self
+        closed = len(kept) == segments
+        runs = []
+        if closed:
+            runs = [(0, segments)]
+        else:
+            first = next(i for i in range(segments) if i not in skip and (i - 1) % segments in skip)
+            i = first
+            while True:
+                length = 0
+                while (i + length) % segments not in skip and length < segments:
+                    length += 1
+                runs.append((i, length))
+                i = (i + length) % segments
+                while i in skip:
+                    i = (i + 1) % segments
+                if i == first:
+                    break
+        hd = depth / 2
+        for start, length in runs:
+            steps = length * per
+            rings = []
+            for k in range(steps + (0 if closed else 1)):
+                a = (start + k / per) / segments * math.tau
+                rings.append([self.bm.verts.new(point(r, a, d)) for r, d in ((inner, -hd), (outer, -hd), (outer, hd), (inner, hd))])
+            count = len(rings)
+            for k in range(steps if closed else count - 1):
+                p, q = rings[k], rings[(k + 1) % count]
+                for j in range(4):
+                    jn = (j + 1) % 4
+                    self.bm.faces.new((p[j], p[jn], q[jn], q[j]))
+            if not closed:
+                self.bm.faces.new(rings[0])
+                self.bm.faces.new(list(reversed(rings[-1])))
         return self
 
     def annulus(self, centre, inner, outer, y=0.0, segments=96):
@@ -260,8 +354,20 @@ class MeshBuilder:
     def to_object(self, name, coll, mat=None, location=(0, 0, 0), yaw=0.0, parent=None):
         mesh = bpy.data.meshes.new(name)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        colours = None
+        if self._any_paint:
+            self.bm.verts.ensure_lookup_table()
+            colours = [(1.0, 1.0, 1.0)] * len(self.bm.verts)
+            marks = self._painted + [(len(self.bm.verts), None)]
+            for (start, colour), (end, _) in zip(marks, marks[1:]):
+                for i in range(start, end):
+                    colours[i] = colour
         self.bm.to_mesh(mesh)
         self.bm.free()
+        if colours is not None:
+            attr = mesh.color_attributes.new(COLOR_ATTR, 'FLOAT_COLOR', 'POINT')
+            for i, c in enumerate(colours):
+                attr.data[i].color = (*c, 1.0)
         for poly in mesh.polygons:
             poly.use_smooth = False
         if mat is not None:

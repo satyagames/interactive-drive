@@ -8,6 +8,8 @@ Adapted from the prototype's `blender/bevel.py` and `blender/bake_ao.py`
 objects in any generated .blend.
 
   bevel(obj, width)       apply a 2-segment angle-limited bevel, shade smooth
+  bevel_by_size(obj, ..)  the same, with a width per loose part from its size (V2)
+  weighted_normals(obj)   face-area weighted custom normals, flat faces stay flat
   ensure_bake_uv(obj)     add the `bake` layer second (glTF TEXCOORD_1)
   unwrap(objs)            pack all of them into one 0.02..1 atlas
   dump_uv(obj)            point every loop at the reserved white corner
@@ -25,7 +27,7 @@ UV_LAYER = 'bake'
 ART_UV_LAYER = 'UVMap'
 SEGMENTS = 2
 BEVEL_ANGLE = math.radians(30.0)
-SMOOTH_ANGLE = math.radians(40.0)
+SMOOTH_ANGLE = math.radians(30.0)
 #: Atlas islands are packed into [ATLAS_MIN, 1]; the square below it stays white,
 #: so geometry that has no bake of its own (LOD1 copies) can point there.
 ATLAS_MIN = 0.03
@@ -33,6 +35,14 @@ DUMP_UV = (0.008, 0.008)
 #: Contrast curve on the raw AO (see blender/bake_ao.py AO_GAMMA).
 AO_GAMMA = 1.7
 BEVEL_TAG = 'bevel_applied'
+#: Bevel by size (doc 16 V2.1): width = SIZE_FRACTION x a loose part's smallest
+#: dimension, clamped to [WIDTH_MIN, WIDTH_MAX], and never more than
+#: THIN_LIMIT x that dimension (a 5 cm plate keeps a flat face).
+SIZE_FRACTION = 0.03
+WIDTH_MIN = 0.02
+WIDTH_MAX = 0.12
+THIN_LIMIT = 0.3
+PROFILE = 0.6
 
 
 def select_only(objs):
@@ -69,6 +79,118 @@ def bevel(obj, width, segments=SEGMENTS):
     mesh.update()
     shade_by_angle(obj)
     mesh[BEVEL_TAG] = 1
+
+
+def _islands(bm):
+    """Loose parts as lists of vertices (bmesh union-find over edges)."""
+    parent = list(range(len(bm.verts)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    bm.verts.index_update()
+    for edge in bm.edges:
+        a, b = find(edge.verts[0].index), find(edge.verts[1].index)
+        if a != b:
+            parent[a] = b
+    groups = {}
+    for v in bm.verts:
+        groups.setdefault(find(v.index), []).append(v)
+    return list(groups.values())
+
+
+def size_width(dims):
+    smallest = max(min(dims), 1e-4)
+    width = min(max(SIZE_FRACTION * smallest, WIDTH_MIN), WIDTH_MAX)
+    return min(width, THIN_LIMIT * smallest)
+
+
+def bevel_by_size(obj, segments, big_segments=None, big_size=0.8, scale=1.0):
+    """
+    Doc 16 V2.1: every loose part of the mesh gets its own bevel width from
+    its own size (generators pack many primitives into one mesh, so the
+    object's bounds say nothing about a 30 cm rail on a 10 m tower).
+    `big_segments` applies to parts whose smallest side is >= `big_size` m.
+    Same sharing rules as `bevel()`: written into the mesh, tagged once.
+    Returns (min width, max width) used, for the asset inventory.
+    """
+    mesh = obj.data
+    if mesh.get(BEVEL_TAG):
+        return tuple(mesh.get('bevel_range', (0.0, 0.0)))
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    island_key = {}
+    for verts in _islands(bm):
+        cos = [v.co for v in verts]
+        dims = [(max(c[k] for c in cos) - min(c[k] for c in cos)) * scale for k in range(3)]
+        width = round(size_width(dims) / 0.005) * 0.005 / scale
+        segs = big_segments if big_segments and min(dims) >= big_size else segments
+        for v in verts:
+            island_key[v] = (width, segs)
+    buckets = {}
+    for e in bm.edges:
+        key = island_key[e.verts[0]]
+        if key[0] > 0 and e.is_manifold and e.calc_face_angle(0.0) > BEVEL_ANGLE:
+            buckets.setdefault(key, []).append(e)
+    used = []
+    for (width, segs), edges in sorted(buckets.items()):
+        edges = [e for e in edges if e.is_valid]
+        if not edges:
+            continue
+        bmesh.ops.bevel(
+            bm, geom=edges, offset=width, offset_type='OFFSET', segments=segs, profile=PROFILE,
+            affect='EDGES', clamp_overlap=True, miter_outer='ARC',
+        )
+        used.append(width * scale)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    shade_by_angle(obj)
+    mesh = weighted_normals(obj)
+    rng = (round(min(used), 3), round(max(used), 3)) if used else (0.0, 0.0)
+    mesh[BEVEL_TAG] = 1
+    mesh['bevel_range'] = rng
+    return rng
+
+
+def weighted_normals(obj):
+    """
+    Face-area weighted custom normals (keep sharp edges): big flat faces stay
+    flat and the bevel strips carry the curvature, so edges catch the matcap
+    highlight. Modifiers can't be applied to shared (multi-user) mesh data,
+    so the result is evaluated into a new mesh that replaces the old one for
+    every user. Returns the new mesh.
+    """
+    old = obj.data
+    tmp = bpy.data.objects.new('__wn_tmp', old)
+    bpy.context.scene.collection.objects.link(tmp)
+    mod = tmp.modifiers.new('wn', 'WEIGHTED_NORMAL')
+    mod.mode = 'FACE_AREA'
+    mod.keep_sharp = True
+    mod.weight = 50
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    new = bpy.data.meshes.new_from_object(tmp.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+    bpy.data.objects.remove(tmp, do_unlink=True)
+    for key in old.keys():
+        new[key] = old[key]
+    name = old.name
+    old.user_remap(new)
+    bpy.data.meshes.remove(old)
+    new.name = name
+    return new
+
+
+def shade_smooth_all(obj):
+    """Soft organic shapes (canopies, blobs): smooth everywhere, no creases."""
+    mesh = obj.data
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    sharp = mesh.attributes.get('sharp_edge')
+    if sharp is not None:
+        mesh.attributes.remove(sharp)
+    mesh.update()
 
 
 def shade_by_angle(obj):

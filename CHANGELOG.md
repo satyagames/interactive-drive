@@ -2,6 +2,45 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V2 — Smooth and bevelled models, Blender pass (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V2. Board, numbers and frames:
+`docs/pursuit-arena/lookdev/V2/README.md`. Rebuilt with `npm run art:build`.
+
+- **Bevel by size** (`polish_lib.bevel_by_size`):
+  - each loose part gets 3 % of its smallest side (2–12 cm, at most 0.3 × the side), profile 0.6;
+  - segments: 3 on landmark masses ≥ 2 m, otherwise 2 on statics and 1–2 on props;
+  - then smooth-by-angle 30° and face-area **weighted normals**.
+- **No visible primitives**:
+  - rounds get one side per 0.6 m (8–28 sides);
+  - `MeshBuilder.ring` sweeps one seamless band (the "0", portal, arches, stadium, gears);
+  - blob trees in three families, one per district type, with the trunk painted into the canopy;
+  - gateposts get a plinth and cap; pod roofs are stepped.
+- AO re-baked and LOD1 twins regenerated.
+- **Tints are vertex colours** (`export_arena.py` → COLOR_0; `render/materials.js` keys by matcap; `mergeStatics`
+  keeps `color`), so a district needs one material per matcap.
+- **Prop batches frustum-cull** (`world/dynamicProps.js`, bounds refreshed when a member moves). Before, all ~70
+  were drawn in every view.
+- Budgets:
+  - kit tree 250 → 320;
+  - HQ landmarks 6k → 9k (hero);
+  - new `facets=True` / `cap=` options on `MeshBuilder` round shapes.
+- **Measured** (same 14 views as V1):
+  - draw calls worst 207 → **138**, every view under 150 on high, medium and low;
+  - triangles worst 124.6k;
+  - GLBs +7.1 %, AO bakes −4.6 %;
+  - GPU high −0.32 ms at DPR 1, equal at DPR 2;
+  - Khronos glTF-Validator: 0 errors and 0 warnings on all 19 GLBs.
+- **Gates**:
+  - probe:feel in tolerance;
+  - content:check, privacy:scan, test:privacy, test:serve and build OK;
+  - audio 22/22;
+  - nav 67/68 (F7:toolkit, known); flicker 0 of 16 after raising tree-b's upper blob;
+  - console clean on all tiers.
+- **Side effect**: the cart and mascots were regenerated through the shared helpers. The cart is 3,188 tris and its
+  antenna rod is 8-sided; it needs a human look.
+- **Not done**: the letters are still box stacks (V5); colliders are unchanged and not refitted to the new bevels (V3).
+
 ## V1 — Reference render stack: bounce, screen floor, warm shadows, reveal, post (2026-11-29)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V1; owner chose the folio-2019 **source values** where doc 16

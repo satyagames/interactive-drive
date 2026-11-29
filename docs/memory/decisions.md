@@ -178,3 +178,28 @@ owns the clutter and colour count. Draw calls still fell (outer floor plane and 
 ## 2026-11-29 — V1: DPR 2 on the high tier (owner to verify on the 2020 iGPU)
 +0.27 ms on this GPU at 1280 × 720 on a 2× display (source value). If a 2020 integrated-GPU laptop with a hi-DPI
 screen drops below 60 fps on high, `qualityTiers.high.pixelRatioCap` goes back to 1.5.
+
+## 2026-11-29 — V2: the draw-call lever was materials and culling, not an export merge
+Doc 16 V2.5 asks to "merge statics per material per district during export". The runtime already does that
+(`world.js mergeStatics`), so an export merge saves nothing. Attribution in the worst view (pace, 207) found two levers:
+- each `mc_ivory__RRGGBB` tint was its own material, and so its own draw;
+- every `dyn_` prop batch in the arena was drawn in every view (`frustumCulled = false`).
+
+V2 changes both:
+- tints become vertex colours at export;
+- prop batches refresh their bounding sphere when a member moves, and cull.
+
+The owner approved this in the V2 plan. The result is pace 207 → 138, every view under 150.
+
+## 2026-11-29 — V2: budgets raised in two places
+- Kit tree 250 → **320** tris: blob canopies; trees are instanced, one batch per type per district.
+- HQ landmarks 6k → **9k**: the hero, with 28-sided tower rounds and 3-segment bevels.
+
+Doc 16 V2.4 allows props up to 5k and a hero up to 50k; every other doc 04 budget is unchanged. Triangles in view stay
+under 125k.
+
+## 2026-11-29 — V2: one tree silhouette per district
+Territories use tree-a (round crown), pillars tree-b (stacked), the RFP Gate tree-c (lollipop); the base ring keeps the
+mix. Doc 10's hero-silhouette idea, and one instanced batch per district instead of three or four. The layout's
+random stream is unchanged, so tree positions did not move.
+

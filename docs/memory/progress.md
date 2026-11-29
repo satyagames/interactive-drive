@@ -11,6 +11,13 @@
   re-tuned matcaps, and reference post (tilt-shift 1 on touch too, glow (0, 0.25) a 0.55, bloom 0.25, no vignette, FXAA
   warnings fixed, DPR 2/1.5/1). Draw calls −1 to −3 in every view, GPU equal at equal DPR. lookdev/V1.
 
+- 2026-11-29: **V2 done** (doc 16, smooth and bevelled models):
+  - bevel by size per loose part, weighted normals, 8–28-sided rounds, seamless swept rings;
+  - blob trees, one family per district; gateposts with plinth and cap; stepped pod roofs; AO re-baked;
+  - tints as vertex colours, and prop batches that cull.
+  - **Draw calls: worst view 207 → 138, all 14 views under 150 on every tier.** Triangles worst 124.6k; GLBs +7.1 %; GPU high −0.32 ms.
+  - Nav 67/68 (F7:toolkit), audio 22/22, console clean. lookdev/V2.
+
 - 2026-11-13: **LD-C (Layer 2) done**, commits LD-C 1–9: Percy + 5 buddies, HQ wins board, People of Pursuits
   walls, R&R trophies + BrightStar, Memory Lane, newsstand, L&D garden, Toolkit signposts, champion plates, 5 exhibit
   badges. Badge test 22/22 from a clean store; probe:feel, content:check, build green.
@@ -423,8 +430,9 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 16: V0 and V1 done (V1 2026-11-29, source values, lookdev/V1); next V2 (bevelled models). V1 human checks in
-   lookdev/V1 §6 (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
+0. Doc 16: V0, V1 and V2 done (V2 2026-11-29, lookdev/V2); next V3 (colliders). V1 human checks in lookdev/V1 §6
+   (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone); V2's in lookdev/V2 §7 (bevel softness,
+   tree families, the regenerated cart, prop pop-in at screen edges, iGPU frame rate in pace/studio). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.

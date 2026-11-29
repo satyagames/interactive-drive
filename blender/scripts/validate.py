@@ -10,7 +10,7 @@ Errors (the build fails on any):
     one visual child and at least one collision_ child
   - area_/trigger_ that aren't cube empties with positive half extents
   - collect_ kinds other than dot / golden / shuriken; inst_ without a type
-  - triangle budgets: district total 25k, landmark 6k, pod 1.2k, prop 300
+  - triangle budgets: district total 25k, landmark 6k (HQ 9k), pod 1.2k, prop 300
     (letters 400), kit tree 250
   - a dynamic prop whose collider starts inside a static collider (it would
     be shot out on the first physics step)
@@ -172,8 +172,9 @@ def main():
     budget = None if (is_kit or is_base) else BUDGETS['district']
     if budget and total_tris > budget:
         errors.append(f'{total_tris} tris > district budget {budget}')
-    if not is_kit and landmark_tris > BUDGETS['landmark']:
-        errors.append(f'landmarks total {landmark_tris} tris > {BUDGETS["landmark"]}')
+    landmark_budget = BUDGETS['landmark_hero'] if file_label == 'hq' else BUDGETS['landmark']
+    if not is_kit and landmark_tris > landmark_budget:
+        errors.append(f'landmarks total {landmark_tris} tris > {landmark_budget}')
     for key, tris in pod_tris.items():
         if tris > BUDGETS['pod']:
             errors.append(f'pod_{key}: {tris} tris > pod budget {BUDGETS["pod"]}')

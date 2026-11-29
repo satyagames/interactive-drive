@@ -21,12 +21,13 @@ from _common import (  # noqa: E402
 )
 
 BRAND = '#86BC25'
+#: Trunks painted into a canopy mesh (linear multiply on the leaf matcap).
+BARK = '#5A4636'
 
 
 def build(coll):
     leaf = material('accent-cool', '#3F7F3A')
     leaf_dark = material('accent-cool', '#2E5E3A')
-    bark = material('stone', '#7A5C44')
     metal = material('dark')
     lamp_head = material('ivory')
     gold = material('gold')
@@ -40,26 +41,39 @@ def build(coll):
         x += 6
         return (x, 0, 0)
 
-    # Trees: three silhouettes, all under the 250-tri budget.
+    # Trees (V2, doc 16 V2.3): three soft silhouettes, no cones, balls or box
+    # stacks. Canopies are clustered icosphere blobs, smooth-shaded in
+    # polish.py; each tree paints a bark-brown trunk into the canopy
+    # mesh (one draw per type per district; tree-a's separate bark trunk
+    # child is gone). Under the tree budget each.
+    def trunk(mb, height, radius):
+        mb.paint(BARK)
+        mb.cylinder((0, height / 2, 0), radius, height, segments=8, top_radius=radius * 0.7)
+        mb.paint(None)
+
+    # a: a round crown of three blobs (territories' family).
     root = visual('kit_tree-a', coll, leaf, lambda mb: (
-        mb.cylinder((0, 1.0, 0), 0.22, 2.0, segments=6),
-        mb.cylinder((0, 3.6, 0), 1.6, 3.4, segments=8, top_radius=0.05),
+        trunk(mb, 2.2, 0.24),
+        mb.blob((0, 3.05, 0), 1.45, squash=0.85),
+        mb.blob((0.75, 3.75, 0.35), 0.95, squash=0.9),
+        mb.blob((-0.65, 3.6, -0.45), 0.9, squash=0.9),
     ), location=at())
-    # One material per mesh keeps each piece a single instanced draw; extra
-    # colours are separate child meshes (see the lamp head).
-    visual('kit_tree-a_trunk', coll, bark, lambda mb: mb.cylinder((0, 0.5, 0), 0.24, 1.0, segments=6), parent=root)
     collider_cylinder('kit_tree-a_trunk', coll, (0, 1.5, 0), 0.3, 3.0, parent=root)
 
+    # b: a tall, stacked crown of two blobs (pillars' family).
     root = visual('kit_tree-b', coll, leaf_dark, lambda mb: (
-        mb.cylinder((0, 1.1, 0), 0.24, 2.2, segments=6),
-        mb.sphere((0, 3.4, 0), 1.7, segments=8, rings=6),
+        trunk(mb, 2.4, 0.24),
+        mb.blob((0, 2.9, 0), 1.6, squash=0.8),
+        # Lifted so the two blobs meet at a steep angle: a shallow intersection
+        # depth-fights in stripes from the zoomed-out camera (nav test D).
+        mb.blob((0.1, 4.55, -0.05), 1.05, squash=0.95),
     ), location=at())
     collider_cylinder('kit_tree-b_trunk', coll, (0, 1.5, 0), 0.32, 3.0, parent=root)
 
+    # c: a lollipop: one tall pill canopy on a slim trunk (HQ, gate, Decade Drive).
     root = visual('kit_tree-c', coll, leaf, lambda mb: (
-        mb.cylinder((0, 0.8, 0), 0.2, 1.6, segments=6),
-        mb.box((0, 2.2, 0), (2.4, 1.4, 2.4)),
-        mb.box((0, 3.4, 0), (1.6, 1.0, 1.6)),
+        trunk(mb, 1.8, 0.2),
+        mb.blob((0, 3.2, 0), 1.25, squash=1.35, stretch=0.95, segments=18),  # bottom 1.5 m: clears the car's roof (V0 §3)
     ), location=at())
     collider_cylinder('kit_tree-c_trunk', coll, (0, 1.2, 0), 0.28, 2.4, parent=root)
 
