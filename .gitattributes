@@ -4,3 +4,5 @@
 *.bat text eol=crlf
 scripts/launchers/serve.py text eol=lf
 scripts/launchers/serve.mjs text eol=lf
+# Git hooks run under sh: LF whatever the checkout does (doc 15 F3).
+.githooks/* text eol=lf
