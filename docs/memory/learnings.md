@@ -182,3 +182,10 @@
 - Hidden-ness of floor text needs the real geometry, not a footprint model: a simple pod-footprint model flagged 8 of
   11 titles while the real raycast found PACE (its tower) worst and most fine. In Blender, `scene.ray_cast` from the
   plate towards the camera, skipping `collision_` / `area_` / `trigger_` / `decal_` objects, matches the runtime.
+- Lighthouse (Lantern) treats a `type="module"` script in `<head>` as render-blocking (it is fetched at High priority),
+  and counts every request started before the observed FCP. Deferring the app import behind a rAF is not enough
+  (the callback can run before that paint). Wait for the `first-contentful-paint` PerformanceObserver entry instead.
+- `renderer.compileAsync` only helps if the program cache key matches the frame's. Compile against the same kind
+  of render target (a composer buffer is `srgb-linear`, the screen is `srgb`) and with the same attributes (a
+  pass's full-screen triangle has no normals, so a PlaneGeometry stand-in builds a different program). OutputPass
+  sets its defines on its first render, so it can't be warmed.

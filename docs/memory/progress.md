@@ -458,7 +458,7 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 16: V0–V8 done (2026-11-30, lookdev/V8). Next: the human checklist in lookdev/V8 §6 and the V8 open item (mobile perf; a session is on it). Hand checks in lookdev/V5 §5, lookdev/V6 §4 and lookdev/V7 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
+0. Doc 16: V0–V8 done (2026-11-30, lookdev/V8). Next: the human checklist in lookdev/V8 §6 and the V8 open item mobile perf is done (Lighthouse mobile 35 → 97, branch `arena/lighthouse-perf`, 2026-11-30). Hand checks in lookdev/V5 §5, lookdev/V6 §4 and lookdev/V7 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
    (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone); V2's in lookdev/V2 §7 (bevel softness,
    tree families, the regenerated cart, prop pop-in at screen edges, iGPU frame rate in pace/studio). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.

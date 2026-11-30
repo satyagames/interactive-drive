@@ -2,6 +2,26 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V8 open item — mobile start screen paints before the bundle (2026-11-30)
+
+Lighthouse mobile (start screen, production preview, Lighthouse 12.8.2, simulated slow 4G and 4× CPU):
+performance **35 → 97** (two runs), accessibility 100 → 100; FCP 8.3 → 1.2 s, LCP 12.4 → 1.2 s, TBT 970 → 190 ms, CLS 0.051 → 0.017.
+
+- **Copy in the HTML**: the `ui-strings-in-html` Vite plugin (`vite.config.js`) writes every `data-ui` text,
+  `data-ui-aria-label` / `data-ui-title` attribute and the `<title>` into `index.html` from `content/ui.json`, in dev
+  and at build. The copy still lives only in content JSON, and an unknown key fails the build. `applyUiStrings()`
+  still runs at start-up.
+- **Tiny entry**: `src/boot.js` (3 kB) is the page's script. It loads the stylesheet and, once the browser reports
+  first contentful paint, imports `main.js` (1.1 MB) and Rapier (`src/core/rapierLoader.js`, its own 2.9 MB chunk)
+  in parallel. Chunks load by relative URL, so `base: './'` and the share packages are unchanged. The entry is
+  `boot-*.js` and the app chunk keeps the bundle's name `index-*.js`, which is the file the privacy allow-list
+  approves to carry names. privacy:scan reads 70 approved and needs no new approval.
+- **Shader warm-up**: `post.warmUp()` links the programs for the scene and every post pass with `compileAsync`
+  (parallel where the browser has it) before Start shows. The first composed frame used to link about 20 programs
+  in one long task, which made the TBT spike and the hitch at Start.
+- First load is still **9.66 MB**. content:check, build, test:serve, probe:feel, nav and audio tests pass, and
+  `npm run package:share` passes. Evidence: `docs/pursuit-arena/lookdev/V8/data/lighthouse-mobile-after.json`.
+
 ## V8 follow-up — two layout findings fixed (2026-11-30)
 
 - **Reset pads**: the RESET plate fades out while the pad's ENTER / TAP label shows (they stood on the same line to

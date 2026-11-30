@@ -1,4 +1,6 @@
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 import { defineConfig } from 'vite'
 
@@ -58,6 +60,39 @@ function buildInfoFile() {
 }
 
 /**
+ * Interface copy written into index.html at build (and dev) time, from
+ * content/ui.json -- the same strings `applyUiStrings()` sets at start-up
+ * (src/content/ui.js), so the start screen paints with its words before the
+ * multi-megabyte bundle has downloaded (Lighthouse mobile FCP/LCP). The copy
+ * still lives only in content JSON: index.html keeps its empty `data-ui*`
+ * hooks, and an unknown key fails the build. The runtime pass stays as the
+ * fallback and is a no-op when the text is already there.
+ *
+ *   <p data-ui="start.sound"></p>       -> <p data-ui="start.sound">Starting turns…</p>
+ *   <div data-ui-aria-label="k">         -> <div data-ui-aria-label="k" aria-label="…">
+ *   <title>…</title>                     -> <title>{documentTitle}</title>
+ */
+function uiStringsInHtml() {
+  const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  return {
+    name: 'ui-strings-in-html',
+    transformIndexHtml(html) {
+      const strings = JSON.parse(readFileSync(resolve(import.meta.dirname, 'content/ui.json'), 'utf8'))
+      const t = (key) => {
+        const value = key.split('.').reduce((node, part) => node?.[part], strings)
+        if (typeof value !== 'string') throw new Error(`index.html: content/ui.json has no string "${key}"`)
+        return escapeHtml(value)
+      }
+      return html
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${t('documentTitle')}</title>`)
+        // An empty element carrying data-ui="key": fill its text.
+        .replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-ui="([^"]+)"[^>]*>)(<\/\2>)/g, (_, open, _tag, key, close) => `${open}${t(key)}${close}`)
+        .replace(/\sdata-ui-(aria-label|title)="([^"]+)"/g, (match, attr, key) => `${match} ${attr}="${t(key)}"`)
+    },
+  }
+}
+
+/**
  * File watching for the dev server.
  *
  * On Windows the native watcher sometimes misses an edit -- typically the
@@ -86,7 +121,7 @@ const watch = {
 export default defineConfig({
   // Relative base so the built dist/ can be served from any sub-path.
   base: './',
-  plugins: [dropUnusedDracoBundleAssets(), buildInfoFile()],
+  plugins: [uiStringsInHtml(), dropUnusedDracoBundleAssets(), buildInfoFile()],
   server: {
     host: true,
     open: true,
@@ -106,5 +141,14 @@ export default defineConfig({
     // Rapier's compat build inlines a ~2 MB base64 wasm blob; that is expected.
     chunkSizeWarningLimit: 4000,
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // The page's 3 kB entry (src/boot.js) is `boot-*.js`; the app chunk it loads (src/main.js, which carries the
+        // content seed's rosters) keeps the bundle's old name `index-*.js`, the file the privacy allow-list
+        // (tools/privacy/allowlist.json, nameFiles) approves to carry names. Rapier is `rapier-*.js`.
+        entryFileNames: 'assets/boot-[hash].js',
+        chunkFileNames: (chunk) => (chunk.name === 'main' ? 'assets/index-[hash].js' : 'assets/[name]-[hash].js'),
+      },
+    },
   },
 })

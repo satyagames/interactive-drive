@@ -232,6 +232,8 @@ public/
   content/
     placeholder.svg   stand-in image for every content entry still marked placeholder
 src/
+  boot.js             the page's entry (3 kB): stylesheet, then main.js and Rapier
+                      once the start screen has painted
   main.js             bootstrap + the per-frame loop; the only file that
                       knows about every other module
   config.js           ALL tunables (see below)
@@ -239,6 +241,7 @@ src/
   core/
     renderer.js       WebGLRenderer, scene, camera, resize handling
     physics.js        Rapier wasm init + fixed-timestep accumulator
+    rapierLoader.js   fetches Rapier's chunk (started early by boot.js)
     loop.js           requestAnimationFrame with a clamped delta
     gltf.js           shared GLTFLoader + DRACOLoader
   render/
@@ -417,7 +420,10 @@ All copy lives in `content/`, never in code:
   `"status": "placeholder"` shows a visible **Content coming soon** tag until the
   USI Pursuits COE team supplies it.
 - **`ui.json`** — every interface string (HUD, panel, Explore menu, touch
-  labels). Markup picks them up through `data-ui*` attributes.
+  labels). Markup picks them up through `data-ui*` attributes: the
+  `ui-strings-in-html` plugin in `vite.config.js` writes them into `index.html`
+  when it is served or built (so the start screen paints before the app has
+  loaded), and `applyUiStrings()` sets them again at start-up.
 - **`*.schema.json`** — the rules for both. `npm run content:check` validates
   them (and checks that every image exists in `public/`); `npm run dev` does the
   same in the console on start-up. Neither ships in the production build.

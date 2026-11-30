@@ -23,7 +23,8 @@
     <!-- The hover tooltip for things in the world (src/ui/pointerTip.js). -->
     <div id="pointer-tip" class="pointer-tip" hidden></div>
 
-    <!-- All visible copy is filled from content/ui.json at start-up (data-ui*). -->
+    <!-- All visible copy comes from content/ui.json (data-ui*): written in at build time by the
+         ui-strings-in-html plugin (vite.config.js), and set again at start-up by applyUiStrings(). -->
     <!-- Loading + Start (src/ui/startScreen.js): a light layer over the warm floor while the
          floor label at the gate says the same in the world (doc 16 V6). Start is also the
          audio unlock. -->
@@ -148,6 +149,6 @@
       <button class="touch-btn touch-aux touch-respawn" data-action="respawn" data-ui-aria-label="touch.respawn">&#10227;</button>
     </div>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/boot.js"></script>
   </body>
 </html>

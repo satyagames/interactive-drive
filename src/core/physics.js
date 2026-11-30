@@ -1,15 +1,17 @@
-import RAPIER from '@dimforge/rapier3d-compat'
-
 import { rebuild } from '../config.js'
 import { arcadeGravity } from '../vehicle/arcadePhysics.js'
+
+import { preloadPhysics } from './rapierLoader.js'
 
 /**
  * Boots Rapier's wasm module and creates the world.
  *
  * The `-compat` build inlines the wasm as base64, so there is no extra fetch
- * and nothing to copy into `dist/` -- Vite bundles it like any other module.
+ * and nothing to copy into `dist/`; it arrives as its own chunk
+ * (see ./rapierLoader.js).
  */
 export async function createPhysics() {
+  const RAPIER = await preloadPhysics()
   await RAPIER.init()
 
   const { timestep } = rebuild.physics

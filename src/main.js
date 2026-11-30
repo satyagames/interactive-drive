@@ -1,5 +1,3 @@
-import './styles.css'
-
 import { DefaultLoadingManager, Quaternion, Vector3 } from 'three'
 
 import arena from '../content/arena.seed.json'
@@ -518,6 +516,11 @@ async function bootstrap() {
   cameraRig.reset()
   cameraRig.update(1 / 60, vehicle)
   sky.update(camera)
+
+  // Link the shaders of the post chain and of everything loaded so far before the first frame
+  // draws them, in parallel where the browser can: compiling them inside that frame was the
+  // longest main-thread task of a mobile load (Lighthouse TBT) and the hitch at Start.
+  await post.warmUp().catch((error) => console.warn('[render] shader warm-up skipped', error))
 
   // Start (doc 05 §5): nothing moves until it's pressed, then the opening plays. The click is
   // also the first gesture the sound waits for.

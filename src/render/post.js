@@ -103,6 +103,12 @@ const GlowShader = {
  * is the one thing whose position in the chain depends on which algorithm:
  * see `buildAaChain()`.
  */
+// The shape of a pass's full-screen triangle (position and uv, no normals) for warmUp():
+// attributes are part of a program's identity.
+const warmUpQuad = new THREE.BufferGeometry()
+warmUpQuad.setAttribute('position', new THREE.Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3))
+warmUpQuad.setAttribute('uv', new THREE.Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2))
+
 export function createPostProcessing({ renderer, scene, camera, canvas }) {
   const size = new THREE.Vector2()
   renderer.getSize(size)
@@ -282,10 +288,52 @@ export function createPostProcessing({ renderer, scene, camera, canvas }) {
     composer.dispose()
   }
 
+  /**
+   * Links the shader programs of the scene and of every pass ahead of the
+   * first composed frame, in parallel where the browser has
+   * KHR_parallel_shader_compile, so that frame does not stall the main thread
+   * compiling them one by one (it was the longest task of a mobile load, and
+   * the hitch at Start). Each material is compiled against the kind of target
+   * it draws into (the composer's buffer, or the screen) so the warmed program
+   * is the one the frame asks for. Optional: a frame compiles whatever this
+   * missed (OutputPass sets its defines in its first render, so it is one).
+   */
+  async function warmUp() {
+    // Each compile() is its own task, so none of them stacks onto whatever ran before.
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
+    const pending = []
+    const postOn = settings.post.enabled
+    const compileFor = (target, holder, targetScene) => {
+      const previous = renderer.getRenderTarget()
+      renderer.setRenderTarget(target)
+      pending.push(renderer.compileAsync(holder, camera, targetScene))
+      renderer.setRenderTarget(previous)
+    }
+    await nextTask()
+    compileFor(postOn ? composer.readBuffer : null, scene)
+    if (postOn) {
+      await nextTask()
+      const passes = composer.passes
+      passes.forEach((pass, index) => {
+        if (pass === renderPass) return
+        const materials = new Set()
+        for (const value of Object.values(pass)) {
+          for (const item of Array.isArray(value) ? value : [value]) if (item?.isMaterial) materials.add(item)
+        }
+        if (pass.fsQuad?.material?.isMaterial) materials.add(pass.fsQuad.material)
+        if (!materials.size) return
+        const holder = new THREE.Scene()
+        for (const material of materials) holder.add(new THREE.Mesh(warmUpQuad, material))
+        compileFor(index === passes.length - 1 && composer.renderToScreen ? null : composer.readBuffer, holder, holder)
+      })
+    }
+    await Promise.all(pending)
+  }
+
   /** Scale the tilt-shift blur, 0..1 (`cameraRig.tiltShift`, once per frame). */
   function setTiltShiftScale(value) {
     tiltShiftScale = Math.min(Math.max(value, 0), 1)
   }
 
-  return { composer, render, setSize, setTiltShiftScale, dispose, passes: { renderPass, bloomPass, tiltShiftX, tiltShiftY, glowPass, vignettePass } }
+  return { composer, render, warmUp, setSize, setTiltShiftScale, dispose, passes: { renderPass, bloomPass, tiltShiftX, tiltShiftY, glowPass, vignettePass } }
 }

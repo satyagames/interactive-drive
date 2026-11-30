@@ -287,3 +287,11 @@ V8 measured `afc4f45` and changed no app code; only the dev-only badge test was 
 judgement (Toolkit reset-pad label overlap, Toolkit floor title occluded, mobile Lighthouse perf 35) are open items in
 QA-checklist.md, not V8 fixes. Reference three-ups live outside the repo (`../_reference/lookdev-V8/`); Lighthouse was
 a one-off fetch outside the repo (owner OK).
+
+## 2026-11-30 — Mobile start screen: copy in the HTML, app after first paint
+The V8 open item (Lighthouse mobile 35). Interface copy is written into `index.html` by a Vite plugin from
+`content/ui.json` (no copy in the HTML source, an unknown key fails the build); the page's script is a 3 kB
+`src/boot.js` that imports `main.js` and Rapier (its own chunk) only after the browser reports first contentful
+paint, because Lighthouse's simulation counts any script requested before FCP, module scripts included, as holding
+it back. Shaders are linked with `compileAsync` before Start (`post.warmUp()`). lil-gui was left in the main chunk
+(about 30 kB; the debug tests drive it straight after load). Result: 97 mobile, a11y 100.
