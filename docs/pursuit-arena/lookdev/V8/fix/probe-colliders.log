@@ -1,0 +1,15 @@
+npm notice run driving-portfolio-prototype@0.1.0 probe:colliders
+npm notice run node tools/collider-probe.mjs
+┌──────────────┬─────────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ (index)      │ runs                                            │ worst                                                                                            │
+├──────────────┼─────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ landmarks    │ '1236 runs, 109 targets, 24 approaches skipped' │ 'peak 0.34 m, 17 flipped'                                                                        │
+│ roads        │ '156 runs, 0 skipped'                           │ 'peak 0.233 m'                                                                                   │
+│ edge         │ '48 runs'                                       │ 'furthest 135.14 m (wall face 136.5)'                                                            │
+│ props        │ '43 types dropped'                              │ 'lowest -0.096 m'                                                                                │
+│ areas        │ '132 edges, 40 skipped, 0 inside another area'  │ 'worst 0.019 m'                                                                                  │
+│ fit (report) │ '2928 vertices'                                 │ '157 cells > 0.05 m, worst 1.1 m (base:static:matcap:accent-cool|district_base.jpg|default||vc)' │
+└──────────────┴─────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Report: C:\Users\VENKAT~1\AppData\Local\Temp\probe-colliders.json (153 s)
+Collider probe passed.

@@ -179,3 +179,6 @@
   need interleaved on/off pairs and still carry ±0.3 ms noise. Use the 2020 laptop for real costs.
 - A test that parks the car "near" an exhibit must follow the reach rule the game uses (V3: the drawn square), or a
   diagonal spot silently misses it.
+- Hidden-ness of floor text needs the real geometry, not a footprint model: a simple pod-footprint model flagged 8 of
+  11 titles while the real raycast found PACE (its tower) worst and most fine. In Blender, `scene.ray_cast` from the
+  plate towards the camera, skipping `collision_` / `area_` / `trigger_` / `decal_` objects, matches the runtime.

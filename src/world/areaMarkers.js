@@ -304,8 +304,15 @@ export function createAreaMarkers({ scene, reducedMotion = () => false }) {
       }
     }
     for (const plate of plates) {
-      const target = plate.shown ? (plate.shown() ? 1 : 0) : 1
-      plate.alpha = instant ? target : plate.alpha + (target - plate.alpha) * (1 - Math.exp(-4 * dt))
+      // While the pad's own ENTER / TAP label shows, it stands where this board does (both on the pad's camera
+      // side): the plate steps aside, and the key label plus the HUD hint say what the pad does (V8 finding).
+      let covered = false
+      for (const marker of markers.values()) {
+        if (marker.keyAlpha >= 0.01 && Math.abs(marker.x - plate.x) < 0.5 && Math.abs(marker.z - plate.z) < 0.5) covered = true
+      }
+      const target = covered ? 0 : plate.shown ? (plate.shown() ? 1 : 0) : 1
+      const rate = covered ? settings.areas.label.fadeRate : 4
+      plate.alpha = instant ? target : plate.alpha + (target - plate.alpha) * (1 - Math.exp(-rate * dt))
       if (plate.alpha < 0.01 || labels >= MAX_LABELS) continue
       // A permanent board stands at the plate's camera-facing edge, clear of the pad itself.
       const az = THREE.MathUtils.degToRad(settings.isoCamera.azimuth)

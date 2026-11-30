@@ -29,6 +29,8 @@
 - 2026-11-30: **V8 done** (doc 16, QA and records): full set green (nav 86/86, audio 23/23, badges 22/22, probes,
   gates); draw calls worst 114 (V0 175); Lighthouse a11y 100 everywhere, perf 82 desktop / 35 mobile; share packages
   17.1 / 7.4 MB from `afc4f45`; QA-checklist, doc 08 and the V0 → V8 board updated. Doc 16 complete. lookdev/V8.
+- 2026-11-30: V8 follow-up: reset-pad plate gives way to ENTER; floor titles placed by a raycast (PACE 75 → 7 % hidden).
+  The share zips at `afc4f45` predate both: rebuild them before handing over.
 
 - 2026-11-29: **V3 done** (doc 16, colliders):
   - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
@@ -456,7 +458,7 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 16: V0–V8 done (2026-11-30, lookdev/V8). Next: the human checklist in lookdev/V8 §6 and the V8 open items (mobile perf, Toolkit pad label and floor title). Hand checks in lookdev/V5 §5, lookdev/V6 §4 and lookdev/V7 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
+0. Doc 16: V0–V8 done (2026-11-30, lookdev/V8). Next: the human checklist in lookdev/V8 §6 and the V8 open item (mobile perf; a session is on it). Hand checks in lookdev/V5 §5, lookdev/V6 §4 and lookdev/V7 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
    (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone); V2's in lookdev/V2 §7 (bevel softness,
    tree families, the regenerated cart, prop pop-in at screen edges, iGPU frame rate in pace/studio). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.

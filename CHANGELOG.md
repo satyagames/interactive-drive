@@ -2,6 +2,16 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V8 follow-up — two layout findings fixed (2026-11-30)
+
+- **Reset pads**: the RESET plate fades out while the pad's ENTER / TAP label shows (they stood on the same line to
+  the camera) and returns when you leave (`src/world/areaMarkers.js`; nav F6 asserts it).
+- **Floor titles**: `blender/scripts/gen_district.py` builds each district's title last and moves it on a 1.5 m grid
+  when a raycast towards the camera finds more than 15 % hidden: PACE 75 → 7 %, Tax 44 → 23 %, Toolkit 28 → 4 %, R&R
+  20 → 3 %, Consulting 19 → 3 %. `npm run art:build` rebuilt the arena.
+- art:validate, probe:colliders, nav 86/86, audio 23/23 pass; console clean; draw-call sweep identical and per-object
+  attribution unchanged except the `vfx:glow` transient. Evidence: `docs/pursuit-arena/lookdev/V8/fix/`.
+
 ## V8 — QA and records (2026-11-30)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V8 (approved 2026-11-30: one-off Lighthouse; reference

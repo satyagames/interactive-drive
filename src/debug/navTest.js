@@ -767,14 +767,17 @@ export async function runNavTest({
         stepFor(4, 60)
         const worst = Math.max(...props.map(off))
         const asleep = props.filter((p) => p.body.isSleeping() && !p.body.isKinematic()).length
-        row(`F6:${pad.district}`, `Reset pad (${props.length} ${pad.type}s): fence + key up, plate drawn, hint names the action`,
-          `${Boolean(marker?.active && marker.key)}, ${round(plate?.alpha ?? 0, 2)}, "${said}"`, 'true, > 0.9, contains the action',
-          Boolean(marker?.active && marker.key) && (plate?.alpha ?? 0) > 0.9 && Boolean(hot?.action) && said.includes(hot.action))
+        const plateOn = plate?.alpha ?? 1
         row(`F7:${pad.district}`, 'Enter on the pad: props scattered, dropping in (kinematic), then back home (worst miss, m) and asleep',
           `${scattered}, ${dropping}, ${round(worst, 3)}, ${asleep}`, `${props.length}, ${props.length}, < 0.05, ${props.length}`,
           scattered === props.length && dropping === props.length && worst < 0.05 && asleep === props.length)
         awayFrom()
-        stepFor(0.5, 60)
+        stepFor(1.5, 60)
+        // V8: on the pad its ENTER / TAP board stands where the RESET plate does, so the plate steps aside until you leave.
+        const plateOff = plate?.alpha ?? 0
+        row(`F6:${pad.district}`, `Reset pad (${props.length} ${pad.type}s): fence + key up, hint names the action; the RESET plate gives way to the key on the pad and is back after`,
+          `${Boolean(marker?.active && marker.key)}, "${said}", plate ${round(plateOn, 2)} on, ${round(plateOff, 2)} after`, 'true, contains the action, < 0.1 on, > 0.9 after',
+          Boolean(marker?.active && marker.key) && Boolean(hot?.action) && said.includes(hot.action) && plateOn < 0.1 && plateOff > 0.9)
       }
       if (!pads.length) row('F6', 'Reset pads', 'none built', '-', false)
 

@@ -24,7 +24,7 @@ from _common import (  # noqa: E402
     ROOT, Frame, MeshBuilder, area, args, collect, collider_box, collider_cylinder, collider_hull, collider_ring,
     collider_sphere, dyn, empty, glyph_pieces, ink, layout_context, load_ui, mark_bevelled, record_sign, sign_name, tag,
     DARK_STEPS, darken,
-    fresh_scene, inst, load_seed, material, rng, save, sfx, solid_box, solid_cylinder, spawn, trigger, visual,
+    fresh_scene, g2b, inst, load_seed, material, rng, save, sfx, solid_box, solid_cylinder, spawn, trigger, visual,
 )
 
 BRAND = '#86BC25'
@@ -234,36 +234,97 @@ def gateway(coll, ident, frame, radius, tint, label_mat, name_text=None):
             record_sign(f'sign_{ident}_gatename_{face}', name_text, 0.62, (fx, 4.96, fz), frame.yaw(turn), role='decor')
     sx, sz = frame.to_world(0, -radius - 5)
     spawn(ident, coll, (sx, 0.6, sz), frame.yaw(math.pi))
-    # V5 (sign kit a): the district's name painted on its floor plate, flat Inter text read upright from the
-    # camera, in a darker step of its colour on a pale plate (>= 4.5:1). Geometry, not an atlas: it merges into
-    # the district's ivory batch (no new draw) and rises with the district in the reveal.
-    # Painted straight onto the plaza (the plate was the plaza's own colour) and 5 m in from the gate, so the
-    # district's merged ivory batch doesn't reach into its neighbours' views (V5 measurement: +1 draw there).
-    dx, dz = frame.to_world(0, -radius + 5.0)
-    if name_text:
-        plate = lighten(tint, 0.7)
-        cap, gap, margin = 1.25, 0.6, 0.8
-        az = math.radians(38)
-        # Longer names break over two lines (at the space nearest the middle) so the plate stays 9 m wide.
-        lines = [name_text]
-        if text_width(name_text, cap) + 2 * margin > 9.0 and ' ' in name_text:
-            spaces = [i for i, ch in enumerate(name_text) if ch == ' ']
-            cut = min(spaces, key=lambda i: abs(i - len(name_text) / 2))
-            lines = [name_text[:cut], name_text[cut + 1:]]
-        width = max(9.0, max(text_width(line, cap) for line in lines) + 2 * margin)
-        depth = cap * len(lines) + gap * (len(lines) - 1) + 2 * margin
-        up = (-math.sin(az), -math.cos(az))   # the text's 'up' on the floor: away from the camera
-        block = cap * len(lines) + gap * (len(lines) - 1)
 
-        def paint(mb):
-            for k, line in enumerate(lines):
-                off = block / 2 - cap - k * (cap + gap)   # this line's baseline from the block's centre
-                mb.text(line, cap, 0.02, centre=(up[0] * off, 0.08, up[1] * off), flat=True, yaw=az, bevel=0.0)
-        title = visual(f'decal_{ident}_title', coll, material('ivory', ink(plate, tint)), paint, location=(dx, 0, dz))
-        mark_bevelled(title)
+
+#: The fixed camera (doc 07 §2): the floor title must be seen from here.
+CAMERA_AZ = math.radians(38)
+CAMERA_PITCH = math.radians(32)
+#: Objects that are not something you see (rays pass through them).
+SEE_THROUGH = ('collision_', 'area_', 'trigger_', 'spawn_', 'sfx_', 'collect_', 'decal_')
+
+
+def hidden_share(cx, cz, width, depth):
+    """
+    Share of a floor plate centred at game (cx, cz), turned to the camera, that the scene hides from the camera: 21 x 5
+    points, each a ray towards the camera against the visual meshes built so far (V8 finding: the PACE landmark tower
+    and a Toolkit pod stood in front of their titles).
+    """
+    import bpy
+    from mathutils import Vector
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    scene = bpy.context.scene
+    d = (math.cos(CAMERA_PITCH) * math.sin(CAMERA_AZ), math.sin(CAMERA_PITCH), math.cos(CAMERA_PITCH) * math.cos(CAMERA_AZ))
+    direction = Vector((d[0], -d[2], d[1]))
+    right = (math.cos(CAMERA_AZ), -math.sin(CAMERA_AZ))
+    to_cam = (math.sin(CAMERA_AZ), math.cos(CAMERA_AZ))
+    hidden = total = 0
+    for i in range(21):
+        for j in range(5):
+            u = -width / 2 + width * i / 20
+            v = -depth / 2 + depth * j / 4
+            x = cx + right[0] * u + to_cam[0] * v
+            z = cz + right[1] * u + to_cam[1] * v
+            origin = g2b(x, 0.3, z)
+            total += 1
+            for _ in range(8):   # step through see-through objects
+                hit, location, _n, _i, obj, _m = scene.ray_cast(depsgraph, origin, direction, distance=60.0)
+                if not hit:
+                    break
+                if not obj.name.startswith(SEE_THROUGH):
+                    hidden += 1
+                    break
+                origin = location + direction * 0.01
+    return hidden / total
+
+
+def floor_title(coll, ident, frame, radius, tint, name_text):
+    """
+    V5 (sign kit a): the district's name painted on its floor plate, flat Inter text read upright from the camera, in a
+    darker step of its colour on a pale plate (>= 4.5:1). Geometry, not an atlas: it merges into the district's ivory
+    batch (no new draw) and rises with the district in the reveal. Painted straight onto the plaza, 5 m in from the
+    gate, so the merged ivory batch doesn't reach into the neighbours' views (V5 measurement: +1 draw there).
+    V8: built last, and moved (on a 1.5 m grid, never towards the gate) when the landmark or a pod hides more than
+    15 % of it from the camera; the spot that hides least wins.
+    """
+    plate = lighten(tint, 0.7)
+    cap, gap, margin = 1.25, 0.6, 0.8
+    az = CAMERA_AZ
+    # Longer names break over two lines (at the space nearest the middle) so the plate stays 9 m wide.
+    lines = [name_text]
+    if text_width(name_text, cap) + 2 * margin > 9.0 and ' ' in name_text:
+        spaces = [i for i, ch in enumerate(name_text) if ch == ' ']
+        cut = min(spaces, key=lambda i: abs(i - len(name_text) / 2))
+        lines = [name_text[:cut], name_text[cut + 1:]]
+    width = max(9.0, max(text_width(line, cap) for line in lines) + 2 * margin)
+    depth = cap * len(lines) + gap * (len(lines) - 1) + 2 * margin
+    up = (-math.sin(az), -math.cos(az))   # the text's 'up' on the floor: away from the camera
+    block = cap * len(lines) + gap * (len(lines) - 1)
+
+    dx, dz = frame.to_world(0, -radius + 5.0)
+    share = hidden_share(dx, dz, width, depth)
+    if share > 0.15:
+        best = (share, 0.0, dx, dz)
+        for lx in (0.0, -1.5, 1.5, -3.0, 3.0, -4.5, 4.5):
+            for lz in (0.0, 1.5, 3.0, 4.5):
+                x, z = frame.to_world(lx, -radius + 5.0 + lz)
+                h = hidden_share(x, z, width, depth)
+                key = (round(h, 2), math.hypot(lx, lz))
+                if key < (round(best[0], 2), best[1]):
+                    best = (h, math.hypot(lx, lz), x, z)
+        print(f'[gen_district] {ident}: floor title {share:.0%} hidden at the gate axis -> {best[0]:.0%} at '
+              f'({best[2]:.1f}, {best[3]:.1f})')
+        dx, dz = best[2], best[3]
+
+    def paint(mb):
         for k, line in enumerate(lines):
-            off = block / 2 - cap / 2 - k * (cap + gap)
-            record_sign(f'decal_{ident}_title_{k}', line, cap, (dx + up[0] * off, 0.1, dz + up[1] * off), 'floor')
+            off = block / 2 - cap - k * (cap + gap)   # this line's baseline from the block's centre
+            mb.text(line, cap, 0.02, centre=(up[0] * off, 0.08, up[1] * off), flat=True, yaw=az, bevel=0.0)
+    title = visual(f'decal_{ident}_title', coll, material('ivory', ink(plate, tint)), paint, location=(dx, 0, dz))
+    mark_bevelled(title)
+    for k, line in enumerate(lines):
+        off = block / 2 - cap / 2 - k * (cap + gap)
+        record_sign(f'decal_{ident}_title_{k}', line, cap, (dx + up[0] * off, 0.1, dz + up[1] * off), 'floor')
 
 
 def pods(coll, ident, frame, stations, radius, tint, away=1):
@@ -684,6 +745,8 @@ def build_district(coll, ident, info, seed):
     trees_around(coll, ident, frame, radius, 10 if info['kind'] == 'territory' else 14,
                  skip_back=70.0 if ident in ('consulting', 'catalyst') else 0.0, family=TREE_FAMILY[info['kind']])
     sfx(ident, coll, (frame.x, 2.0, frame.z), radius + 6)
+    # Last, so it can see what stands in front of it.
+    floor_title(coll, ident, frame, radius, tint, sign_name(info['name']))
 
     if ident in SHURIKEN:
         where, _ = SHURIKEN[ident]

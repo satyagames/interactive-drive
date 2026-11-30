@@ -79,8 +79,31 @@ What they show:
    - **Cause:** every start-screen word is filled in by the 4 MB JS bundle (copy comes from `content/ui.json`), so nothing paints until it arrives under slow 4G.
    - **Options:** write the start-screen copy into `index.html` at build time; split Rapier's WASM out of the first chunk.
    - **Owner:** Dev.
-2. **Toolkit reset pad.** The floor ENTER label overlaps the RESET plate when the car is on the pad (`frames/toolkit-props-high.jpg`). **Owner:** Dev.
-3. **Toolkit floor title.** "Toolkit Depot" is half hidden behind a house in the default view (same frame). **Owner:** Dev, in the generator.
+2. ~~**Toolkit reset pad.**~~ **Fixed after V8** (owner: "Yes, fix them"). The ENTER label and the RESET plate stood on the same line to the camera. Now the plate fades out while the pad's ENTER / TAP label shows, and comes back once you leave (`world/areaMarkers.js`; nav F6 updated to assert it).
+3. ~~**Toolkit floor title.**~~ **Fixed after V8.** `blender/scripts/gen_district.py` now builds each district's floor title last. It casts rays from its plate towards the camera against the real geometry, and moves the title on a 1.5 m grid (never towards the gate) when more than 15 % is hidden (`fix/title-placement.log`).
+
+   The measurement found PACE worse than Toolkit:
+
+   | District | Hidden before | Hidden after |
+   |---|---|---|
+   | PACE | 75 % | 7 % |
+   | Tax | 44 % | 23 % |
+   | Toolkit | 28 % | 4 % |
+   | R&R | 20 % | 3 % |
+   | Consulting | 19 % | 3 % |
+
+   Innovation (23 %) and Culture (17 %) have no better spot nearby and stay.
+
+   **After both fixes** (`fix/`):
+   - `art:validate` passes;
+   - probe:colliders passes;
+   - nav 86/86, with F6 on both pads; audio 23/23;
+   - console clean on every tier;
+   - sweep identical (worst 114, median 76, p90 99);
+   - 14 views × 3 tiers: per-object attribution shows no change except the `vfx:glow` transient;
+   - GLBs 3,001,004 B (−56).
+
+   Frames: `fix/pace-high.jpg`, `fix/toolkit-props-high.jpg`, `fix/tax-high.jpg`.
 
 ## 5. Share packages (local only, git-ignored; nothing uploaded or sent)
 
