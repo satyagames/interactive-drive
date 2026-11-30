@@ -4,6 +4,7 @@ Source: `brunosimon/folio-2019` (MIT, three 0.164, cannon 0.6, Howler, GSAP) and
 (MIT, three 0.183 WebGPU + TSL, Rapier 0.17), both read in full on 2026-10-28.
 This doc describes **techniques and tuning numbers**, not code. Never copy code or assets from either repo (CLAUDE.md rule 1).
 "Ours" shows the status in this repo, re-audited in R0 (2026-11-13, commit `56875d8`, doc 11): ✅ done, 🟡 partial, ❌ missing.
+**Verified 2026-11-30 (doc 15 F2, at `897258b`):** §A has 40 done, 3 partial, 2 missing, 1 n/a. Partial: #2 contact materials, #10 car-hit sound, #17 lens (far plane). Missing: #15 shooting ball (optional), #35 paving tiles (doc 15 F5). Row 13 was stale and is corrected. Each row cites the file that implements it.
 R0 tally for §A: 22 done, 17 partial, 5 missing, 1 n/a. After R1 (#19, #22, #28): 25 done, 14 partial, 5 missing, 1 n/a. After R2 (#43, #44, and the tyre screech): see the rows; the audio checks are **Debug → Run audio test** (`src/debug/audioTest.js`). Measured evidence comes from `npm run probe:feel` and **Debug → Run nav test** (`src/debug/navTest.js`).
 
 ## A. 2019: the micro-feature catalogue
@@ -27,7 +28,7 @@ R0 tally for §A: 22 done, 17 partial, 5 missing, 1 n/a. After R1 (#19, #22, #28
 |---|---|---|---|
 | 11 | Antenna | spring driven by the car's **local acceleration** (lags on launch, whips on braking) | ✅ `vehicle/arcadeVehicle.js` (antenna spring) |
 | 12 | Back lights | separate brake and reverse meshes toggled by input | ✅ `vehicle/arcadeVehicle.js` `sync` (brake and reverse lamps) |
-| 13 | Screech | plays when local forward acceleration spikes, with a 5 s cooldown so it stays special | ❌ only a continuous skid layer from side slip (`audio/engine.js:111`); no one-shot on an acceleration spike |
+| 13 | Screech | plays when local forward acceleration spikes, with a 5 s cooldown so it stays special | ✅ R2: a one-shot on a forward-acceleration spike or a handbrake slide, with a cooldown (`audio/carSoundModel.js` screech, `settings.audio.screech`); audio test S1–S7 pass (V8, 23/23). The continuous skid layer from side slip stays (`audio/engine.js`) |
 | 14 | Horn ("klaxon") | sound plus hop | ✅ `main.js` (`horn`), `audio/sounds.js` |
 | 15 | Shooting ball | debug toy: fire a ball from the car | ❌ (optional) |
 | 16 | Alternate body | config swap to a second vehicle model | ✅ skins (`vehicle/arcadeVehicle.js` `setTint`) |

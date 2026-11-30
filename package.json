@@ -23,7 +23,9 @@
     "art:cart": "node tools/blender.mjs cart",
     "art:mascots": "node tools/blender.mjs mascots",
     "art:build": "node tools/blender.mjs build",
-    "probe:colliders": "node tools/collider-probe.mjs"
+    "probe:colliders": "node tools/collider-probe.mjs",
+    "docs:check": "node scripts/checkDocs.mjs",
+    "assets:manifest": "node scripts/assetManifest.mjs"
   },
   "type": "module",
   "dependencies": {

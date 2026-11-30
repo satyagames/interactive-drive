@@ -207,9 +207,8 @@ structure itself) and a matching station in the seed -- order doesn't matter
 on either side, and a trigger with no matching content id is simply ignored
 (logged on enter, no panel). The Phase 4 `area_<id>` empties use the same ids.
 
-The prototype world's `trigger_exhibit_a` ... `_d` still resolve, to the four
-entries in [`content/projects.json`](../content/projects.json), until the
-Phase 4 arena replaces that world.
+(The prototype world's `trigger_exhibit_a` ... `_d` and their
+`content/projects.json` went with that world in Phase 4.)
 
 Renaming a `trigger_` empty means a re-export (see **Export settings**
 below); editing the content JSON does not.

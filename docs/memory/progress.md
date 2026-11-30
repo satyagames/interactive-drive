@@ -31,6 +31,12 @@
   17.1 / 7.4 MB from `afc4f45`; QA-checklist, doc 08 and the V0 → V8 board updated. Doc 16 complete. lookdev/V8.
 - 2026-11-30: V8 follow-up: reset-pad plate gives way to ENTER; floor titles placed by a raycast (PACE 75 → 7 % hidden).
   The share zips at `afc4f45` predate both: rebuild them before handing over.
+- 2026-11-30: mobile start screen (session "Faster mobile start screen", `897258b`): the start copy is written into
+  `index.html` at build time and Rapier is its own chunk. Lighthouse mobile 35 → 97; merged into `arena/phase-11`.
+- 2026-11-30: **Doc 15 F2 done** (docs hygiene):
+  - `npm run docs:check` (links, numbered-doc H1s, the docs index, CLAUDE.md = GEMINI.md, AGENTS.md < 150 lines);
+  - the docs index `docs/pursuit-arena/README.md`; AGENTS.md "where things stand"; GEMINI.md;
+  - `docs/memory/design-system.md`; `npm run assets:manifest`; doc 08 re-verified (40 / 3 / 2 / 1).
 
 - 2026-11-29: **V3 done** (doc 16, colliders):
   - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
@@ -458,10 +464,16 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 16: V0–V8 done (2026-11-30, lookdev/V8). Next: the human checklist in lookdev/V8 §6 and the V8 open item mobile perf is done (Lighthouse mobile 35 → 97, branch `arena/lighthouse-perf`, 2026-11-30). Hand checks in lookdev/V5 §5, lookdev/V6 §4 and lookdev/V7 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
-   (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone); V2's in lookdev/V2 §7 (bevel softness,
-   tree families, the regenerated cart, prop pop-in at screen edges, iGPU frame rate in pace/studio). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
-   refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
+0. **Doc 15 F3** (one `npm run verify` gate): fold in content:check, privacy:scan, docs:check, build, probe:feel, the
+   headless nav / audio / badge tests and the budget rows. The doc 16 harness in `docs/pursuit-arena/lookdev/V8/scripts`
+   is its raw material. Then F4: KTX2 / meshopt, disposal on unload, JS budget; draw calls are already met (worst
+   114). F5: paving tiles. F6: TypeScript and WebGPU/TSL. F7: onboarding, gamepad pan and menu focus. F8, F9. Status
+   per doc: `docs/pursuit-arena/README.md`.
+   Owed by people:
+   - the human checklist in lookdev/V8 §6, plus the hand checks in lookdev/V1 §6, V2 §7, V5 §5, V6 §4 and V7 §4;
+   - Brand: logo, typeface (Inter is a placeholder), palette;
+   - the 2020-laptop frame rate.
+   Rebuild the share zips before any hand-over: the last ones were made at `afc4f45`.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.
 3. Layer 2 leftovers: Leadership balcony (needs consent for photos), Studio follow-the-sun clock, Research

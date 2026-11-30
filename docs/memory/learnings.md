@@ -189,3 +189,7 @@
   of render target (a composer buffer is `srgb-linear`, the screen is `srgb`) and with the same attributes (a
   pass's full-screen triangle has no normals, so a PlaneGeometry stand-in builds a different program). OutputPass
   sets its defines on its first render, so it can't be warmed.
+- Parity tables drift: doc 08 row 13 still said "screech missing" months after R2 built it. Re-verify parity
+  against the code at every pack's end (F2 stamped doc 08 with the commit it was checked at).
+- `docs/memory/assets.md` has two triangle counts: the V-phase tables (Blender's validate, which counts LOD1 twins)
+  and the generated manifest (visual meshes in the GLBs, each counted once, proxies left out). Compare like with like.

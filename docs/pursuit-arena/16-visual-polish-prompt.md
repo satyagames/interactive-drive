@@ -6,6 +6,9 @@ mouse interactions. Clean and calm, not busy.
 Written 2026-11-28 at repo HEAD `3d52765` (F0 and F1 of doc 15 done). Reference facts come from doc 08 (folio-2019 read in
 full). This pack replaces doc 15 F7's R5 and pulls part of F9 forward; doc 15 stays the overall order.
 
+> **Status, 2026-11-30: complete.** V0–V8 and a follow-up (reset-pad label, floor titles), one local commit each on
+> `arena/phase-11`; evidence in `lookdev/V0`–`V8`, the QA board and human checklist in [lookdev/V8](lookdev/V8/README.md).
+
 ## 1. What the reference actually does (and where we stand)
 | Topic | 2019 reference | Ours today | Gap |
 |---|---|---|---|

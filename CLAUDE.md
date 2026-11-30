@@ -1,4 +1,6 @@
-# CLAUDE.md — Pursuit Arena (Deloitte USI Pursuits COE · 10 Years)
+# Project instructions — Pursuit Arena (Deloitte USI Pursuits COE · 10 Years)
+
+<!-- CLAUDE.md and GEMINI.md are kept identical (`npm run docs:check`); edit both, or copy one over the other. -->
 
 @AGENTS.md
 
@@ -12,6 +14,7 @@ Driving feel, camera and world-interaction mechanics must match **https://2019.b
 (Bruno Simon's 2019 folio). Map, story, content, 3D objects, VFX and SFX are **ours**.
 
 ## Source-of-truth docs (read the relevant ones before each phase)
+- `docs/pursuit-arena/README.md`: the index of every doc and prompt pack below, with status and reading order
 - `docs/pursuit-arena/01-reference-analysis.md`: deconstruction of the 2019 site and the vehicle/camera spec to match
 - `docs/pursuit-arena/02-story-and-map.md`: story, arena layout with coordinates, territories, and the static/dynamic object lists
 - `docs/pursuit-arena/03-gameplay-gamification.md`: loops, passport, collectibles, time trial, achievements
@@ -21,9 +24,14 @@ Driving feel, camera and world-interaction mechanics must match **https://2019.b
 - `docs/pursuit-arena/08-reference-deep-dive.md`: every micro-feature of the 2019 reference, what the 2025 site adds, and parity status
 - `docs/pursuit-arena/09-codebase-audit.md`: current stack/look audit and the gaps against the project instructions
 - `docs/pursuit-arena/10-aaa-lookdev-prompt.md`: the AAA look-dev master prompt and phases LD0–LD11
+- `docs/pursuit-arena/11-reference-features-prompt.md`: reference features R0–R7 (the claude.ai project calls it 12)
+- `docs/pursuit-arena/14-share-handover-prompt.md`: the offline share package and hand-over
+- `docs/pursuit-arena/15-finish-line-prompt.md`: the ordered plan for all pending work (F0–F9)
+- `docs/pursuit-arena/16-visual-polish-prompt.md`: the visual polish pack (V0–V8, done)
+- `docs/pursuit-arena/QA-checklist.md`: the hand-over checks, status per row
 - `content/arena.seed.json`: all arena content (IA) and the trigger-id mapping
 - `docs/content-backup/`: backup of the 2D PursuitArena site (people, metrics, albums, publications, links) and the 3D integration plan; regenerate with `tools/site-export/import_site_export.py`
-- `docs/memory/`: progress, decisions and learnings (update at the end of every session)
+- `docs/memory/`: progress, decisions, learnings, privacy status, assets and the design system (update at the end of every session)
 
 ## Hard rules
 1. **Reimplement, never copy.** You may read the open-source folio-2019 repo to understand mechanics

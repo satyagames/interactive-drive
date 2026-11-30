@@ -295,3 +295,13 @@ The V8 open item (Lighthouse mobile 35). Interface copy is written into `index.h
 paint, because Lighthouse's simulation counts any script requested before FCP, module scripts included, as holding
 it back. Shaders are linked with `compileAsync` before Start (`post.warmUp()`). lil-gui was left in the main chunk
 (about 30 kB; the debug tests drive it straight after load). Result: 97 mobile, a11y 100.
+
+## 2026-11-30 — F2: one docs index, no renumbering
+Owner's choices for doc 15 F2:
+- The repo keeps `11-reference-features-prompt.md` (the claude.ai project numbers it 12), because code comments and the
+  CHANGELOG cite "doc 11". `docs/pursuit-arena/README.md` maps the numbers.
+- Doc 13 (quality hardening Q0–Q7) stays in the claude.ai project only, recorded as superseded by doc 15 F1–F4.
+- F2 is committed on `arena/phase-11`, after it was fast-forwarded to the mobile start-screen fix (`897258b`).
+- `GEMINI.md` is a byte-for-byte copy of `CLAUDE.md` (both open with `@AGENTS.md`); `npm run docs:check` enforces it
+  and keeps AGENTS.md under 150 lines.
+- Doc 15's three decisions (budgets, GitHub, audience) were already recorded on 2026-11-28 (above).

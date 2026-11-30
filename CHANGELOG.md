@@ -22,7 +22,37 @@ performance **35 → 97** (two runs), accessibility 100 → 100; FCP 8.3 → 1.2
 - First load is still **9.66 MB**. content:check, build, test:serve, probe:feel, nav and audio tests pass, and
   `npm run package:share` passes. Evidence: `docs/pursuit-arena/lookdev/V8/data/lighthouse-mobile-after.json`.
 
-## V8 follow-up — two layout findings fixed (2026-11-30)
+## F2 — Documentation and memory hygiene (2026-11-30)
+
+Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F2, approved 2026-11-30: keep doc 11's number with an index; doc
+13 is superseded; commit on `arena/phase-11` after fast-forwarding it to the mobile start-screen fix.
+
+- **`npm run docs:check`** (`scripts/checkDocs.mjs`, no dependencies). It fails on:
+  - a broken relative link or heading anchor in any tracked markdown file;
+  - a numbered doc whose H1 doesn't match its number;
+  - a doc missing from the index;
+  - CLAUDE.md ≠ GEMINI.md;
+  - AGENTS.md at 150 lines or more.
+
+  Its first run found the missing index, the missing GEMINI.md and one broken link (`content/projects.json`, removed
+  in Phase 4; blender-conventions fixed). It now passes on 52 files.
+- **Docs index** `docs/pursuit-arena/README.md`: every doc with its status, the 11/12 numbering note, doc 13 recorded
+  as superseded, and the reading order. Status blocks added to docs 15 and 16.
+- **AGENTS.md** (146 lines):
+  - "Where things stand and how to resume";
+  - the working rules shared by every prompt pack;
+  - the full command list and the browser tests;
+  - the lookdev harness.
+- **CLAUDE.md** gets a tool-neutral heading and the full source-of-truth list. **GEMINI.md** is a byte-for-byte copy
+  of it.
+- **`docs/memory/design-system.md`**: colour, type, components, motion and accessibility, each value cited to its
+  source.
+- **`npm run assets:manifest`** (`scripts/assetManifest.mjs`): a per-GLB / per-texture table in
+  `docs/memory/assets.md`. 19 GLBs, 3,001,004 B, 133,898 visual triangles. A second run changes nothing.
+- **Doc 08** re-verified at `897258b`: §A has 40 done, 3 partial, 2 missing, 1 n/a. Row 13 (screech) was stale and is
+  corrected.
+
+ — two layout findings fixed (2026-11-30)
 
 - **Reset pads**: the RESET plate fades out while the pad's ENTER / TAP label shows (they stood on the same line to
   the camera) and returns when you leave (`src/world/areaMarkers.js`; nav F6 asserts it).

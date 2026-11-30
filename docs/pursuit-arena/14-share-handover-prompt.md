@@ -4,6 +4,10 @@ Goal: turn the offline share package (`pursuit-arena-share.zip`) from a stale, u
 repeatable hand-over: always today's build, safe to give to reviewers, tested the way a recipient will use it, and
 documented. No new gameplay features.
 
+> **Status, 2026-11-30: done** (S0–S6; S6's human rows are in the QA checklist §8). **Budgets:** where this doc says
+> "project rules: 5 MB, < 100 draw calls", the owner's decision of 2026-11-28 applies instead: CLAUDE.md rule 5 is the
+> only source (< 10 MB first load, < 150 draw calls, < 250k triangles; `docs/memory/decisions.md`). Index: [README.md](README.md).
+
 Written 2026-11-28 from a read of the repo (`scripts/package-share.mjs`, `scripts/launchers/*`, the `pursuit-arena-share/`
 folder, README, AGENTS.md, QA-checklist §8, CHANGELOG Phase 11, docs/memory) and project docs 09–13.
 Numbering note: the repo calls the reference-features pack `11-…`, the claude.ai project calls it `12-…`. Q1 of doc 13
