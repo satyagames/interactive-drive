@@ -1,0 +1,39 @@
+npm notice run driving-portfolio-prototype@0.1.0 test:serve
+npm notice run node tests/serve-parity.mjs
+ok   MIME tables identical (28 types)
+ok   serve.mjs self-test 56/56
+ok   serve.py self-test 56/56 (python)
+ok   both servers give identical answers (56 cases)
+
+| ext | serve.py | serve.mjs |
+|---|---|---|
+| .html | 200 text/html; charset=utf-8 | 200 text/html; charset=utf-8 |
+| .js | 200 text/javascript; charset=utf-8 | 200 text/javascript; charset=utf-8 |
+| .mjs | 200 text/javascript; charset=utf-8 | 200 text/javascript; charset=utf-8 |
+| .css | 200 text/css; charset=utf-8 | 200 text/css; charset=utf-8 |
+| .json | 200 application/json | 200 application/json |
+| .map | 200 application/json | 200 application/json |
+| .md | 200 text/markdown; charset=utf-8 | 200 text/markdown; charset=utf-8 |
+| .txt | 200 text/plain; charset=utf-8 | 200 text/plain; charset=utf-8 |
+| .wasm | 200 application/wasm | 200 application/wasm |
+| .glb | 200 model/gltf-binary | 200 model/gltf-binary |
+| .gltf | 200 model/gltf+json | 200 model/gltf+json |
+| .bin | 200 application/octet-stream | 200 application/octet-stream |
+| .ktx2 | 200 image/ktx2 | 200 image/ktx2 |
+| .basis | 200 application/octet-stream | 200 application/octet-stream |
+| .png | 200 image/png | 200 image/png |
+| .jpg | 200 image/jpeg | 200 image/jpeg |
+| .jpeg | 200 image/jpeg | 200 image/jpeg |
+| .webp | 200 image/webp | 200 image/webp |
+| .svg | 200 image/svg+xml | 200 image/svg+xml |
+| .ico | 200 image/x-icon | 200 image/x-icon |
+| .pdf | 200 application/pdf | 200 application/pdf |
+| .woff | 200 font/woff | 200 font/woff |
+| .woff2 | 200 font/woff2 | 200 font/woff2 |
+| .ogg | 200 audio/ogg | 200 audio/ogg |
+| .mp3 | 200 audio/mpeg | 200 audio/mpeg |
+| .wav | 200 audio/wav | 200 audio/wav |
+| .webm | 200 video/webm | 200 video/webm |
+| .mp4 | 200 video/mp4 | 200 video/mp4 |
+
+serve parity: OK

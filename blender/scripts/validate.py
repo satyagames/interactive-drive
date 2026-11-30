@@ -10,10 +10,16 @@ Errors (the build fails on any):
     one visual child and at least one collision_ child
   - area_/trigger_ that aren't cube empties with positive half extents
   - collect_ kinds other than dot / golden / shuriken; inst_ without a type
-  - triangle budgets: district total 25k, landmark 6k, pod 1.2k, prop 300
+  - triangle budgets: district total 25k, landmark 6k (HQ 9k), pod 1.2k, prop 300
     (letters 400), kit tree 250
   - a dynamic prop whose collider starts inside a static collider (it would
-    be shot out on the first physics step)
+    be shot out on the first physics step), or inside another prop
+  - collider fit (fit_check.py, doc 16 V3): a static visual in the car's
+    height band more than 5 cm outside every collider, a collider standing
+    clear of every visual (an invisible wall), or a prop whose colliders
+    don't follow its visual
+  - layout rules (layout_check.py, doc 16 V4): grid, 15 deg yaw, ground
+    contact, overlaps, spacing, rows and palette
 
 Cross-file checks (every content id has exactly one area) live in
 tools/blender.mjs, which reads all the reports.
@@ -30,13 +36,15 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _common import BUDGETS, SFX_CLASSES, args  # noqa: E402
+import fit_check  # noqa: E402
+import layout_check  # noqa: E402
 
 PREFIXES = ('collision_', 'dyn_', 'inst_', 'area_', 'trigger_', 'collect_', 'spawn_', 'sfx_', 'decal_', 'anim_')
 # Optional behaviour properties on dyn_ roots (src/world/dynamicProps.js).
-DYN_NUMBERS = ('hang', 'springK', 'springDamp', 'buoyancy', 'tether')
+DYN_NUMBERS = ('hang', 'springK', 'springDamp', 'buoyancy', 'tether', 'angularDamping')
 COLLECT_KINDS = ('dot', 'golden', 'shuriken')
 # Plain visual names the generators use; anything else unprefixed is a warning.
-VISUAL_NAMES = re.compile(r'^(ground|roads|road_kerbs|boundary_berm|ramp_\d+|plaza_.+|landmark_.+|pod_.+|kit_.+|dyn_.+_vis)$')
+VISUAL_NAMES = re.compile(r'^(ground|roads|road_kerbs|road_arrows|boundary_berm|ramp_\d+|plaza_.+|landmark_.+|sign_.+|pod_.+|kit_.+|dyn_.+_vis)$')
 OVERLAP_TOLERANCE = 0.03   # metres; touching faces are fine
 
 
@@ -58,6 +66,31 @@ def world_aabb(obj):
 def overlaps(a, b):
     (alo, ahi), (blo, bhi) = a, b
     return all(alo[i] + OVERLAP_TOLERANCE < bhi[i] and blo[i] + OVERLAP_TOLERANCE < ahi[i] for i in range(3))
+
+
+def _obb_overlap(a, b):
+    """Separating-axis test of two box proxies' oriented boxes, shrunk by the tolerance."""
+    def frame(obj):
+        mw = obj.matrix_world
+        lo = Vector(obj.bound_box[0])
+        hi = Vector(obj.bound_box[6])
+        centre = mw @ ((lo + hi) / 2)
+        axes = [(mw.to_3x3() @ Vector(v)).normalized() for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+        half = [max(0.0, (hi[i] - lo[i]) / 2 - OVERLAP_TOLERANCE / 2) for i in range(3)]
+        return centre, axes, half
+    ca, aa, ha = frame(a)
+    cb, ab, hb = frame(b)
+    d = cb - ca
+    tests = aa + ab + [x.cross(y) for x in aa for y in ab]
+    for axis in tests:
+        if axis.length < 1e-6:
+            continue
+        axis = axis.normalized()
+        ra = sum(ha[i] * abs(aa[i].dot(axis)) for i in range(3))
+        rb = sum(hb[i] * abs(ab[i].dot(axis)) for i in range(3))
+        if abs(d.dot(axis)) > ra + rb:
+            return False
+    return True
 
 
 def is_dynamic(obj):
@@ -85,6 +118,7 @@ def main():
     pod_tris = {}
 
     objects = list(bpy.data.objects)
+    objects_by_name = {o.name: o for o in objects}
     for obj in objects:
         counts['objects'] += 1
         name = obj.name
@@ -172,8 +206,9 @@ def main():
     budget = None if (is_kit or is_base) else BUDGETS['district']
     if budget and total_tris > budget:
         errors.append(f'{total_tris} tris > district budget {budget}')
-    if not is_kit and landmark_tris > BUDGETS['landmark']:
-        errors.append(f'landmarks total {landmark_tris} tris > {BUDGETS["landmark"]}')
+    landmark_budget = BUDGETS['landmark_hero'] if file_label == 'hq' else BUDGETS['landmark']
+    if not is_kit and landmark_tris > landmark_budget:
+        errors.append(f'landmarks total {landmark_tris} tris > {landmark_budget}')
     for key, tris in pod_tris.items():
         if tris > BUDGETS['pod']:
             errors.append(f'pod_{key}: {tris} tris > pod budget {BUDGETS["pod"]}')
@@ -189,12 +224,27 @@ def main():
             continue
         box = world_aabb(obj)
         for static_name, static_box in statics:
-            if overlaps(box, static_box):
+            if overlaps(box, static_box) and _obb_overlap(obj, objects_by_name[static_name]):
                 errors.append(f'{root.name}: starts inside {static_name}')
                 break
 
+    # ...nor inside each other (a stack pitched tighter than its colliders).
+    dyn_boxes = [(is_dynamic(o).name, o.name, world_aabb(o)) for o in objects
+                 if o.name.startswith('collision_') and is_dynamic(o) is not None]
+    reported = set()
+    for i, (root_a, name_a, box_a) in enumerate(dyn_boxes):
+        for root_b, name_b, box_b in dyn_boxes[i + 1:]:
+            if root_a != root_b and (root_a, root_b) not in reported and overlaps(box_a, box_b) and                     _obb_overlap(objects_by_name[name_a], objects_by_name[name_b]):
+                reported.add((root_a, root_b))
+                errors.append(f'{root_a}: starts inside {root_b}')
+
+    fit_errors, fit = fit_check.check(objects, is_dynamic)
+    errors.extend(fit_errors)
+    layout_errors, layout = layout_check.check(objects, bpy.context.scene, file_label)
+    errors.extend(layout_errors)
+
     report = dict(
-        file=file_label, triangles=total_tris, budget=budget, landmarkTriangles=landmark_tris, lod1Triangles=lod1_tris,
+        file=file_label, fit=fit, layout=layout, signs=json.loads(bpy.context.scene.get('layout_signs', '[]')), triangles=total_tris, budget=budget, landmarkTriangles=landmark_tris, lod1Triangles=lod1_tris,
         areas=sorted(areas), errors=errors, warnings=warnings, **counts,
     )
     os.makedirs(reports_dir, exist_ok=True)

@@ -1,0 +1,230 @@
+{
+ "high": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "calls": 123,
+    "tris": 107662,
+    "gpuMs": 0.342
+   },
+   "hq_plaza": {
+    "calls": 115,
+    "tris": 101950,
+    "gpuMs": 0.486
+   },
+   "decade_drive": {
+    "calls": 110,
+    "tris": 100340,
+    "gpuMs": 0.874
+   },
+   "audit": {
+    "calls": 93,
+    "tris": 92320,
+    "gpuMs": 1.126
+   },
+   "tax": {
+    "calls": 102,
+    "tris": 100348,
+    "gpuMs": 0.518
+   },
+   "consulting": {
+    "calls": 117,
+    "tris": 113730,
+    "gpuMs": 0.869
+   },
+   "pace": {
+    "calls": 138,
+    "tris": 116632,
+    "gpuMs": 1.68
+   },
+   "studio": {
+    "calls": 120,
+    "tris": 108726,
+    "gpuMs": 0.528
+   },
+   "catalyst": {
+    "calls": 95,
+    "tris": 87394,
+    "gpuMs": 1.019
+   },
+   "innovation": {
+    "calls": 86,
+    "tris": 79100,
+    "gpuMs": 0.57
+   },
+   "rnr": {
+    "calls": 97,
+    "tris": 115154,
+    "gpuMs": 0.925
+   },
+   "lnd": {
+    "calls": 120,
+    "tris": 109042,
+    "gpuMs": 1.19
+   },
+   "toolkit": {
+    "calls": 95,
+    "tris": 88696,
+    "gpuMs": 0.877
+   },
+   "culture": {
+    "calls": 83,
+    "tris": 80930,
+    "gpuMs": 1.022
+   }
+  },
+  "console": []
+ },
+ "medium": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "calls": 121,
+    "tris": 102892,
+    "gpuMs": 1.083
+   },
+   "hq_plaza": {
+    "calls": 113,
+    "tris": 101946,
+    "gpuMs": 0.853
+   },
+   "decade_drive": {
+    "calls": 108,
+    "tris": 100336,
+    "gpuMs": 0.901
+   },
+   "audit": {
+    "calls": 90,
+    "tris": 88674,
+    "gpuMs": 0.234
+   },
+   "tax": {
+    "calls": 100,
+    "tris": 97770,
+    "gpuMs": 0.389
+   },
+   "consulting": {
+    "calls": 114,
+    "tris": 105812,
+    "gpuMs": 0.684
+   },
+   "pace": {
+    "calls": 136,
+    "tris": 111772,
+    "gpuMs": 1.408
+   },
+   "studio": {
+    "calls": 117,
+    "tris": 105086,
+    "gpuMs": 0.495
+   },
+   "catalyst": {
+    "calls": 93,
+    "tris": 87392,
+    "gpuMs": 0.701
+   },
+   "innovation": {
+    "calls": 83,
+    "tris": 79092,
+    "gpuMs": 1.255
+   },
+   "rnr": {
+    "calls": 95,
+    "tris": 112120,
+    "gpuMs": 0.452
+   },
+   "lnd": {
+    "calls": 117,
+    "tris": 105644,
+    "gpuMs": 0.481
+   },
+   "toolkit": {
+    "calls": 92,
+    "tris": 86470,
+    "gpuMs": 0.863
+   },
+   "culture": {
+    "calls": 80,
+    "tris": 80926,
+    "gpuMs": 0.776
+   }
+  },
+  "console": []
+ },
+ "low": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "calls": 106,
+    "tris": 102877,
+    "gpuMs": 0.247
+   },
+   "hq_plaza": {
+    "calls": 97,
+    "tris": 98057,
+    "gpuMs": 0.285
+   },
+   "decade_drive": {
+    "calls": 93,
+    "tris": 98337,
+    "gpuMs": 0.524
+   },
+   "audit": {
+    "calls": 75,
+    "tris": 88659,
+    "gpuMs": 0.67
+   },
+   "tax": {
+    "calls": 85,
+    "tris": 97753,
+    "gpuMs": 0.647
+   },
+   "consulting": {
+    "calls": 100,
+    "tris": 105799,
+    "gpuMs": 0.646
+   },
+   "pace": {
+    "calls": 121,
+    "tris": 108879,
+    "gpuMs": 0.444
+   },
+   "studio": {
+    "calls": 102,
+    "tris": 105071,
+    "gpuMs": 0.459
+   },
+   "catalyst": {
+    "calls": 79,
+    "tris": 87379,
+    "gpuMs": 0.474
+   },
+   "innovation": {
+    "calls": 69,
+    "tris": 79079,
+    "gpuMs": 0.501
+   },
+   "rnr": {
+    "calls": 80,
+    "tris": 112105,
+    "gpuMs": 0.447
+   },
+   "lnd": {
+    "calls": 102,
+    "tris": 105629,
+    "gpuMs": 0.193
+   },
+   "toolkit": {
+    "calls": 78,
+    "tris": 86457,
+    "gpuMs": 0.212
+   },
+   "culture": {
+    "calls": 65,
+    "tris": 80911,
+    "gpuMs": 0.473
+   }
+  },
+  "console": []
+ }
+}

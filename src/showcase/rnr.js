@@ -5,7 +5,7 @@ import { t } from '../content/ui.js'
 import { createMatcapMaterial } from '../render/materials.js'
 import { createBuilder } from './builder.js'
 import { near } from './hotspots.js'
-import { createAtlasMaterial, createLabelQuads, createPackedAtlas, drawPlate, floorMatrix, quadMatrix, viewYaw } from './labels.js'
+import { createAtlasMaterial, createLabelQuads, createPackedAtlas, quadMatrix, signText, viewYaw } from './labels.js'
 
 /**
  * R&R Arena (doc 10 §2.5).
@@ -73,6 +73,9 @@ export function createRnr(ctx) {
     const yawWorld = frame.yaw(180)
     const ranked = [...tif.awards].sort((a, b) => a.count - b.count)
     const roots = []
+    const trayEdges = []
+    /** The trays' extent in the district frame (doc 16 V7 hover box). */
+    const span = { lx0: Infinity, lx1: -Infinity, lz0: Infinity, lz1: -Infinity, top: 0 }
     for (const award of tif.awards) {
       const tray = L.trays[award.id]
       if (!tray) {
@@ -93,7 +96,7 @@ export function createRnr(ctx) {
         const p = frame.toWorld(tray.lx - width / 2 + col * tray.pitch, tray.lz - depth / 2 + row * tray.pitch)
         const root = new THREE.Object3D()
         root.name = `dyn_trophy_${award.id}_${i}`
-        root.userData = { mass: spec.mass, friction: 0.5, restitution: 0.25, sfx: 'metal', type: `trophy-${award.id}` }
+        root.userData = { mass: spec.mass, friction: 0.5, restitution: 0.25, sfx: 'metal', type: `trophy-${award.id}`, angularDamping: 3 }
         root.position.set(p.x, spec.h / 2 + 0.005, p.z)
         root.rotation.y = yawWorld
         const visual = new THREE.Mesh(geometry, material)
@@ -108,6 +111,11 @@ export function createRnr(ctx) {
       // The glass tray: a low rim round the rows (visual only).
       const rimW = width + tray.pitch + 0.3
       const rimD = depth + tray.pitch + 0.3
+      span.lx0 = Math.min(span.lx0, tray.lx - rimW / 2)
+      span.lx1 = Math.max(span.lx1, tray.lx + rimW / 2)
+      span.lz0 = Math.min(span.lz0, tray.lz - rimD / 2)
+      span.lz1 = Math.max(span.lz1, tray.lz + rimD / 2)
+      span.top = Math.max(span.top, spec.h + 0.1)
       const c = frame.toWorld(tray.lx, tray.lz)
       const b = createBuilder({ world: ctx.world, RAPIER: ctx.RAPIER, renderAssets: ctx.renderAssets, name: `rnr:tray:${award.id}` })
       b.box('glass', null, [c.x, 0.03, c.z], [rimW, 0.06, rimD], yawWorld)
@@ -116,10 +124,17 @@ export function createRnr(ctx) {
         b.box('glass', null, [q.x, 0.2, q.z], [w, 0.4, d], yawWorld)
       }
       for (const mesh of b.finish()) info.staticGroup.add(mesh)
-      // Its label on the floor, on the gateway side of the tray.
-      const label = atlas.add(640, 120, (g, w, h) => drawPlate(g, w, h, { title: t('showcase.trophyBin', { label: award.label, count: award.count }), sub: tif.period, bg: '#1A1A1A', fg: '#FFFFFF', subFg: '#E3B505' }))
-      const lp = frame.toWorld(tray.lx, tray.lz - rimD / 2 - 0.55)
-      floorLabels.push({ matrix: floorMatrix(lp.x, lp.z, viewYaw(), 3.2, 3.2 * (120 / 640)), rect: label })
+      trayEdges.push(frame.toWorld(tray.lx, tray.lz - rimD / 2))
+    }
+    // V5: one title for the trays (the exhibit's own), standing on the gateway side of them and facing the
+    // camera. Each tray's award, count and period are in the Thank It Forward panel: at 3.2 m on the floor
+    // they were ~2 px.
+    if (trayEdges.length) {
+      const sign = signText(atlas, tif.title, { bg: '#1A1A1A', fg: '#FFFFFF', accent: '#E3B505' })
+      const cx = trayEdges.reduce((s, p) => s + p.x, 0) / trayEdges.length
+      const cz = trayEdges.reduce((s, p) => s + p.z, 0) / trayEdges.length
+      const vy = viewYaw()
+      floorLabels.push({ matrix: quadMatrix(cx + Math.sin(vy) * 1.2, 0.05 + sign.height / 2, cz + Math.cos(vy) * 1.2, vy, sign.width, sign.height), rect: sign.rect, role: 'title' })
     }
     const meshes = ctx.gameWorld.props.addDistrict({ roots, group: info.group, name: `${district}:trophies` })
     // The reveal shows/hides these with the district's own prop batches.
@@ -131,7 +146,9 @@ export function createRnr(ctx) {
 
     const centre = frame.toWorld(L.trays.applause?.lx ?? 0, (L.trays.applause?.lz ?? 0) + 2)
     ctx.hotspots.add({
-      test: near(centre, settings.showcase.hotspotRadius + 1),
+      district,
+      box: Number.isFinite(span.lx0) ? frame.box(span.lx0, span.lx1, span.lz0, span.lz1, 0, span.top) : null,
+      test: near(centre),
       label: () => t('showcase.openTrophies'),
       open: () => ctx.openStation(tif.station),
     })
@@ -155,22 +172,36 @@ export function createRnr(ctx) {
       const size = 0.55 + 1.15 * k
       const p = frame.toWorld(L.stars[i].lx, L.stars[i].lz)
       b.cylinder('ivory', '#FFFFFF', [p.x, height / 2, p.z], 0.09, height, { segments: 8, collide: true })
-      b.cylinder('ivory', '#E3B505', [p.x, 0.08, p.z], 0.45, 0.16, { segments: 14 })
+      b.cylinder('ivory', '#E3B505', [p.x, 0.08, p.z], 0.45, 0.16, { segments: 14, collide: true }) // V3: the foot collides
       starBase.push({ position: new THREE.Vector3(p.x, height + size * 0.55, p.z), size, phase: i * 0.9 })
-      const rect = atlas.add(560, 112, (g, w, h) => drawPlate(g, w, h, { title: cat.label, sub: t('showcase.star', { label: stars.title, count: cat.count }), bg: '#FFFFFF', fg: '#1A1A1A', accent: '#E3B505' }))
-      for (const face of [0, 1]) {
-        const yaw = viewYaw() + face * Math.PI
-        const n = { x: Math.sin(yaw), z: Math.cos(yaw) }
-        plates.push({ matrix: quadMatrix(p.x + n.x * 0.11, 1.15, p.z + n.z * 0.11, yaw, 1.5, 0.3), rect })
+    }
+    // V5: one BrightStar title in front of the six stars (category names and counts are in its panel; on
+    // 0.3 m plates they were ~2 px), standing on two posts and facing the camera.
+    {
+      const sign = signText(atlas, stars.title, { bg: '#FFFFFF', fg: '#1A1A1A', accent: '#E3B505' })
+      const sx = L.stars.reduce((s, q) => s + q.lx, 0) / L.stars.length
+      const sz = Math.min(...L.stars.map((q) => q.lz)) - 2.0
+      const p = frame.toWorld(sx, sz)
+      const vy = viewYaw()
+      const bottom = 0.6
+      for (const side of [-1, 1]) {
+        const u = side * (sign.width / 2 - 0.3)
+        b.box('ivory', '#FFFFFF', [p.x + Math.cos(vy) * u - Math.sin(vy) * 0.08, bottom / 2, p.z - Math.sin(vy) * u - Math.cos(vy) * 0.08], [0.12, bottom, 0.12], vy, { collide: true })
       }
+      plates.push({ matrix: quadMatrix(p.x, bottom + sign.height / 2, p.z, vy, sign.width, sign.height), rect: sign.rect, role: 'title' })
     }
     for (const mesh of b.finish()) info.staticGroup.add(mesh)
     info.staticGroup.add(starMesh)
     writeStars(0)
 
     const mid = frame.toWorld((L.stars[0].lx + L.stars[1].lx) / 2, L.stars[0].lz - 1.6)
+    const sx = L.stars.slice(0, count).map((q) => q.lx)
+    const sz = L.stars.slice(0, count).map((q) => q.lz)
     ctx.hotspots.add({
-      test: near(mid, settings.showcase.hotspotRadius),
+      district: info.id,
+      // The six stars and the title in front of them.
+      box: frame.box(Math.min(...sx) - 1, Math.max(...sx) + 1, Math.min(...sz) - 2.4, Math.max(...sz) + 1, 0, hi + 2.2),
+      test: near(mid),
       label: () => t('showcase.openStars'),
       open: () => ctx.openStation(stars.station),
     })

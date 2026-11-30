@@ -11,7 +11,14 @@
     "button": "Start",
     "keyboard": "Keyboard: W A S D or arrows to drive, Shift to boost, Enter to open a station, Esc for the menu.",
     "touch": "Touch: point the joystick where you want to go; tap ↵ to open a station.",
-    "sound": "Starting turns the sound on. Press M to mute."
+    "sound": "Starting turns the sound on. Press M to mute.",
+    "loadingFloor": "Loading…",
+    "pressStart": "Press Enter / Tap to start",
+    "pressStartTouch": "Tap to start",
+    "caption": "Celebrating 10 years of the USI Pursuits COE",
+    "controlsKeys": "W A S D / arrows",
+    "controlsTouch": "Joystick to drive",
+    "controlsLook": "Drag to look"
   },
   "menu": {
     "open": "Menu",
@@ -92,6 +99,12 @@
         "keyboard": "Enter",
         "gamepad": "A",
         "touch": "↵"
+      },
+      {
+        "action": "Open what you point at",
+        "keyboard": "Click it (hover shows what it is) · Tab to Things in view, then Enter",
+        "gamepad": "—",
+        "touch": "Tap it · press and hold to see what it is"
       },
       {
         "action": "Camera",
@@ -405,6 +418,24 @@
     "interact": "Interact",
     "respawn": "Respawn"
   },
+  "pointer": {
+    "open": "Click to open {label}",
+    "tapOpen": "Tap to open {label}",
+    "act": "Click to {action}",
+    "tapAct": "Tap to {action}",
+    "go": "Click to look at {place}",
+    "tapGo": "Tap to look at {place}",
+    "greet": "Click to say hello to {name}",
+    "tapGreet": "Tap to say hello to {name}",
+    "buddyName": "the {place} buddy",
+    "lookAt": "Looking at {place}.",
+    "listTitle": "Things in view",
+    "listEmpty": "Nothing to open in view. Drive or look around, then come back.",
+    "listOpen": "Open {label}",
+    "listAct": "Reset pad: {action}",
+    "listGo": "Look at {place}",
+    "listGreet": "Say hello to {name}"
+  },
   "showcase": {
     "hotspotAnnounce": "{label}. Press Enter to open it.",
     "buddyHint": "Next stamp: {place}",
@@ -413,6 +444,7 @@
     "openWins": "Pursuit Wins",
     "wallTitle": "People of Pursuits",
     "wallPending": "Roster awaiting confirmation",
+    "wallPendingShort": "Pending",
     "wallEmpty": "Roster coming soon",
     "openWall": "the {team} roster",
     "trophyBin": "{label} · {count}",

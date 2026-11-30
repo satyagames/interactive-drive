@@ -1,0 +1,1315 @@
+{
+ "summary": {
+  "label": "v7",
+  "quality": "high",
+  "positions": 101,
+  "worst": 114,
+  "median": 76,
+  "p90": 99,
+  "min": 50,
+  "atOrOver150": 0,
+  "maxTris": 146186
+ },
+ "rows": [
+  {
+   "x": -110,
+   "z": -44,
+   "calls": 60,
+   "tris": 96958,
+   "split": {
+    "rest": 7,
+    "world": 19,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -110,
+   "z": -22,
+   "calls": 56,
+   "tris": 94856,
+   "split": {
+    "rest": 7,
+    "world": 16,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -110,
+   "z": 0,
+   "calls": 51,
+   "tris": 89918,
+   "split": {
+    "rest": 7,
+    "world": 13,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -110,
+   "z": 22,
+   "calls": 50,
+   "tris": 76850,
+   "split": {
+    "rest": 7,
+    "world": 12,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -110,
+   "z": 44,
+   "calls": 54,
+   "tris": 75286,
+   "split": {
+    "rest": 7,
+    "world": 16,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": -88,
+   "calls": 56,
+   "tris": 93556,
+   "split": {
+    "rest": 7,
+    "world": 18,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": -66,
+   "calls": 60,
+   "tris": 94790,
+   "split": {
+    "rest": 9,
+    "world": 19,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": -44,
+   "calls": 65,
+   "tris": 96890,
+   "split": {
+    "rest": 11,
+    "world": 19,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": -22,
+   "calls": 67,
+   "tris": 110170,
+   "split": {
+    "rest": 11,
+    "world": 22,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": 0,
+   "calls": 67,
+   "tris": 110556,
+   "split": {
+    "rest": 9,
+    "world": 24,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": 22,
+   "calls": 68,
+   "tris": 107744,
+   "split": {
+    "rest": 8,
+    "world": 26,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": 44,
+   "calls": 73,
+   "tris": 107520,
+   "split": {
+    "rest": 11,
+    "world": 28,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": 66,
+   "calls": 68,
+   "tris": 100622,
+   "split": {
+    "rest": 11,
+    "world": 23,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -88,
+   "z": 88,
+   "calls": 63,
+   "tris": 81074,
+   "split": {
+    "rest": 11,
+    "world": 18,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": -88,
+   "calls": 52,
+   "tris": 85834,
+   "split": {
+    "rest": 7,
+    "world": 14,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": -66,
+   "calls": 60,
+   "tris": 99874,
+   "split": {
+    "rest": 8,
+    "world": 21,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": -44,
+   "calls": 67,
+   "tris": 105508,
+   "split": {
+    "rest": 11,
+    "world": 22,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": -22,
+   "calls": 71,
+   "tris": 112914,
+   "split": {
+    "rest": 11,
+    "world": 26,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": 0,
+   "calls": 76,
+   "tris": 111278,
+   "split": {
+    "rest": 12,
+    "world": 28,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": 22,
+   "calls": 72,
+   "tris": 108962,
+   "split": {
+    "rest": 10,
+    "world": 28,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": 44,
+   "calls": 73,
+   "tris": 116576,
+   "split": {
+    "rest": 10,
+    "world": 30,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": 66,
+   "calls": 73,
+   "tris": 116932,
+   "split": {
+    "rest": 11,
+    "world": 27,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -66,
+   "z": 88,
+   "calls": 71,
+   "tris": 111844,
+   "split": {
+    "rest": 11,
+    "world": 26,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": -110,
+   "calls": 51,
+   "tris": 83160,
+   "split": {
+    "rest": 7,
+    "world": 13,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": -88,
+   "calls": 53,
+   "tris": 87846,
+   "split": {
+    "rest": 7,
+    "world": 15,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": -66,
+   "calls": 63,
+   "tris": 94150,
+   "split": {
+    "rest": 7,
+    "world": 22,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": -44,
+   "calls": 69,
+   "tris": 105214,
+   "split": {
+    "rest": 11,
+    "world": 26,
+    "props": 1,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": -22,
+   "calls": 81,
+   "tris": 123974,
+   "split": {
+    "rest": 12,
+    "world": 34,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": 0,
+   "calls": 77,
+   "tris": 115962,
+   "split": {
+    "rest": 11,
+    "world": 30,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": 22,
+   "calls": 77,
+   "tris": 119480,
+   "split": {
+    "rest": 8,
+    "world": 35,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": 44,
+   "calls": 87,
+   "tris": 132440,
+   "split": {
+    "rest": 9,
+    "world": 44,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": 66,
+   "calls": 86,
+   "tris": 124020,
+   "split": {
+    "rest": 13,
+    "world": 37,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": 88,
+   "calls": 76,
+   "tris": 118046,
+   "split": {
+    "rest": 11,
+    "world": 31,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -44,
+   "z": 110,
+   "calls": 68,
+   "tris": 114098,
+   "split": {
+    "rest": 8,
+    "world": 26,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": -110,
+   "calls": 61,
+   "tris": 92006,
+   "split": {
+    "rest": 8,
+    "world": 22,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": -88,
+   "calls": 58,
+   "tris": 91624,
+   "split": {
+    "rest": 8,
+    "world": 19,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": -66,
+   "calls": 65,
+   "tris": 103234,
+   "split": {
+    "rest": 8,
+    "world": 22,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": -44,
+   "calls": 72,
+   "tris": 110782,
+   "split": {
+    "rest": 10,
+    "world": 27,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": -22,
+   "calls": 84,
+   "tris": 113986,
+   "split": {
+    "rest": 14,
+    "world": 31,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": 0,
+   "calls": 84,
+   "tris": 123320,
+   "split": {
+    "rest": 11,
+    "world": 39,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": 22,
+   "calls": 100,
+   "tris": 130092,
+   "split": {
+    "rest": 12,
+    "world": 52,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": 44,
+   "calls": 94,
+   "tris": 134500,
+   "split": {
+    "rest": 9,
+    "world": 48,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": 66,
+   "calls": 70,
+   "tris": 106178,
+   "split": {
+    "rest": 8,
+    "world": 27,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": 88,
+   "calls": 89,
+   "tris": 131512,
+   "split": {
+    "rest": 10,
+    "world": 40,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": -22,
+   "z": 110,
+   "calls": 85,
+   "tris": 128514,
+   "split": {
+    "rest": 9,
+    "world": 37,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": -110,
+   "calls": 67,
+   "tris": 94110,
+   "split": {
+    "rest": 11,
+    "world": 23,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": -88,
+   "calls": 68,
+   "tris": 96798,
+   "split": {
+    "rest": 11,
+    "world": 24,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": -66,
+   "calls": 75,
+   "tris": 110982,
+   "split": {
+    "rest": 11,
+    "world": 29,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": -44,
+   "calls": 84,
+   "tris": 111318,
+   "split": {
+    "rest": 12,
+    "world": 37,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": -22,
+   "calls": 74,
+   "tris": 117952,
+   "split": {
+    "rest": 10,
+    "world": 29,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": 0,
+   "calls": 85,
+   "tris": 119820,
+   "split": {
+    "rest": 10,
+    "world": 39,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": 22,
+   "calls": 88,
+   "tris": 122420,
+   "split": {
+    "rest": 12,
+    "world": 42,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": 44,
+   "calls": 109,
+   "tris": 136868,
+   "split": {
+    "rest": 15,
+    "world": 59,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": 66,
+   "calls": 83,
+   "tris": 110134,
+   "split": {
+    "rest": 17,
+    "world": 28,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": 88,
+   "calls": 82,
+   "tris": 105300,
+   "split": {
+    "rest": 15,
+    "world": 21,
+    "props": 14,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 0,
+   "z": 110,
+   "calls": 101,
+   "tris": 126968,
+   "split": {
+    "rest": 17,
+    "world": 35,
+    "props": 18,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": -110,
+   "calls": 56,
+   "tris": 82776,
+   "split": {
+    "rest": 8,
+    "world": 15,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": -88,
+   "calls": 70,
+   "tris": 101082,
+   "split": {
+    "rest": 11,
+    "world": 26,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": -66,
+   "calls": 76,
+   "tris": 107174,
+   "split": {
+    "rest": 12,
+    "world": 30,
+    "props": 3,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": -44,
+   "calls": 84,
+   "tris": 114478,
+   "split": {
+    "rest": 13,
+    "world": 32,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": -22,
+   "calls": 93,
+   "tris": 133076,
+   "split": {
+    "rest": 12,
+    "world": 43,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": 0,
+   "calls": 79,
+   "tris": 110644,
+   "split": {
+    "rest": 9,
+    "world": 35,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": 22,
+   "calls": 107,
+   "tris": 146186,
+   "split": {
+    "rest": 11,
+    "world": 60,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": 44,
+   "calls": 114,
+   "tris": 140790,
+   "split": {
+    "rest": 15,
+    "world": 60,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": 66,
+   "calls": 81,
+   "tris": 109376,
+   "split": {
+    "rest": 15,
+    "world": 29,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": 88,
+   "calls": 104,
+   "tris": 133316,
+   "split": {
+    "rest": 19,
+    "world": 43,
+    "props": 11,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 22,
+   "z": 110,
+   "calls": 110,
+   "tris": 130626,
+   "split": {
+    "rest": 17,
+    "world": 41,
+    "props": 21,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": -110,
+   "calls": 52,
+   "tris": 78698,
+   "split": {
+    "rest": 7,
+    "world": 14,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": -88,
+   "calls": 66,
+   "tris": 95982,
+   "split": {
+    "rest": 11,
+    "world": 22,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": -66,
+   "calls": 69,
+   "tris": 103324,
+   "split": {
+    "rest": 11,
+    "world": 22,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": -44,
+   "calls": 74,
+   "tris": 108500,
+   "split": {
+    "rest": 11,
+    "world": 27,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": -22,
+   "calls": 85,
+   "tris": 122794,
+   "split": {
+    "rest": 11,
+    "world": 37,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": 0,
+   "calls": 91,
+   "tris": 135432,
+   "split": {
+    "rest": 11,
+    "world": 43,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": 22,
+   "calls": 95,
+   "tris": 133338,
+   "split": {
+    "rest": 12,
+    "world": 46,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": 44,
+   "calls": 105,
+   "tris": 139690,
+   "split": {
+    "rest": 14,
+    "world": 55,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": 66,
+   "calls": 105,
+   "tris": 132148,
+   "split": {
+    "rest": 17,
+    "world": 50,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": 88,
+   "calls": 95,
+   "tris": 124620,
+   "split": {
+    "rest": 17,
+    "world": 39,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 44,
+   "z": 110,
+   "calls": 99,
+   "tris": 127056,
+   "split": {
+    "rest": 15,
+    "world": 37,
+    "props": 16,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": -88,
+   "calls": 56,
+   "tris": 85396,
+   "split": {
+    "rest": 7,
+    "world": 16,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": -66,
+   "calls": 68,
+   "tris": 111018,
+   "split": {
+    "rest": 9,
+    "world": 24,
+    "props": 4,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": -44,
+   "calls": 73,
+   "tris": 112744,
+   "split": {
+    "rest": 10,
+    "world": 27,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": -22,
+   "calls": 78,
+   "tris": 128704,
+   "split": {
+    "rest": 9,
+    "world": 31,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": 0,
+   "calls": 88,
+   "tris": 127352,
+   "split": {
+    "rest": 10,
+    "world": 39,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": 22,
+   "calls": 85,
+   "tris": 128908,
+   "split": {
+    "rest": 9,
+    "world": 37,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": 44,
+   "calls": 100,
+   "tris": 145732,
+   "split": {
+    "rest": 12,
+    "world": 50,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": 66,
+   "calls": 95,
+   "tris": 132842,
+   "split": {
+    "rest": 12,
+    "world": 45,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 66,
+   "z": 88,
+   "calls": 94,
+   "tris": 123092,
+   "split": {
+    "rest": 14,
+    "world": 43,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": -88,
+   "calls": 56,
+   "tris": 86396,
+   "split": {
+    "rest": 7,
+    "world": 18,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": -66,
+   "calls": 64,
+   "tris": 105770,
+   "split": {
+    "rest": 8,
+    "world": 23,
+    "props": 2,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": -44,
+   "calls": 77,
+   "tris": 131804,
+   "split": {
+    "rest": 10,
+    "world": 29,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": -22,
+   "calls": 86,
+   "tris": 140448,
+   "split": {
+    "rest": 12,
+    "world": 34,
+    "props": 9,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": 0,
+   "calls": 89,
+   "tris": 135498,
+   "split": {
+    "rest": 10,
+    "world": 39,
+    "props": 9,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": 22,
+   "calls": 89,
+   "tris": 132300,
+   "split": {
+    "rest": 10,
+    "world": 42,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": 44,
+   "calls": 92,
+   "tris": 133830,
+   "split": {
+    "rest": 11,
+    "world": 43,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": 66,
+   "calls": 94,
+   "tris": 123562,
+   "split": {
+    "rest": 12,
+    "world": 45,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 88,
+   "z": 88,
+   "calls": 87,
+   "tris": 123806,
+   "split": {
+    "rest": 11,
+    "world": 38,
+    "props": 7,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 110,
+   "z": -44,
+   "calls": 72,
+   "tris": 126144,
+   "split": {
+    "rest": 10,
+    "world": 26,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 110,
+   "z": -22,
+   "calls": 81,
+   "tris": 129500,
+   "split": {
+    "rest": 10,
+    "world": 32,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 110,
+   "z": 0,
+   "calls": 86,
+   "tris": 141564,
+   "split": {
+    "rest": 10,
+    "world": 37,
+    "props": 8,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 110,
+   "z": 22,
+   "calls": 84,
+   "tris": 138600,
+   "split": {
+    "rest": 10,
+    "world": 37,
+    "props": 6,
+    "car": 20,
+    "showcase": 12
+   }
+  },
+  {
+   "x": 110,
+   "z": 44,
+   "calls": 79,
+   "tris": 130396,
+   "split": {
+    "rest": 10,
+    "world": 33,
+    "props": 5,
+    "car": 20,
+    "showcase": 12
+   }
+  }
+ ]
+}

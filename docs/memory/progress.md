@@ -6,6 +6,57 @@
 - 2026-11-12: 2D PursuitArena content imported (backup in docs/content-backup/, runtime in content/arena.seed.json,
   public/content/site, public/content/docs). content:check OK (43 nodes, 23 placeholder); build OK.
 
+- 2026-11-29: **V1 done** (doc 16, render stack, folio-2019 source values): `src/render/shading/` with warm bounce, a
+  screen-space floor shared with the sky dome, one warm shadow multiplier and one sun, a world reveal from the RFP Gate,
+  re-tuned matcaps, and reference post (tilt-shift 1 on touch too, glow (0, 0.25) a 0.55, bloom 0.25, no vignette, FXAA
+  warnings fixed, DPR 2/1.5/1). Draw calls −1 to −3 in every view, GPU equal at equal DPR. lookdev/V1.
+
+- 2026-11-29: **V4 done** (doc 16, layout):
+  - layout rules in `docs/blender-conventions.md`, enforced by `art:validate` (`layout_check.py`): ~520 findings → 0;
+  - pods re-spaced with 3.2 m areas, grid and contact fixes, ≤ 4 colour families, RFP strips removed, lamps 12 per ring;
+  - camera far 240 m; probe:colliders, nav 68/68, audio 22/22; draw calls unchanged, triangles −8.7k. lookdev/V4.
+- 2026-11-29: **V5 done** (doc 16, readable text):
+  - Inter (OFL, from Blender's bundle) for HTML, canvases and extruded 3D titles; readability rule in `settings.signs`;
+  - V4 453/453 text instances failing → V5 73 read, 0 fail; small text moved to the HTML panels;
+  - floor titles, gate names, HQ title, floor arrows and the intro letters as geometry; `collision_*_hulls` letters;
+  - first load 9.63 MB; probe:colliders, nav 68/68, audio 22/22; no 14-view rise (vfx:glow excluded). lookdev/V5.
+- 2026-11-30: **V6 done** (doc 16, grand entry): floor loading label, the opening timeline (`world/opening.js`),
+  skip/cancel, full/short/reduced versions; control at 3.08 s; Lighthouse a11y 100; no draw rise after the intro. lookdev/V6.
+- 2026-11-30: **V7 done** (doc 16, mouse interactions):
+  - hover (cursor, shared-uniform brighten, tick, tooltip) and click on pads, exhibits, floor arrows and mascots;
+  - touch tap / long press; Tab → "Things in view"; nav 86/86 (section G), audio 23/23; 0.042 ms/frame at 1080p;
+    no draw-call change; first load 9.66 MB; Lighthouse a11y 100. lookdev/V7.
+- 2026-11-30: **V8 done** (doc 16, QA and records): full set green (nav 86/86, audio 23/23, badges 22/22, probes,
+  gates); draw calls worst 114 (V0 175); Lighthouse a11y 100 everywhere, perf 82 desktop / 35 mobile; share packages
+  17.1 / 7.4 MB from `afc4f45`; QA-checklist, doc 08 and the V0 → V8 board updated. Doc 16 complete. lookdev/V8.
+- 2026-11-30: V8 follow-up: reset-pad plate gives way to ENTER; floor titles placed by a raycast (PACE 75 → 7 % hidden).
+  The share zips at `afc4f45` predate both: rebuild them before handing over.
+- 2026-11-30: mobile start screen (session "Faster mobile start screen", `897258b`): the start copy is written into
+  `index.html` at build time and Rapier is its own chunk. Lighthouse mobile 35 → 97; merged into `arena/phase-11`.
+- 2026-11-30: **Doc 15 F2 done** (docs hygiene):
+  - `npm run docs:check` (links, numbered-doc H1s, the docs index, CLAUDE.md = GEMINI.md, AGENTS.md < 150 lines);
+  - the docs index `docs/pursuit-arena/README.md`; AGENTS.md "where things stand"; GEMINI.md;
+  - `docs/memory/design-system.md`; `npm run assets:manifest`; doc 08 re-verified (40 / 3 / 2 / 1).
+- 2026-11-30: **Doc 15 F3 done** (one gate): `npm run verify` runs 21 rows: the Node checks, build, privacy of
+  `dist/`, the JS aim, the nav / audio / badge tests, 14 views, hover cost, a 36,000-frame soak (no growth), first
+  load and the collider probe. Full PASS in 3 min 54 s, quick in 54 s; a pre-push hook runs the quick gate.
+  Thresholds only in `verify.config.json`. Each deliberate break failed as it should (doc link, a strict draw-call
+  budget, a planted leak, the hook). lookdev/F3.
+
+- 2026-11-29: **V3 done** (doc 16, colliders):
+  - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
+  - colliders refitted in the generators (hulls, rings, rotated cylinders); stuck spots fixed (portal sunk, "0" wider on
+    feet, invisible gap ramp, crowns lifted, auto-flip lever); props full-height; Red Tape Wall re-laid;
+  - hotspot reach = drawn fence; nav **68/68** (F7 fixed), audio 22/22, probe:feel identical;
+  - worst draw calls unchanged; one +1 in the R&R view (Audit trees, open); first load 9.58 MB. lookdev/V3.
+
+- 2026-11-29: **V2 done** (doc 16, smooth and bevelled models):
+  - bevel by size per loose part, weighted normals, 8–28-sided rounds, seamless swept rings;
+  - blob trees, one family per district; gateposts with plinth and cap; stepped pod roofs; AO re-baked;
+  - tints as vertex colours, and prop batches that cull.
+  - **Draw calls: worst view 207 → 138, all 14 views under 150 on every tier.** Triangles worst 124.6k; GLBs +7.1 %; GPU high −0.32 ms.
+  - Nav 67/68 (F7:toolkit), audio 22/22, console clean. lookdev/V2.
+
 - 2026-11-13: **LD-C (Layer 2) done**, commits LD-C 1–9: Percy + 5 buddies, HQ wins board, People of Pursuits
   walls, R&R trophies + BrightStar, Memory Lane, newsstand, L&D garden, Toolkit signposts, champion plates, 5 exhibit
   badges. Badge test 22/22 from a clean store; probe:feel, content:check, build green.
@@ -138,6 +189,9 @@ The rfp_gate row was taken before R&R was revealed (trophies not yet visible).
   drafted (`docs/pursuit-arena/handover-message.md`, not sent). QA §8 has the S6 rows and a human-checks table.
   Stale items listed for the owner, nothing deleted.
 
+- 2026-11-28: **V0 (doc 16) done, measure only**: look audit and target board in `docs/pursuit-arena/lookdev/V0/`
+  (reference values from the folio-2019 source, 861 text instances all < 14 px, collider gaps and 24 stuck spots,
+  alignment and clutter counts, ranked defects per V-phase). No app code changed.
 - 2026-11-28: **F1 (doc 15) done, measure only**: see "Baseline F1 2026-11-28" below. Headline: draw calls are worse
   than S5 said once the camera is really at each position (worst **182**, **33** of 101 at ≥ 150, 5 of 13 district
   views fail); Rapier's inline WASM is **73 %** of the JS gzip; Lighthouse mobile perf 47, a11y 100; FXAA prints a
@@ -415,8 +469,14 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
-   refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.
+0. **Doc 15 F4**: KTX2 / meshopt, disposal on unload, the JS aim (draw calls already met). `npm run verify` is
+   the gate for every change from here (thresholds in `verify.config.json`). F5: paving tiles. F6: TypeScript and WebGPU/TSL. F7: onboarding, gamepad pan and menu focus. F8, F9. Status
+   per doc: `docs/pursuit-arena/README.md`.
+   Owed by people:
+   - the human checklist in lookdev/V8 §6, plus the hand checks in lookdev/V1 §6, V2 §7, V5 §5, V6 §4 and V7 §4;
+   - Brand: logo, typeface (Inter is a placeholder), palette;
+   - the 2020-laptop frame rate.
+   Rebuild the share zips before any hand-over: the last ones were made at `afc4f45`.
 1. Pursuits team confirms rosters (`docs/content-backup/data/people.csv`) → add confirmed ids to `CONFIRMED_TEAMS` → re-run import.
 2. Birthdays/service-anniversary feeds; Decade Drive Years 1–10; Israel Catalyst roster.
 3. Layer 2 leftovers: Leadership balcony (needs consent for photos), Studio follow-the-sun clock, Research
@@ -429,5 +489,5 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - 9 colleagues placed with low confidence ("team to confirm"); the Israel Catalyst roster (3) is inferred from creation order.
 - Birthday/service names exist only inside banner images in the export (not imported).
 - `_to_delete/` holds temporary PNGs, superseded script copies and build-check zips: safe to delete.
-- Not yet from the reference: paving tiles along paths, in-world start label (R4), warm indirect bounce in the matcap shader (R5). The area fence, floor key labels, reset pads and board reveal are R3 (`3282788`).
+- Not yet from the reference: paving tiles along paths, in-world start label (R4), warm bounce done in V1. The area fence, floor key labels, reset pads and board reveal are R3 (`3282788`).
 - Red Tape Wall reset pad: one brick lands 2.2 m from home (nav test F7:toolkit).

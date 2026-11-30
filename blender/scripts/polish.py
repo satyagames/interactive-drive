@@ -12,9 +12,13 @@ generated .blend between `gen_*` and `validate.py`:
    *before* the bevel: the plain blockout is about a third of the bevelled
    triangles, which is the "about 40%" LOD doc 04 asks for, with a silhouette
    that matches exactly. The runtime swaps by distance (src/world/world.js).
-2. **Bevel.** Every static visual, dynamic-prop visual and kit piece gets a
-   rounded, smooth-shaded edge (polish_lib.bevel): 2 segments on the statics
-   people look at, 1 on props and kit pieces, which are small and many.
+2. **Bevel by size (V2).** Every static visual, dynamic-prop visual and kit
+   piece gets rounded edges whose width follows each loose part's own size
+   (polish_lib.bevel_by_size: 3% of its smallest side, 2-12 cm), then
+   smooth-by-angle (30 deg) and face-area weighted normals, so flat faces stay
+   flat and the edges catch the matcap highlight. Segments: 3 on landmark
+   masses at least 2 m across, 2 on other statics, gold letters and big
+   props, 1 on small props and kit pieces. Kit canopies are smooth blobs and are only shaded.
    Floors, roads and decals are flat and are left alone.
 3. **AO.** The district's static visuals share one atlas (1024; HQ 2048) and
    bake ambient occlusion against each other and a temporary ground plane.
@@ -43,7 +47,13 @@ import polish_lib as pl  # noqa: E402
 
 FLAT = ('ground', 'roads', 'road_kerbs', 'decal_', 'plaza_')
 NO_BAKE = ('anim_',)
-WIDTH = {'landmark': 0.06, 'static': 0.05, 'prop': 0.03, 'kit': 0.03}
+#: (segments, segments for parts whose smallest side >= BIG m) per category.
+SEGMENTS = {'landmark': (2, 3), 'static': (2, 2), 'anim': (2, 2), 'prop': (1, 2), 'kit': (1, 1)}
+#: Smallest side (m) from which a part counts as big: 3 segments on landmark
+#: masses (towers, ledgers, pods' bodies stay 2), 2 on props such as the gold letters.
+BIG = {'landmark': 2.0, 'static': 2.0, 'anim': 2.0, 'prop': 0.8, 'kit': 99.0}
+#: Per-object bevel widths used, written next to the bake for the asset inventory.
+REPORT = {}
 
 # Ground bake (base): see blender/bake_ao.py for the reasoning behind each.
 GROUND_SIZE = 2048
@@ -99,8 +109,17 @@ def make_lod1(obj):
     return twin
 
 
+def _unbaked(obj):
+    """V5 signs (flat text, gate names, floor arrows): white-corner UVs, no charts of their own in the AO atlas."""
+    n = obj.name
+    return n.startswith('sign_') or n == 'road_arrows' or n == 'landmark_hq_title' \
+        or (n.startswith('decal_') and n.endswith('_title'))
+
+
 def bake_district(statics, out_path, size):
-    baked = [o for o in statics if not o.name.endswith('_LOD1')]
+    for obj in (o for o in statics if _unbaked(o)):
+        pl.dump_uv(obj)
+    baked = [o for o in statics if not o.name.endswith('_LOD1') and not _unbaked(o)]
     pl.unwrap(baked)
     for twin in (o for o in statics if o.name.endswith('_LOD1')):
         pl.dump_uv(twin)
@@ -228,6 +247,15 @@ def add_sun():
     return sun
 
 
+def write_report(ident):
+    """Bevel widths per object for docs/memory/assets.md (blender/reports is git-ignored)."""
+    import json
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'reports', 'bevel')
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, f'bevel_{ident}.json'), 'w', encoding='utf-8') as handle:
+        json.dump(REPORT, handle, indent=1)
+
+
 def main():
     require_blender_5()
     opts = args()
@@ -237,14 +265,19 @@ def main():
     kit = bool(opts.get('kit'))
     objs = visuals()
 
+    def bev(obj, cat):
+        segs, big = SEGMENTS[cat]
+        REPORT[obj.name] = pl.bevel_by_size(obj, segs, big_segments=big, big_size=BIG[cat])
+
     if kit:
-        # Trees are round already (and tightly budgeted): only the hard-edged pieces.
+        # Canopies are soft blobs: shaded only. Trunks, lamps and collectibles bevel.
         for obj in objs:
-            if obj.name.startswith('kit_tree') or (obj.parent and obj.parent.name.startswith('kit_tree')):
-                pl.shade_by_angle(obj)
+            if obj.name.startswith('kit_tree') and not obj.name.endswith('_trunk'):
+                pl.shade_smooth_all(obj)
             else:
-                pl.bevel(obj, WIDTH['kit'], segments=1)
+                bev(obj, 'kit')
         bpy.ops.wm.save_mainfile()
+        write_report('kit')
         print(f'[polish] kit: {len(objs)} pieces bevelled')
         return
 
@@ -260,11 +293,12 @@ def main():
         elif is_flat(obj):
             continue
         else:
-            pl.bevel(obj, WIDTH['landmark'] if obj.name.startswith('landmark_') else WIDTH['static'], segments=2)
+            bev(obj, 'landmark' if obj.name.startswith('landmark_') else 'static')
     for obj in anims:
-        pl.bevel(obj, WIDTH['static'], segments=2)
+        bev(obj, 'anim')
     for obj in props:
-        pl.bevel(obj, WIDTH['prop'], segments=1)
+        root = dyn_root(obj)
+        bev(obj, 'landmark' if str(root.get('type', '')).startswith('letter-gold') else 'prop')
 
     out = opts.get('bake')
     if out:
@@ -277,6 +311,7 @@ def main():
         for obj, was in hidden:
             obj.hide_render = was
     bpy.ops.wm.save_mainfile()
+    write_report(ident)
     print(f'[polish] {ident}: {len(statics) - len(twins)} statics, {len(twins)} LOD1 twins, {len(props)} props, {len(anims)} animated')
 
 

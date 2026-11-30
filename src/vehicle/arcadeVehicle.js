@@ -86,6 +86,12 @@ export async function createArcadeVehicle({ scene, world, RAPIER, renderAssets }
   object3D.updateMatrixWorld(true)
   antenna.pivot.attach(antennaNode)
 
+  // Headlamps: their modelled look, or lit for a blink (the opening, doc 16 V6). Never above 1.0, so no bloom.
+  const headlamps = []
+  part('cart_lamps').traverse((node) => {
+    if (node.isMesh) headlamps.push({ mesh: node, original: node.material })
+  })
+  const headlampLit = new THREE.MeshBasicMaterial({ color: 0xfff6d8 })
   const brakeLights = createLightPair([part('light_brake_L'), part('light_brake_R')], 0xd8262c)
   const reverseLights = createLightPair([part('light_reverse_L'), part('light_reverse_R')], 0xfff1c4)
 
@@ -197,9 +203,12 @@ export async function createArcadeVehicle({ scene, world, RAPIER, renderAssets }
     reverseLights.setLevel(state.reversing ? LIT : DIM)
   }
 
-  /** Drop back in above `point` ({ position, quaternion }), or the boot spawn without one. */
-  function respawn(point) {
-    physics.placeAt(point?.position ?? chassis.spawn, point?.quaternion ?? chassis.spawnRotation)
+  /**
+   * Drop back in above `point` ({ position, quaternion }), or the boot spawn without one. `drop` (m) overrides
+   * `arcade.respawnDrop` (the opening's short version drops from lower; 0 places it at rest).
+   */
+  function respawn(point, { drop } = {}) {
+    physics.placeAt(point?.position ?? chassis.spawn, point?.quaternion ?? chassis.spawnRotation, drop)
     antennaVelocity.set(0, 0)
     antennaOffset.set(0, 0)
     for (const wheel of wheels) {
@@ -218,6 +227,10 @@ export async function createArcadeVehicle({ scene, world, RAPIER, renderAssets }
     update,
     sync,
     respawn,
+    /** Headlamps lit (true) or as modelled (false). */
+    setHeadlights(on) {
+      for (const lamp of headlamps) lamp.mesh.material = on ? headlampLit : lamp.original
+    },
     /** Horn: the reference's hop. Returns true if it fired (not cooling down). */
     horn: () => physics.hop(),
     /**

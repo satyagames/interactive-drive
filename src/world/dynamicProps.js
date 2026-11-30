@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { rebuild, settings, world as worldConfig } from '../config.js'
-import { colliderDescFromProxy } from './colliders.js'
+import { colliderDescsFromProxy } from './colliders.js'
 
 /**
  * Every `dyn_<type>_<n>` root in the arena becomes one Rapier dynamic body
@@ -56,7 +56,9 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
       const prop = createProp(root, name)
       if (!prop) continue
       props.push(prop)
-      const key = `${prop.type}|${prop.visual.material.uuid}`
+      // Geometry too: since V2 a tint lives in the mesh's vertex colours, so
+      // two looks of one type can share a material but not a mesh.
+      const key = `${prop.type}|${prop.visual.geometry.uuid}|${prop.visual.material.uuid}`
       if (!byLook.has(key)) byLook.set(key, [])
       byLook.get(key).push(prop)
     }
@@ -68,8 +70,10 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
       mesh.name = `${name}:dyn:${members[0].type}`
       mesh.userData.dynamic = true
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-      // Props move, so the batch is never frustum-culled as a whole.
-      mesh.frustumCulled = false
+      // Props move, so the batch's bounding sphere is refreshed whenever a
+      // member's matrix is written (`update()`); with it the batch is
+      // frustum-culled like any mesh (V2: every batch in the arena was drawn
+      // in every view, about 70 draw calls).
       group.add(mesh)
       const batch = { mesh, members }
       members.forEach((prop, index) => {
@@ -78,6 +82,7 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
         writeInstance(prop)
       })
       mesh.instanceMatrix.needsUpdate = true
+      refreshBounds(mesh)
       batches.push(batch)
       meshes.push(mesh)
     }
@@ -106,13 +111,16 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
         // A stand-in for rolling resistance, which Rapier doesn't model: a
         // coin or tyre knocked onto its edge would otherwise roll in circles
         // for minutes and keep its whole district awake.
-        .setAngularDamping(settings.props.angularDamping)
+        // A prop may ask for more (`angularDamping` in its extras): round
+        // ones that tip onto their side (pins, trophies) otherwise roll in
+        // circles for minutes and keep the district awake (V3 probe).
+        .setAngularDamping(Number(data.angularDamping ?? settings.props.angularDamping))
         .setSleeping(true),
     )
 
     // Spread the authored mass over the compound by volume.
     rootInverse.copy(root.matrixWorld).invert()
-    const descs = proxies.map((proxy) => colliderDescFromProxy(RAPIER, proxy, local.multiplyMatrices(rootInverse, proxy.matrixWorld)))
+    const descs = proxies.flatMap((proxy) => colliderDescsFromProxy(RAPIER, proxy, local.multiplyMatrices(rootInverse, proxy.matrixWorld)))
     const totalVolume = descs.reduce((sum, d) => sum + d.volume, 0) || 1
     const mass = Number(data.mass) || 1
     // A contact counts as an impact once its impulse could change this
@@ -195,6 +203,16 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
     prop.hasPrev = true
   }
 
+  /**
+   * The union of the batch's instance spheres, padded a little: the reveal
+   * (src/render/shading) moves vertices in the shader, outside these bounds.
+   * O(members), no allocation after the first call.
+   */
+  function refreshBounds(mesh) {
+    mesh.computeBoundingSphere()
+    mesh.boundingSphere.radius += BOUNDS_PAD
+  }
+
   function writeInstance(prop, alpha = 1) {
     const t = prop.body.translation()
     const r = prop.body.rotation()
@@ -222,13 +240,28 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
    * otherwise wakes its early arrivals as the later ones come down beside
    * them, and they settle or topple before the set is complete.
    */
-  function dropIn(prop, { height, delay, duration, group = null }) {
+  /**
+   * Bring a prop in from `height` above home on a kinematic path, then make it dynamic and put it to sleep exactly
+   * at home. `ease`: 'bounce' (the reveal's) or 'fall' (gravity-like, lands hard: the opening's "10").
+   * `onLand(prop)` runs once when it reaches home.
+   */
+  function dropIn(prop, { height, delay, duration, group = null, ease = 'bounce', onLand = null }) {
     prop.body.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true)
     const p = prop.home.position
     prop.body.setTranslation({ x: p.x, y: p.y + height, z: p.z }, true)
     prop.body.setRotation(prop.home.quaternion, true)
     prop.hasPrev = false
-    dropping.push({ prop, height, delay, duration, time: 0, group, landed: false })
+    dropping.push({ prop, height, delay, duration, time: 0, group, landed: false, ease: ease === 'fall' ? easeInQuad : easeOutBounce, onLand })
+  }
+
+  /** Every drop still in flight lands now, at home and asleep (the opening's skip). `filter(prop)` limits it. */
+  function finishDrops(filter = () => true) {
+    for (let i = dropping.length - 1; i >= 0; i--) {
+      const drop = dropping[i]
+      if (!filter(drop.prop)) continue
+      settle(drop)
+      dropping.splice(i, 1)
+    }
   }
 
   /** Put a prop back where it was authored, asleep (mini-game resets). Never blended. */
@@ -261,8 +294,9 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
       drop.time += dt
       const t = Math.min(Math.max((drop.time - drop.delay) / drop.duration, 0), 1)
       const p = drop.prop.home.position
-      drop.prop.body.setNextKinematicTranslation({ x: p.x, y: p.y + drop.height * (1 - easeOutBounce(t)), z: p.z })
+      drop.prop.body.setNextKinematicTranslation({ x: p.x, y: p.y + drop.height * (1 - drop.ease(t)), z: p.z })
       if (t < 1) continue
+      if (!drop.landed) drop.onLand?.(drop.prop)
       drop.landed = true
       // In a group: wait at home until every member has landed.
       if (drop.group && dropping.some((other) => other.group === drop.group && !other.landed)) continue
@@ -313,7 +347,10 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
           awakeByDistrict.get(prop.district).push(prop)
         }
       }
-      if (dirty) batch.mesh.instanceMatrix.needsUpdate = true
+      if (dirty) {
+        batch.mesh.instanceMatrix.needsUpdate = true
+        refreshBounds(batch.mesh)
+      }
     }
 
     // Rapier's own sleep misses bodies held by a joint (bulbs, balloons hover
@@ -348,6 +385,7 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
     props,
     addDistrict,
     dropIn,
+    finishDrops,
     resetProp,
     hideDistrict,
     fixedUpdate,
@@ -365,6 +403,8 @@ export function createDynamicProps({ world, RAPIER, blobs }) {
 
 /** Seconds a prop must stay nearly still before it is put to sleep. */
 const IDLE_SLEEP = 1.0
+/** m added to a prop batch's bounding sphere (see `refreshBounds`). */
+const BOUNDS_PAD = 0.5
 
 function isStill(body) {
   const w = body.angvel()
@@ -374,6 +414,10 @@ function isStill(body) {
 function speedSq(body) {
   const v = body.linvel()
   return v.x * v.x + v.y * v.y + v.z * v.z
+}
+
+function easeInQuad(t) {
+  return t * t
 }
 
 function easeOutBounce(t) {

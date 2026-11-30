@@ -1,0 +1,34 @@
+{
+ "version": "short",
+ "mode": "short",
+ "end": {
+  "letters": 14,
+  "awake": 0,
+  "worstMoveCm": 4.8,
+  "worstTiltDeg": 0.25,
+  "cartAirborne": false,
+  "cartSpeed": 0.13,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 1,
+  "stats": {
+   "mode": "short",
+   "time": 8.910399999999964,
+   "liveAt": 0.6003000000000003,
+   "skipped": false,
+   "craned": false,
+   "cartLandedAt": 0.7180000000000001,
+   "signs": 1,
+   "done": true
+  }
+ },
+ "liveWall": 0.7276999999880791,
+ "frames": 739,
+ "medianFrameMs": 11.8,
+ "videoBytes": 1794846,
+ "afterDriving": {
+  "signs": 0,
+  "caption": false
+ },
+ "console": []
+}

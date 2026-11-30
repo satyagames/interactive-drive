@@ -1,0 +1,34 @@
+{
+ "version": "reduced",
+ "mode": "reduced",
+ "end": {
+  "letters": 14,
+  "awake": 0,
+  "worstMoveCm": 4.8,
+  "worstTiltDeg": 0.11,
+  "cartAirborne": false,
+  "cartSpeed": 0.13,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 1,
+  "stats": {
+   "mode": "reduced",
+   "time": 8.81009999999997,
+   "liveAt": 0.6059,
+   "skipped": false,
+   "craned": false,
+   "cartLandedAt": 0.0115,
+   "signs": 1,
+   "done": true
+  }
+ },
+ "liveWall": 0.8204000000059605,
+ "frames": 733,
+ "medianFrameMs": 11.8,
+ "videoBytes": 1324750,
+ "afterDriving": {
+  "signs": 0,
+  "caption": false
+ },
+ "console": []
+}

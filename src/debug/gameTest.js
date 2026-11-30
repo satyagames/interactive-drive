@@ -122,7 +122,15 @@ export async function runGameTest({ game, gameWorld, vehicle, reveal, stationPan
       const c = f.toWorld(layout.lx, layout.lz)
       for (const k of [0, 1, 2]) {
         const a = showcase.viewYaw + (k * Math.PI * 2) / centre.issues.length
-        await pressAt(c.x + Math.sin(a) * (layout.radius + 2), c.z + Math.cos(a) * (layout.radius + 2))
+        // Reach is the kiosk's drawn square (doc 16 V3): on a diagonal cover 2 m out misses its corner, so come in
+        // until the hotspot is live (V8 finding; a player driving round does the same).
+        for (const out of [2, 1.7, 1.4]) {
+          place(c.x + Math.sin(a) * (layout.radius + out), c.z + Math.cos(a) * (layout.radius + out))
+          await frames(3)
+          if (showcase.activeHotspot) break
+        }
+        showcase.hotspots.press()
+        await frames(2)
       }
     }
     step('memory_maker: open ten albums along Memory Lane')

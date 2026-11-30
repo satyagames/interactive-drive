@@ -4,7 +4,7 @@ import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { createBuilder } from './builder.js'
 import { createBoardReveal } from './boardReveal.js'
-import { createAtlas, createAtlasMaterial, createLabelQuads, fitFont, FONT, viewYaw, wrap } from './labels.js'
+import { createAtlas, createAtlasMaterial, createLabelQuads, quadMatrix, viewYaw } from './labels.js'
 
 /**
  * Innovation Lab: The Intelligence Update newsstand (doc 10 §2.4). A
@@ -43,30 +43,23 @@ export function createNewsstand(ctx) {
       grad.addColorStop(1, colour)
       g.fillStyle = grad
       g.fillRect(0, 0, w, h)
+      // V5: a masthead, not words (cover text was 1-2 px at default zoom; the issue panel has the title and
+      // date). The newest issue keeps an orange corner flag as its 'new' mark.
       g.fillStyle = '#FFFFFF'
-      g.textAlign = 'left'
-      g.textBaseline = 'top'
-      g.font = `800 34px ${FONT}`
-      wrap(g, data.title, w - 36, 3).forEach((line, k) => g.fillText(line, 18, 20 + k * 38))
+      g.fillRect(18, 24, w - 36, 18)
+      g.fillRect(18, 52, (w - 36) * 0.6, 10)
       g.fillStyle = '#86BC25'
       g.fillRect(18, 150, 64, 6)
-      g.fillStyle = '#FFFFFF'
-      g.textBaseline = 'bottom'
-      fitFont(g, issue.label, w - 36, 64, 800)
-      g.fillText(issue.label, 18, h - 22)
+      g.fillStyle = 'rgba(255,255,255,0.35)'
+      for (let k = 0; k < 4; k++) g.fillRect(18, 190 + k * 26, (w - 36) * (k % 2 ? 0.7 : 0.9), 8)
       if (i === 0) {
-        // The NEW ribbon across the corner.
-        g.save()
-        g.translate(w - 58, 50)
-        g.rotate(Math.PI / 4)
         g.fillStyle = '#ED8B00'
-        g.fillRect(-90, -18, 180, 36)
-        g.fillStyle = '#1A1A1A'
-        g.textAlign = 'center'
-        g.textBaseline = 'middle'
-        g.font = `800 24px ${FONT}`
-        g.fillText(t('showcase.issueNew'), 0, 1)
-        g.restore()
+        g.beginPath()
+        g.moveTo(w - 96, 0)
+        g.lineTo(w, 0)
+        g.lineTo(w, 96)
+        g.closePath()
+        g.fill()
       }
     })
   }
@@ -76,16 +69,19 @@ export function createNewsstand(ctx) {
     const p = frame.toWorld(L.lx, L.lz)
     centre = new THREE.Vector3(p.x, 0, p.z)
     const n = issues.length
+    // V5: no title sign (every placement widened the kiosk's bounds into the Tax view: +1 to +2 draws);
+    // the covers name the kiosk, and its issue panels carry the title and dates.
     const atlas = createAtlas({ cols: Math.min(n, 7), rows: Math.ceil(n / 7), cellWidth: 256, cellHeight: 352 })
     issues.forEach((_, i) => paintCover(atlas, i))
 
     const r = L.radius
     const H = L.height
     const b = createBuilder({ world: ctx.world, RAPIER: ctx.RAPIER, renderAssets: ctx.renderAssets, name: 'innovation:newsstand' })
-    b.cylinder('ivory', '#FFFFFF', [p.x, 0.12, p.z], r + 0.35, 0.24, { segments: 26 })
+    b.cylinder('ivory', '#FFFFFF', [p.x, 0.12, p.z], r + 0.35, 0.24, { segments: 26, collide: true }) // V3: plinth, band and roof collide
     b.cylinder('dark', null, [p.x, H * 0.4, p.z], r, H * 0.8, { segments: n * 2, collide: true })
-    b.cylinder('ivory', colour, [p.x, H * 0.8 + 0.06, p.z], r + 0.25, 0.12, { segments: 26 })
+    b.cylinder('ivory', colour, [p.x, H * 0.8 + 0.06, p.z], r + 0.25, 0.12, { segments: 26, collide: true })
     b.cylinder('ivory', colour, [p.x, H * 0.8 + 0.5, p.z], r + 0.55, 0.9, { segments: 26, top: 0.05 })
+    b.collideCone([p.x, H * 0.8 + 0.5, p.z], r + 0.55, 0.05, 0.9)
     b.cylinder('brand-green', null, [p.x, H + 0.15, p.z], 0.18, 0.3, { segments: 10 })
     for (const mesh of b.finish()) info.staticGroup.add(mesh)
 
@@ -93,9 +89,11 @@ export function createNewsstand(ctx) {
     baseYaw = viewYaw()
     const w = Math.min(((2 * Math.PI * r) / n) * 0.88, 0.95)
     const h = w * (352 / 256)
+    const coverBoxes = []
     const items = issues.map((_, i) => {
       const yaw = baseYaw + (i * Math.PI * 2) / n
       const out = r + 0.03
+      coverBoxes.push({ x: p.x + Math.sin(yaw) * out, y: H * 0.42, z: p.z + Math.cos(yaw) * out, hx: w / 2, hy: h / 2, hz: 0.1, yaw })
       return {
         matrix: new THREE.Matrix4().compose(
           new THREE.Vector3(p.x + Math.sin(yaw) * out, H * 0.42, p.z + Math.cos(yaw) * out),
@@ -113,11 +111,14 @@ export function createNewsstand(ctx) {
     reveal = createBoardReveal(material, centre)
 
     ctx.hotspots.add({
+      district: data.district,
+      tag: 'issue',
+      targets: () => coverBoxes.map((box, i) => ({ item: i, box })),
       test(car) {
         const dx = car.position.x - centre.x
         const dz = car.position.z - centre.z
         const d = Math.hypot(dx, dz)
-        if (d > r + settings.showcase.hotspotRadius) return null
+        if (d > r + settings.showcase.hotspotSearch) return null
         const step = (Math.PI * 2) / n
         const i = ((Math.round((Math.atan2(dx, dz) - baseYaw) / step) % n) + n) % n
         return { score: d, item: i }

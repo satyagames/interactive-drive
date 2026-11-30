@@ -38,13 +38,13 @@ import { createWinsBoard } from './winsBoard.js'
  * `exhibit` ({ counter, key }) for the badge counters and listens for
  * `easter-egg` / `finale` (the mascots celebrate).
  */
-export async function createShowcase({ scene, world, RAPIER, seed, gameWorld, renderAssets, blobs, game, content, vehicle, camera, openNode, announce, overlayRoot, markers = null }) {
+export async function createShowcase({ scene, world, RAPIER, seed, gameWorld, renderAssets, blobs, game, content, vehicle, camera, openNode, announce, overlayRoot, markers = null, pointer = null, isShown = () => true }) {
   const group = new THREE.Group()
   group.name = 'showcase'
   scene.add(group)
 
   const frames = districtFrames(seed)
-  const hotspots = createHotspots({ announce, markers })
+  const hotspots = createHotspots({ announce, markers, pointer, isShown })
   const districtNodes = new Map([seed.hq, seed.rfpGate, ...seed.territories, ...seed.pillars].map((d) => [d.id, d]))
 
   const ctx = {
@@ -65,6 +65,9 @@ export async function createShowcase({ scene, world, RAPIER, seed, gameWorld, re
     overlayRoot,
     hotspots,
     markers,
+    /** Doc 16 V7: mouse/keyboard targets (`world/pointer.js`), or null; `isShown(districtId)` = revealed. */
+    pointer,
+    isShown,
     announce,
     frames,
     district: (id) => districtNodes.get(id),

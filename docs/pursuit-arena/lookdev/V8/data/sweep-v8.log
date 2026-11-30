@@ -1,0 +1,12 @@
+{
+  label: 'v8',
+  quality: 'high',
+  positions: 101,
+  worst: 114,
+  median: 76,
+  p90: 99,
+  min: 50,
+  atOrOver150: 0,
+  maxTris: 146174
+}
+console clean

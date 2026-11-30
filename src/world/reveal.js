@@ -10,9 +10,9 @@ import { settings } from '../config.js'
  * Props arrive on a kinematic path (`dynamicProps.dropIn`), so the Red Tape
  * Wall, the Jenga stack and the bowling pins land standing.
  *
- * The opening is the RFP Gate's reveal played at boot with the letters
- * falling from higher, one after another in reading order, while the car
- * drops in and the camera dollies out.
+ * The opening is the RFP Gate's reveal played at Start: the golden "10"
+ * lands, then the title's letters fall one after another in reading order
+ * (`playOpening`; timings in `settings.opening`, driven by `world/opening.js`).
  *
  * Under prefers-reduced-motion nothing is hidden and nothing animates.
  */
@@ -43,18 +43,7 @@ export function createReveal({ gameWorld, focusPoint, centres }) {
 
     const props = gameWorld.props.props.filter((p) => p.district === id)
     if (intro) {
-      // Letters by row -- PURSUIT is the southern row, nearer the camera --
-      // then left to right as you face them (west to east); the rest after.
-      const letters = props.filter((p) => p.type.startsWith('letter')).sort((a, b) => (
-        Math.abs(a.home.position.z - b.home.position.z) > 1
-          ? b.home.position.z - a.home.position.z
-          : a.home.position.x - b.home.position.x
-      ))
-      letters.forEach((prop, i) => gameWorld.props.dropIn(prop, {
-        height: r.introHeight, delay: 0.25 + i * r.introStagger, duration: r.dropTime * 1.6,
-      }))
-      const others = props.filter((p) => !letters.includes(p))
-      for (const prop of others) gameWorld.props.dropIn(prop, { height: r.dropHeight, delay: 0.25 + letters.length * r.introStagger, duration: r.dropTime })
+      playOpening(props, intro)
       return
     }
     for (const prop of props) {
@@ -64,6 +53,43 @@ export function createReveal({ gameWorld, focusPoint, centres }) {
         height: r.dropHeight, delay: Math.min(d, 1.2) * r.stagger + prop.home.position.y * 0.05, duration: r.dropTime,
       })
     }
+  }
+
+  /**
+   * The opening's drops (doc 16 V6): the golden "10" lands first and hard, then the title's letters fall one by
+   * one in reading order -- the back row (the first word) before the front row, left to right as the camera sees
+   * them -- then everything else. `intro.mode` 'short' puts them all straight home (no drops).
+   */
+  function playOpening(props, { mode = 'full', onTenLand = null, onLetterLand = null } = {}) {
+    const o = settings.opening.full
+    const r = settings.reveal
+    const az = (settings.isoCamera.azimuth * Math.PI) / 180
+    // Camera-side depth and screen-right of a point on the floor.
+    const depth = (p) => p.x * Math.sin(az) + p.z * Math.cos(az)
+    const across = (p) => p.x * Math.cos(az) - p.z * Math.sin(az)
+    const gold = props.filter((p) => p.type.startsWith('letter-gold'))
+    const letters = props.filter((p) => p.type.startsWith('letter') && !gold.includes(p)).sort((a, b) => {
+      const da = depth(a.home.position)
+      const db = depth(b.home.position)
+      return Math.abs(da - db) > 1 ? da - db : across(a.home.position) - across(b.home.position)
+    })
+    const others = props.filter((p) => !p.type.startsWith('letter'))
+    if (mode === 'short') return
+    let tenLanded = false
+    for (const prop of gold) {
+      gameWorld.props.dropIn(prop, {
+        height: o.tenHeight, delay: o.tenAt, duration: o.tenTime, ease: 'fall',
+        onLand: (p) => {
+          if (!tenLanded) onTenLand?.(p)
+          tenLanded = true
+        },
+      })
+    }
+    letters.forEach((prop, i) => gameWorld.props.dropIn(prop, {
+      height: o.letterHeight, delay: o.lettersAt + i * o.letterStagger, duration: o.letterTime, onLand: onLetterLand,
+    }))
+    const after = o.lettersAt + letters.length * o.letterStagger
+    for (const prop of others) gameWorld.props.dropIn(prop, { height: r.dropHeight, delay: after, duration: r.dropTime })
   }
 
   function applyScale(group, centre, s) {
@@ -101,9 +127,9 @@ export function createReveal({ gameWorld, focusPoint, centres }) {
   return {
     update,
     revealDistrict,
-    /** The opening: the RFP Gate's letters fall in while the car drops. */
-    playIntro(id = 'rfp_gate') {
-      revealDistrict(id, { intro: true })
+    /** The opening (`world/opening.js`): the RFP Gate appears with its "10" and title dropping in. */
+    playIntro({ id = 'rfp_gate', ...intro } = {}) {
+      revealDistrict(id, { intro })
     },
     get pending() {
       return [...states.values()].filter((s) => !s.revealed).map((s) => s.info.id)

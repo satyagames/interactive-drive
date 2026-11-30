@@ -1,0 +1,1469 @@
+{
+ "started": "2026-11-30T07:09:03.513Z",
+ "mode": "full",
+ "config": "D:\\Deloitte\\Projects\\interactive-drive\\verify.config.json",
+ "steps": {
+  "content": {
+   "label": "content:check",
+   "status": "pass",
+   "measured": "Content OK.",
+   "limit": "exit 0",
+   "ms": 42,
+   "detail": {
+    "tail": [
+     "43 content nodes, 23 still marked placeholder.",
+     "Content OK."
+    ]
+   }
+  },
+  "docs": {
+   "label": "docs:check",
+   "status": "pass",
+   "measured": "docs:check OK: 52 markdown files, 14 numbered docs, AGENTS.md 146 lines, CLAUDE.md = GEMINI.md.",
+   "limit": "exit 0",
+   "ms": 69,
+   "detail": {
+    "tail": [
+     "docs:check OK: 52 markdown files, 14 numbered docs, AGENTS.md 146 lines, CLAUDE.md = GEMINI.md."
+    ]
+   }
+  },
+  "privacy-test": {
+   "label": "test:privacy",
+   "status": "pass",
+   "measured": "privacy-scan test: OK",
+   "limit": "exit 0",
+   "ms": 897,
+   "detail": {
+    "tail": [
+     "ok   approved set passes                        exit 0 (want 0); 0 blocking of 5",
+     "ok   planted email in JS fails                  exit 1 (want 1); 1 blocking of 6",
+     "ok   proposed (not approved) mailbox fails      exit 1 (want 1); 1 blocking of 6",
+     "ok   email only in a PDF link fails             exit 1 (want 1); 1 blocking of 6",
+     "ok   email in PDF text fails                    exit 1 (want 1); 1 blocking of 6",
+     "ok   listed name outside approved files fails   exit 1 (want 1); 1 blocking of 6",
+     "ok   listed name in an unapproved PDF fails     exit 1 (want 1); 1 blocking of 6",
+     "ok   phone number in prose fails                exit 1 (want 1); 1 blocking of 6",
+     "ok   phone number in code fails                 exit 1 (want 1); 1 blocking of 6",
+     "ok   integer constants in code pass             exit 0 (want 0); 0 blocking of 5",
+     "ok   missing people list refuses (exit 2)       exit 2",
+     "ok   --skip-names runs with a banner            exit 0",
+     "privacy-scan test: OK"
+    ]
+   }
+  },
+  "serve": {
+   "label": "test:serve (offline servers)",
+   "status": "pass",
+   "measured": "serve parity: OK",
+   "limit": "exit 0",
+   "ms": 1052,
+   "detail": {
+    "tail": [
+     "| .png | 200 image/png | 200 image/png |",
+     "| .jpg | 200 image/jpeg | 200 image/jpeg |",
+     "| .jpeg | 200 image/jpeg | 200 image/jpeg |",
+     "| .webp | 200 image/webp | 200 image/webp |",
+     "| .svg | 200 image/svg+xml | 200 image/svg+xml |",
+     "| .ico | 200 image/x-icon | 200 image/x-icon |",
+     "| .pdf | 200 application/pdf | 200 application/pdf |",
+     "| .woff | 200 font/woff | 200 font/woff |",
+     "| .woff2 | 200 font/woff2 | 200 font/woff2 |",
+     "| .ogg | 200 audio/ogg | 200 audio/ogg |",
+     "| .mp3 | 200 audio/mpeg | 200 audio/mpeg |",
+     "| .wav | 200 audio/wav | 200 audio/wav |",
+     "| .webm | 200 video/webm | 200 video/webm |",
+     "| .mp4 | 200 video/mp4 | 200 video/mp4 |",
+     "serve parity: OK"
+    ]
+   }
+  },
+  "feel": {
+   "label": "probe:feel (driving feel, doc 07)",
+   "status": "pass",
+   "measured": "All feel targets within tolerance.",
+   "limit": "exit 0",
+   "ms": 281,
+   "detail": {
+    "tail": [
+     "│ 8       │ 'V6d' │ 'brake from V1, distance'        │ 8.528    │ 8.183    │ 'm'   │ '-4.0%' │ true │",
+     "│ 9       │ 'V7t' │ 'brake from V4, time'            │ 2.1      │ 2.05     │ 's'   │ '-2.4%' │ true │",
+     "│ 10      │ 'V7d' │ 'brake from V4, distance'        │ 29.92    │ 29.705   │ 'm'   │ '-0.7%' │ true │",
+     "│ 11      │ 'V8h' │ 'coast from V1, half-speed time' │ 4.33     │ 4.35     │ 's'   │ '0.5%'  │ true │",
+     "│ 12      │ 'V8d' │ 'coast from V1, distance'        │ 96.96    │ 96.277   │ 'm'   │ '-0.7%' │ true │",
+     "│ 13      │ 'V9'  │ 'reverse top speed'              │ 15.584   │ 15.586   │ 'm/s' │ '0.0%'  │ true │",
+     "│ 14      │ 'V11' │ 'full-lock radius @ 50% cap'     │ 3.296    │ 3.307    │ 'm'   │ '0.3%'  │ true │",
+     "│ 15      │ 'V12' │ 'full-lock radius @ cap'         │ 3.472    │ 3.299    │ 'm'   │ '-5.0%' │ true │",
+     "│ 16      │ 'V13' │ 'full-lock radius @ boost cap'   │ 14.752   │ 13.797   │ 'm'   │ '-6.5%' │ true │",
+     "│ 17      │ 'V14' │ 'horn hop airtime'               │ 0.52     │ 0.517    │ 's'   │ '-0.6%' │ true │",
+     "│ 18      │ 'V16' │ 'ride height at rest'            │ 0.454    │ 0.458    │ 'm'   │ '0.7%'  │ true │",
+     "└─────────┴───────┴──────────────────────────────────┴──────────┴──────────┴───────┴─────────┴──────┘",
+     "PASS  forward input moves towards -Z (nose first)",
+     "PASS  steer +1 (left) yaws left",
+     "All feel targets within tolerance."
+    ]
+   }
+  },
+  "build": {
+   "label": "build",
+   "status": "pass",
+   "measured": "✓ built in 310ms",
+   "limit": "exit 0",
+   "ms": 468,
+   "detail": {
+    "tail": [
+     "rendering chunks...",
+     "computing gzip size...",
+     "dist/build-info.json                        0.10 kB │ gzip:     0.10 kB",
+     "dist/index.html                             9.53 kB │ gzip:     3.20 kB",
+     "dist/assets/inter-latin-DpVpGSnS.woff2     51.98 kB",
+     "dist/assets/index-DL4occ4c.css             24.52 kB │ gzip:     5.52 kB",
+     "dist/assets/boot-ConH1eS8.js                2.79 kB │ gzip:     1.36 kB",
+     "dist/assets/ui-Bs6Mz02h.js                 12.34 kB │ gzip:     5.10 kB",
+     "dist/assets/index-Csnt1USi.js           1,115.31 kB │ gzip:   341.17 kB",
+     "dist/assets/rapier-D0hE8_bQ.js          2,851.77 kB │ gzip: 1,093.93 kB",
+     "",
+     "✓ built in 310ms"
+    ]
+   }
+  },
+  "privacy": {
+   "label": "privacy:scan (dist/)",
+   "status": "pass",
+   "measured": "OK: 70 approved, 0 proposed (awaiting approval), 0 not on the allow-list",
+   "limit": "exit 0",
+   "ms": 2630,
+   "detail": {
+    "tail": [
+     "  ok        email (people list)  smo…@deloitte.com                        content/docs/intelligence-update-2025-06.pdf",
+     "  ok        email (people list)  kum…@deloitte.com                        content/docs/intelligence-update-2025-06.pdf",
+     "  ok        email (people list)  kas…@deloitte.com                        content/docs/intelligence-update-2025-06.pdf",
+     "  ok        email (people list)  abo…@deloitte.com                        content/docs/intelligence-update-2025-06.pdf",
+     "  ok        names                103 of 103 listed names                  assets/index-Csnt1USi.js",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2024-06.pdf",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2024-07.pdf",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2024-08.pdf",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2024-09.pdf",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2024-10.pdf",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2024-11.pdf",
+     "  ok        names                1 of 103 listed names                    content/docs/intelligence-update-2025-02.pdf",
+     "  ok        names                2 of 103 listed names                    content/docs/intelligence-update-2025-03.pdf",
+     "  ok        names                2 of 103 listed names                    content/docs/pcoe-guidance-sep-2026.pdf",
+     "OK: 70 approved, 0 proposed (awaiting approval), 0 not on the allow-list"
+    ]
+   }
+  },
+  "js": {
+   "label": "JS at first paint, gzip (excl. three, Rapier; 1 file(s))",
+   "status": "pass",
+   "measured": "1.3 KB",
+   "limit": "≤ 300 KB",
+   "ms": 0,
+   "detail": {
+    "why": "doc 15 F3/F4 aim: first-paint JS at most 300 KB gzip, excluding three and Rapier (a warning until F4 makes it a gate)"
+   }
+  },
+  "js-total": {
+   "label": "JS all chunks, gzip (report)",
+   "status": "report",
+   "measured": "boot 1.3, index 330.6, rapier 1052.2, ui 5",
+   "limit": "",
+   "ms": 0
+  },
+  "nav": {
+   "label": "Nav test (incl. flicker sweep, hover/click)",
+   "status": "pass",
+   "measured": "86/86",
+   "limit": "all",
+   "ms": 6231
+  },
+  "audio": {
+   "label": "Audio test",
+   "status": "pass",
+   "measured": "23/23",
+   "limit": "all",
+   "ms": 1254
+  },
+  "badges": {
+   "label": "Badge test (every badge, real paths)",
+   "status": "pass",
+   "measured": "22/22",
+   "limit": "all",
+   "ms": 18174
+  },
+  "views-calls": {
+   "label": "Draw calls, worst of 14 views (high)",
+   "status": "pass",
+   "measured": "140",
+   "limit": "≤ 149",
+   "ms": 0,
+   "detail": {
+    "why": "CLAUDE.md rule 5: under 150 draw calls in view (14 district views, high tier, post included)"
+   }
+  },
+  "views-tris": {
+   "label": "Triangles, worst view (high)",
+   "status": "pass",
+   "measured": "144878",
+   "limit": "≤ 249999",
+   "ms": 0,
+   "detail": {
+    "why": "CLAUDE.md rule 5: under 250k triangles in view"
+   }
+  },
+  "pointer": {
+   "label": "Hover pick, mean per frame",
+   "status": "report",
+   "measured": "0.01 ms",
+   "limit": "≤ 0.2 ms",
+   "ms": 0,
+   "detail": {
+    "why": "doc 16 V7: hover picking per frame at most 0.2 ms"
+   }
+  },
+  "soak-geo": {
+   "label": "Soak 10 game-min: geometries growth",
+   "status": "pass",
+   "measured": "0",
+   "limit": "≤ 0",
+   "ms": 0,
+   "detail": {
+    "why": "doc 15 F3: no geometry growth after a 10-minute (game-time) loop, once warmed up"
+   }
+  },
+  "soak-tex": {
+   "label": "Soak: textures growth",
+   "status": "pass",
+   "measured": "0",
+   "limit": "≤ 0",
+   "ms": 0,
+   "detail": {
+    "why": "doc 15 F3: no texture growth after the loop"
+   }
+  },
+  "soak-heap": {
+   "label": "Soak: JS heap growth (after GC)",
+   "status": "pass",
+   "measured": "0.2 MB",
+   "limit": "≤ 20 MB",
+   "ms": 0,
+   "detail": {
+    "why": "JS heap after GC may not climb more than this over the loop"
+   }
+  },
+  "console": {
+   "label": "Console errors and warnings (dev page)",
+   "status": "pass",
+   "measured": "0",
+   "limit": "≤ 0",
+   "ms": 0,
+   "detail": {
+    "why": "doc 15 master rule 3: no console errors or warnings"
+   }
+  },
+  "firstload": {
+   "label": "First load before Start (production, decoded)",
+   "status": "pass",
+   "measured": "9.66 MB",
+   "limit": "≤ 10 MB",
+   "ms": 0,
+   "detail": {
+    "why": "CLAUDE.md rule 5: under 10 MB first load (decoded, before Start)"
+   }
+  },
+  "colliders": {
+   "label": "probe:colliders",
+   "status": "pass",
+   "measured": "Collider probe passed.",
+   "limit": "exit 0",
+   "ms": 141482,
+   "detail": {
+    "tail": [
+     "┌──────────────┬─────────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────┐",
+     "│ (index)      │ runs                                            │ worst                                                                                            │",
+     "├──────────────┼─────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤",
+     "│ landmarks    │ '1236 runs, 109 targets, 24 approaches skipped' │ 'peak 0.34 m, 20 flipped'                                                                        │",
+     "│ roads        │ '156 runs, 0 skipped'                           │ 'peak 0.233 m'                                                                                   │",
+     "│ edge         │ '48 runs'                                       │ 'furthest 135.14 m (wall face 136.5)'                                                            │",
+     "│ props        │ '43 types dropped'                              │ 'lowest -0.096 m'                                                                                │",
+     "│ areas        │ '132 edges, 40 skipped, 0 inside another area'  │ 'worst 0.029 m'                                                                                  │",
+     "│ fit (report) │ '2930 vertices'                                 │ '157 cells > 0.05 m, worst 1.1 m (base:static:matcap:accent-cool|district_base.jpg|default||vc)' │",
+     "└──────────────┴─────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────┘",
+     "Report: C:\\Users\\VENKAT~1\\AppData\\Local\\Temp\\probe-colliders.json (141 s)",
+     "Collider probe passed."
+    ]
+   }
+  }
+ },
+ "js": {
+  "chunks": [
+   {
+    "file": "boot-ConH1eS8.js",
+    "gzipKB": 1.3,
+    "firstPaint": true
+   },
+   {
+    "file": "index-Csnt1USi.js",
+    "gzipKB": 330.6,
+    "firstPaint": false
+   },
+   {
+    "file": "rapier-D0hE8_bQ.js",
+    "gzipKB": 1052.2,
+    "firstPaint": false
+   },
+   {
+    "file": "ui-Bs6Mz02h.js",
+    "gzipKB": 5,
+    "firstPaint": false
+   }
+  ],
+  "firstPaintKB": 1.3
+ },
+ "nav": {
+  "passed": true,
+  "rows": [
+   {
+    "id": "A1",
+    "check": "Car speed variation, uneven 144 Hz, interpolation on (CV)",
+    "measured": 0,
+    "limit": "< 0.01",
+    "pass": true
+   },
+   {
+    "id": "A2",
+    "check": "Camera frame-to-frame speed jitter, same run (relative)",
+    "measured": 0.0003,
+    "limit": "< 0.01",
+    "pass": true
+   },
+   {
+    "id": "A3",
+    "check": "Control: the same run with interpolation off (CV)",
+    "measured": 1.2234,
+    "limit": "> 0.1 (test can tell)",
+    "pass": true
+   },
+   {
+    "id": "A4",
+    "check": "Chase camera frame-to-frame speed jitter, uneven 144 Hz (relative)",
+    "measured": 0.0028,
+    "limit": "< 0.01",
+    "pass": true
+   },
+   {
+    "id": "A5",
+    "check": "Teleport without respawn(): rendered car is at the new place (worst miss over 3 sub-step frames, m)",
+    "measured": 0,
+    "limit": "< 0.05",
+    "pass": true
+   },
+   {
+    "id": "A6",
+    "check": "Prop drop-in start: drawn at the top of the drop (worst miss, m), then lands at rest (m)",
+    "measured": "0, 0",
+    "limit": "< 0.05, < 0.05",
+    "pass": true
+   },
+   {
+    "id": "A7",
+    "check": "Menu pause: car still while paused (m); first frame after resume moves one frame (m)",
+    "measured": "0, 0.108",
+    "limit": "0, <= 0.162",
+    "pass": true
+   },
+   {
+    "id": "B1",
+    "check": "Drag moves the view (m)",
+    "measured": 11.23,
+    "limit": "> 1",
+    "pass": true
+   },
+   {
+    "id": "B2",
+    "check": "Grabbed point stays under the pointer (m)",
+    "measured": 0.001,
+    "limit": "< 0.2",
+    "pass": true
+   },
+   {
+    "id": "B3",
+    "check": "Idle for 3 s keeps the pan (drift, m)",
+    "measured": 0.008,
+    "limit": "< 0.05",
+    "pass": true
+   },
+   {
+    "id": "B4",
+    "check": "Driving input returns a 11 m pan (s)",
+    "measured": 0.57,
+    "limit": "< 1.5",
+    "pass": true
+   },
+   {
+    "id": "B5",
+    "check": "Driving input returns a 99 m pan (s)",
+    "measured": 1.13,
+    "limit": "< 1.5",
+    "pass": true
+   },
+   {
+    "id": "B6",
+    "check": "F re-centres a 11 m pan within 1 s (offset left, m)",
+    "measured": 0,
+    "limit": "< 0.25",
+    "pass": true
+   },
+   {
+    "id": "B7",
+    "check": "Explore focus lands on its point despite a pan (miss, m)",
+    "measured": 0,
+    "limit": "< 0.3",
+    "pass": true
+   },
+   {
+    "id": "B8",
+    "check": "Leaving Explore returns to the car with no pan left (m)",
+    "measured": 0,
+    "limit": "< 0.3",
+    "pass": true
+   },
+   {
+    "id": "B9",
+    "check": "Arena limit 150 m holds (furthest view centre, m)",
+    "measured": 150,
+    "limit": "> 149 and <= 150.2",
+    "pass": true
+   },
+   {
+    "id": "E1",
+    "check": "A drag starting on #game-hud does not pan (view moved, m)",
+    "measured": 0,
+    "limit": "< 0.01",
+    "pass": true
+   },
+   {
+    "id": "E2",
+    "check": "A drag starting on #minimap figcaption does not pan (view moved, m)",
+    "measured": 0,
+    "limit": "< 0.01",
+    "pass": true
+   },
+   {
+    "id": "E3",
+    "check": "A touch just outside the joystick ring does not pan (view moved, m)",
+    "measured": 0,
+    "limit": "< 0.01",
+    "pass": true
+   },
+   {
+    "id": "E4",
+    "check": "Thumb on the joystick + one finger on the floor: pans (m), zoom unchanged",
+    "measured": "7.14, 0",
+    "limit": "> 1, < 0.001",
+    "pass": true
+   },
+   {
+    "id": "E5",
+    "check": "Two fingers pinch out: zooms in (zoom change), view centre stays (m)",
+    "measured": "0.5, 0.003",
+    "limit": "> 0.2, < 0.05",
+    "pass": true
+   },
+   {
+    "id": "E6",
+    "check": "Double-click re-centres a 11 m pan within 1.2 s (offset left, m)",
+    "measured": 0,
+    "limit": "< 0.25",
+    "pass": true
+   },
+   {
+    "id": "E7",
+    "check": "Back to car chip: hidden at rest, shown + announced when panned, focusable, Enter not swallowed, returns (m), hides, focus to canvas",
+    "measured": "true, true, true, true, true, 0, true, true",
+    "limit": "all true, < 0.25",
+    "pass": true
+   },
+   {
+    "id": "E8",
+    "check": "Minimap click pans to that point (miss, m); car does not move (m); view marker shown; driving returns (m)",
+    "measured": "1.88, 0.005, true, 0",
+    "limit": "< 3.5, < 0.05, true, < 0.25",
+    "pass": true
+   },
+   {
+    "id": "E9",
+    "check": "Alt + Up pans the view (m), default cancelled, car does not move (m), pan holds after release (m)",
+    "measured": "15.48, true, 0.004, 15.48",
+    "limit": "> 2, true, < 0.05, > 2",
+    "pass": true
+   },
+   {
+    "id": "E10",
+    "check": "O: zoom reaches the maximum, view over the arena centre (m); O again: zoom restored (diff), back on the car (m)",
+    "measured": "1.8, 0, 0, 0",
+    "limit": ">= 1.79, < 0.5, < 0.01, < 0.25",
+    "pass": true
+   },
+   {
+    "id": "E11",
+    "check": "Reduced motion, one frame each: F (m), O to the overview (m, zoom), O back (m, zoom diff)",
+    "measured": "0, 0, 1.8, 0, 0",
+    "limit": "< 0.25, < 0.5, 1.8, < 0.25, < 0.001",
+    "pass": true
+   },
+   {
+    "id": "F1",
+    "check": "Station fence: fences before, peak height (m), settled height (m), time to full rise (s)",
+    "measured": "0, 0.905, 0.8, 0.26",
+    "limit": "0, > 0.8 (overshoot), 0.8, <= 0.29",
+    "pass": true
+   },
+   {
+    "id": "F2",
+    "check": "ENTER on the floor once the area is ready: shown, alpha, cell, metres towards the camera from the centre",
+    "measured": "true, 1, key, 3.56",
+    "limit": "true, > 0.95, key, outside the area",
+    "pass": true
+   },
+   {
+    "id": "F3",
+    "check": "After Enter: area phase, key label shown, fence still up",
+    "measured": "open, false, 0.8",
+    "limit": "open, false, 0.8",
+    "pass": true
+   },
+   {
+    "id": "F4",
+    "check": "Leaving the area: fences and labels left after the drop",
+    "measured": "0, 0",
+    "limit": "0, 0",
+    "pass": true
+   },
+   {
+    "id": "F5",
+    "check": "Reduced motion: fence height after two frames (m)",
+    "measured": 0.8,
+    "limit": "0.8",
+    "pass": true
+   },
+   {
+    "id": "F7:rnr",
+    "check": "Enter on the pad: props scattered, dropping in (kinematic), then back home (worst miss, m) and asleep",
+    "measured": "10, 10, 0.006, 10",
+    "limit": "10, 10, < 0.05, 10",
+    "pass": true
+   },
+   {
+    "id": "F6:rnr",
+    "check": "Reset pad (10 pins): fence + key up, hint names the action; the RESET plate gives way to the key on the pad and is back after",
+    "measured": "true, \"Enter: set the Strike-a-Win pins back up\", plate 0 on, 0.99 after",
+    "limit": "true, contains the action, < 0.1 on, > 0.9 after",
+    "pass": true
+   },
+   {
+    "id": "F7:toolkit",
+    "check": "Enter on the pad: props scattered, dropping in (kinematic), then back home (worst miss, m) and asleep",
+    "measured": "26, 26, 0.006, 26",
+    "limit": "26, 26, < 0.05, 26",
+    "pass": true
+   },
+   {
+    "id": "F6:toolkit",
+    "check": "Reset pad (26 bricks): fence + key up, hint names the action; the RESET plate gives way to the key on the pad and is back after",
+    "measured": "true, \"Enter: rebuild the Red Tape Wall\", plate 0 on, 0.99 after",
+    "limit": "true, contains the action, < 0.1 on, > 0.9 after",
+    "pass": true
+   },
+   {
+    "id": "F8:winsBoard",
+    "check": "Pictures: far, at half time, time to full (s), monotonic, after leaving",
+    "measured": "0, 0.5, 1.02, true, 0",
+    "limit": "0, 0.5 +- 0.1, 1 +- 0.05, true, 0",
+    "pass": true
+   },
+   {
+    "id": "F8:memoryLane",
+    "check": "Pictures: far, at half time, time to full (s), monotonic, after leaving",
+    "measured": "0, 0.5, 1.02, true, 0",
+    "limit": "0, 0.5 +- 0.1, 1 +- 0.05, true, 0",
+    "pass": true
+   },
+   {
+    "id": "F8:newsstand",
+    "check": "Pictures: far, at half time, time to full (s), monotonic, after leaving",
+    "measured": "0, 0.5, 1.02, true, 0",
+    "limit": "0, 0.5 +- 0.1, 1 +- 0.05, true, 0",
+    "pass": true
+   },
+   {
+    "id": "F9",
+    "check": "Markers: meshes in the batch group; draw calls with a fence and ENTER up, minus without",
+    "measured": "2, 2",
+    "limit": "2, <= 2",
+    "pass": true
+   },
+   {
+    "id": "G1",
+    "check": "station pad: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to open How to drive\", 17.4 ms, acted true",
+    "limit": "true, true, \"Click to open How to drive\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G2",
+    "check": "Memory Lane frame: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to open the Team dinner, March 2025 album\", 17.4 ms, acted true",
+    "limit": "true, true, \"Click to open the Team dinner, March 2025 album\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G3",
+    "check": "signpost arm: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to open Pursuit Vault\", 18 ms, acted true",
+    "limit": "true, true, \"Click to open Pursuit Vault\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G3b",
+    "check": "newsstand cover: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to open the Jun 2025 issue\", 17.3 ms, acted true",
+    "limit": "true, true, \"Click to open the Jun 2025 issue\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G3c",
+    "check": "exhibit board (people wall): hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to open the Audit roster\", 17.3 ms, acted true",
+    "limit": "true, true, \"Click to open the Audit roster\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G4",
+    "check": "reset pad: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to set the Strike-a-Win pins back up\", 17.4 ms, acted true",
+    "limit": "true, true, \"Click to set the Strike-a-Win pins back up\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G5",
+    "check": "floor arrow: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to look at Innovation Lab\", 17.4 ms, acted true",
+    "limit": "true, true, \"Click to look at Innovation Lab\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G6",
+    "check": "mascot: hover within a frame (pointer cursor, tooltip), then a click acts",
+    "measured": "hover true, cursor true, tip \"Click to say hello to Percy\", 17.4 ms, acted true",
+    "limit": "true, true, \"Click to say hello to Percy\", <= 100 ms, true",
+    "pass": true
+   },
+   {
+    "id": "G7",
+    "check": "A click on empty floor acts on nothing",
+    "measured": "+0, panel false",
+    "limit": "+0, false",
+    "pass": true
+   },
+   {
+    "id": "G8",
+    "check": "Press on a target, drag 20 px, release: the view pans (m), nothing opens",
+    "measured": "0.84, +0",
+    "limit": "> 0.1, +0",
+    "pass": true
+   },
+   {
+    "id": "G9",
+    "check": "A still press of 310 ms is not a click",
+    "measured": "+0",
+    "limit": "+0",
+    "pass": true
+   },
+   {
+    "id": "G10",
+    "check": "Double-click on empty floor still returns a panned view to the car",
+    "measured": "panned true -> false",
+    "limit": "true -> false",
+    "pass": true
+   },
+   {
+    "id": "G11",
+    "check": "Over the HUD, the minimap, the menu button or an open panel: no hover, no click",
+    "measured": "4 / 4 blocked",
+    "limit": "all (>= 3)",
+    "pass": true
+   },
+   {
+    "id": "G12",
+    "check": "With the menu open: no hover, no click",
+    "measured": "hover false, +0",
+    "limit": "false, +0",
+    "pass": true
+   },
+   {
+    "id": "G13",
+    "check": "Touch: a tap acts like a click",
+    "measured": "+1",
+    "limit": "+1",
+    "pass": true
+   },
+   {
+    "id": "G14",
+    "check": "Touch: a long press shows the tooltip (\"Tap to ...\"); lifting acts on nothing and hides it",
+    "measured": "\"Tap to open How to drive\", +0, then \"\"",
+    "limit": "\"Tap to open How to drive\", +0, \"\"",
+    "pass": true
+   },
+   {
+    "id": "G15",
+    "check": "Tab into Things in view: buttons for what is on screen, focus lights one, Enter acts, Esc returns to the game",
+    "measured": "5 buttons, focus true, lit true, acted true, back true",
+    "limit": ">= 1, true, true, true, true",
+    "pass": true
+   },
+   {
+    "id": "G16",
+    "check": "Pointer update per frame while it moves (145 targets, 1280 x 720 px): median, p95 (ms)",
+    "measured": "0, 0.1",
+    "limit": "p95 < 0.2",
+    "pass": true
+   },
+   {
+    "id": "C:decade_drive:in",
+    "check": "Pitch eases 32 -> 46 deg (worst deg/s, first frame deg, end)",
+    "measured": "22.3, 0.187, 45.99",
+    "limit": "<= 23.6 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:decade_drive:out",
+    "check": "Pitch eases back to 32 deg (worst deg/s, first frame deg, end)",
+    "measured": "22.2, 0.186, 32.01",
+    "limit": "<= 23.6 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:decade_drive:blur",
+    "check": "Tilt-shift scale 1 -> 0 -> 1 (in, out; worst rate in / out, 1/s)",
+    "measured": "0, 1; 1.59 / 1.59",
+    "limit": "0, 1; <= 1.69",
+    "pass": true
+   },
+   {
+    "id": "C:hq:in",
+    "check": "Pitch eases 32 -> 38 deg (worst deg/s, first frame deg, end)",
+    "measured": "9.5, 0.08, 38",
+    "limit": "<= 10.1 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:hq:out",
+    "check": "Pitch eases back to 32 deg (worst deg/s, first frame deg, end)",
+    "measured": "9.5, 0.08, 32",
+    "limit": "<= 10.1 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:memory_lane:in",
+    "check": "Pitch eases 32 -> 42 deg (worst deg/s, first frame deg, end)",
+    "measured": "15.9, 0.133, 41.99",
+    "limit": "<= 16.8 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:memory_lane:out",
+    "check": "Pitch eases back to 32 deg (worst deg/s, first frame deg, end)",
+    "measured": "15.9, 0.133, 32.01",
+    "limit": "<= 16.9 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:memory_lane:blur",
+    "check": "Tilt-shift scale 1 -> 0 -> 1 (in, out; worst rate in / out, 1/s)",
+    "measured": "0, 1; 1.59 / 1.59",
+    "limit": "0, 1; <= 1.69",
+    "pass": true
+   },
+   {
+    "id": "C:newsstand:in",
+    "check": "Pitch eases 32 -> 32 deg (worst deg/s, first frame deg, end)",
+    "measured": "0, 0, 32",
+    "limit": "<= 0.1 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:newsstand:out",
+    "check": "Pitch eases back to 32 deg (worst deg/s, first frame deg, end)",
+    "measured": "0, 0, 32",
+    "limit": "<= 0.1 deg/s, ends within 0.3",
+    "pass": true
+   },
+   {
+    "id": "C:newsstand:blur",
+    "check": "Tilt-shift scale 1 -> 0 -> 1 (in, out; worst rate in / out, 1/s)",
+    "measured": "0, 1; 1.59 / 1.59",
+    "limit": "0, 1; <= 1.69",
+    "pass": true
+   },
+   {
+    "id": "D:audit",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.401% / 0.286% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:tax",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.444% / 0.302% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:pace",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.403% / 0.337% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:consulting",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.43% / 0.256% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:studio",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.557% / 0.417% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:catalyst",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.376% / 0.258% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:innovation",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.244% / 0.236% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:rnr",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.34% / 0.304% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:lnd",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.332% / 0.278% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:toolkit",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.273% / 0.205% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:culture",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.25% / 0.223% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:zone_decade_drive",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.426% / 0.374% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:zone_hq",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.394% / 0.296% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:zone_memory_lane",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.448% / 0.182% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:zone_newsstand",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.382% / 0.233% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:start",
+    "check": "Flicker: 8x8 blocks at least half changed by 4 mm nudges (default zoom / zoomed out)",
+    "measured": "0 / 0 blocks, 0.34% / 0.236% pixels",
+    "limit": "0 blocks",
+    "pass": true
+   },
+   {
+    "id": "D:control",
+    "check": "Control: two coplanar slabs planted in the start view are seen fighting (blocks)",
+    "measured": "24 blocks",
+    "limit": ">= 1 (test can tell)",
+    "pass": true
+   }
+  ],
+  "notes": [
+   "A: mean rendered speed 15.59 m/s on a straight from (70.7, 70.7).",
+   "G: worst hover latency 18 ms (one 60 Hz frame plus the handler).",
+   "D: with the overlay depth offsets off and the near plane at 0.1 m, 0 of 16 views flicker."
+  ],
+  "captures": {}
+ },
+ "audio": {
+  "passed": true,
+  "rows": [
+   {
+    "id": "P1",
+    "check": "Progress at rest, no input",
+    "measured": 0,
+    "limit": "< 0.02",
+    "pass": true
+   },
+   {
+    "id": "P2",
+    "check": "Progress cruising at the cap (15.6 m/s)",
+    "measured": 0.606,
+    "limit": "0.606 +- 0.02",
+    "pass": true
+   },
+   {
+    "id": "P3",
+    "check": "Progress coasting just after lifting off (throttle term gone)",
+    "measured": 0.376,
+    "limit": "0.37 +- 0.03",
+    "pass": true
+   },
+   {
+    "id": "P4",
+    "check": "Progress boosting",
+    "measured": 1,
+    "limit": ">= 0.99",
+    "pass": true
+   },
+   {
+    "id": "P5",
+    "check": "Time to cover 90% of a step: up, down (s, 60 Hz)",
+    "measured": "0.117, 0.25",
+    "limit": "0.108, 0.236 (+- one frame); down slower",
+    "pass": true
+   },
+   {
+    "id": "P6",
+    "check": "The same at uneven 144 Hz: up, down (s)",
+    "measured": "0.111, 0.236",
+    "limit": "0.108, 0.236 (+- 0.01)",
+    "pass": true
+   },
+   {
+    "id": "S1",
+    "check": "Standing start: screeches, cause, time after the throttle (s)",
+    "measured": "1, launch, 0.2",
+    "limit": "1, launch, < 0.5",
+    "pass": true
+   },
+   {
+    "id": "S2",
+    "check": "Its volume and rate are inside the configured ranges",
+    "measured": "0.789, 0.909",
+    "limit": "0.75..1, 0.9..1.1",
+    "pass": true
+   },
+   {
+    "id": "S3",
+    "check": "Three more hard launches inside the 5 s cooldown: screeches",
+    "measured": 0,
+    "limit": "0",
+    "pass": true
+   },
+   {
+    "id": "S4",
+    "check": "After the cooldown, a standing start screeches again",
+    "measured": 1,
+    "limit": "1",
+    "pass": true
+   },
+   {
+    "id": "S5",
+    "check": "Throttle re-applied at 50% of the cap: screeches (peak acceleration, m/s²)",
+    "measured": "0 (21.8)",
+    "limit": "0",
+    "pass": true
+   },
+   {
+    "id": "S6",
+    "check": "Boost start: screeches, volume",
+    "measured": "1, 0.97",
+    "limit": "1, >= the plain start's (0.789)",
+    "pass": true
+   },
+   {
+    "id": "S7",
+    "check": "Handbrake slide held for 2.5 s: screeches, cause (peak sideways speed, m/s)",
+    "measured": "1, handbrake (2.1)",
+    "limit": "1, handbrake",
+    "pass": true
+   },
+   {
+    "id": "I1",
+    "check": "A hit at exactly velocityMin is not played (7 classes)",
+    "measured": true,
+    "limit": "true",
+    "pass": true
+   },
+   {
+    "id": "I2",
+    "check": "Volume runs from volumeMin² to volumeMax²",
+    "measured": "metal 0.12-0.81, wood 0.25-1, paper 0.12-0.64, plastic 0.12-0.72, brick 0.2-0.85, rubber 0.16-0.81, car 0.2-0.61",
+    "limit": "matches the table",
+    "pass": true
+   },
+   {
+    "id": "I3",
+    "check": "Same class inside its minDelta is dropped; another class is not; at minDelta it plays",
+    "measured": true,
+    "limit": "true",
+    "pass": true
+   },
+   {
+    "id": "I4",
+    "check": "300 brick hits in one second: sounds played",
+    "measured": 10,
+    "limit": "<= 10",
+    "pass": true
+   },
+   {
+    "id": "I5",
+    "check": "Rate is random per hit, inside rateMin..rateMax, covering at least 90% of it (200 hits each)",
+    "measured": "metal 0.8-1.25, wood 0.75-1.5, paper 0.8-1.3, plastic 0.8-1.35, brick 0.8-1.2, rubber 0.85-1.19, car 0.8-1.25",
+    "limit": "matches the table",
+    "pass": true
+   },
+   {
+    "id": "V1",
+    "check": "18 one-shots asked for at once: voices playing, dropped",
+    "measured": "12, 6",
+    "limit": "12, 6",
+    "pass": true
+   },
+   {
+    "id": "V2",
+    "check": "Offline render of that with the engine at full progress, master and SFX at 100%: peak sample, samples at or over full scale",
+    "measured": "0.798, 0",
+    "limit": "< 1, 0",
+    "pass": true
+   },
+   {
+    "id": "V5",
+    "check": "Hover tick: five hovers inside 0.12 s play once; peak sample",
+    "measured": "1, 0.007",
+    "limit": "1, < 0.1",
+    "pass": true
+   },
+   {
+    "id": "V3",
+    "check": "M toggles the mute and back",
+    "measured": "false -> true -> false",
+    "limit": "flips twice",
+    "pass": true
+   },
+   {
+    "id": "V4",
+    "check": "Tab hidden: the audio context suspends; visible again: it runs",
+    "measured": "suspended, running",
+    "limit": "suspended, running",
+    "pass": true
+   }
+  ],
+  "notes": [
+   "S: peak smoothed forward acceleration: standing start 21.7 m/s², boost start 35.5 m/s², re-applied at speed 21.8 m/s² (threshold 18)."
+  ]
+ },
+ "badges": {
+  "passed": true,
+  "results": [
+   {
+    "badge": "first_drive",
+    "unlocked": true
+   },
+   {
+    "badge": "decade_historian",
+    "unlocked": true
+   },
+   {
+    "badge": "variance_found",
+    "unlocked": true
+   },
+   {
+    "badge": "coin_collector",
+    "unlocked": true
+   },
+   {
+    "badge": "bright_idea",
+    "unlocked": true
+   },
+   {
+    "badge": "pole_position",
+    "unlocked": true
+   },
+   {
+    "badge": "across_time_zones",
+    "unlocked": true
+   },
+   {
+    "badge": "bright_strike",
+    "unlocked": true
+   },
+   {
+    "badge": "red_tape_cutter",
+    "unlocked": true
+   },
+   {
+    "badge": "proposal_ninja",
+    "unlocked": true
+   },
+   {
+    "badge": "social_butterfly",
+    "unlocked": true
+   },
+   {
+    "badge": "lifelong_learner",
+    "unlocked": true
+   },
+   {
+    "badge": "toolkit_pro",
+    "unlocked": true
+   },
+   {
+    "badge": "loop_the_0",
+    "unlocked": true
+   },
+   {
+    "badge": "airtime",
+    "unlocked": true
+   },
+   {
+    "badge": "deadline_hero",
+    "unlocked": true
+   },
+   {
+    "badge": "pursuit_legend",
+    "unlocked": true
+   },
+   {
+    "badge": "people_of_pursuits",
+    "unlocked": true
+   },
+   {
+    "badge": "gen_ai_insider",
+    "unlocked": true
+   },
+   {
+    "badge": "chronicles_collector",
+    "unlocked": true
+   },
+   {
+    "badge": "spot_on",
+    "unlocked": true
+   },
+   {
+    "badge": "memory_maker",
+    "unlocked": true
+   }
+  ],
+  "rank": "Pursuit Legend",
+  "xp": 5970,
+  "stamps": 11,
+  "steps": [
+   "first_drive: drive 30 m",
+   "decade_historian + proposal_ninja: collect every golden dot and shuriken by driving onto them",
+   "variance_found / coin_collector / bright_strike / red_tape_cutter: knock the props",
+   "bright_idea: hit every bulb",
+   "pole_position: a lap of the PACE oval",
+   "across_time_zones: over the Catalyst gap, land on the far deck",
+   "social_butterfly / lifelong_learner / toolkit_pro: open every station there",
+   "loop_the_0: through the 0",
+   "airtime: a launch (leaving the ground at 15 m/s)",
+   "pursuit_legend: every gateway + one station per district",
+   "gen_ai_insider: drive round the newsstand, open three issues",
+   "memory_maker: open ten albums along Memory Lane",
+   "chronicles_collector: drive through every champion plate",
+   "spot_on: knock over every Thank It Forward trophy",
+   "deadline_hero: start the Dash and hit every checkpoint fast"
+  ]
+ },
+ "views": {
+  "rfp_gate": {
+   "calls": 127,
+   "tris": 133098
+  },
+  "hq_plaza": {
+   "calls": 118,
+   "tris": 125294
+  },
+  "decade_drive": {
+   "calls": 112,
+   "tris": 120406
+  },
+  "audit": {
+   "calls": 95,
+   "tris": 112282
+  },
+  "tax": {
+   "calls": 104,
+   "tris": 120394
+  },
+  "consulting": {
+   "calls": 118,
+   "tris": 143116
+  },
+  "pace": {
+   "calls": 140,
+   "tris": 144606
+  },
+  "studio": {
+   "calls": 122,
+   "tris": 143924
+  },
+  "catalyst": {
+   "calls": 98,
+   "tris": 112990
+  },
+  "innovation": {
+   "calls": 87,
+   "tris": 96856
+  },
+  "rnr": {
+   "calls": 99,
+   "tris": 137236
+  },
+  "lnd": {
+   "calls": 122,
+   "tris": 144878
+  },
+  "toolkit": {
+   "calls": 97,
+   "tris": 110626
+  },
+  "culture": {
+   "calls": 85,
+   "tris": 99652
+  }
+ },
+ "soak": {
+  "frames": 36000,
+  "seconds": 21.1,
+  "gameMinutes": 10,
+  "warm": {
+   "geometries": 270,
+   "textures": 54,
+   "heapMB": 52.7
+  },
+  "end": {
+   "geometries": 270,
+   "textures": 54,
+   "heapMB": 52.9
+  },
+  "growth": {
+   "geometries": 0,
+   "textures": 0,
+   "heapMB": 0.2
+  }
+ },
+ "console": [],
+ "finished": "2026-11-30T07:12:57.598Z",
+ "passed": true,
+ "table": [
+  {
+   "id": "content",
+   "label": "content:check",
+   "status": "pass",
+   "measured": "Content OK.",
+   "limit": "exit 0",
+   "ms": 42
+  },
+  {
+   "id": "docs",
+   "label": "docs:check",
+   "status": "pass",
+   "measured": "docs:check OK: 52 markdown files, 14 numbered docs, AGENTS.md 146 lines, CLAUDE.md = GEMINI.md.",
+   "limit": "exit 0",
+   "ms": 69
+  },
+  {
+   "id": "privacy-test",
+   "label": "test:privacy",
+   "status": "pass",
+   "measured": "privacy-scan test: OK",
+   "limit": "exit 0",
+   "ms": 897
+  },
+  {
+   "id": "serve",
+   "label": "test:serve (offline servers)",
+   "status": "pass",
+   "measured": "serve parity: OK",
+   "limit": "exit 0",
+   "ms": 1052
+  },
+  {
+   "id": "feel",
+   "label": "probe:feel (driving feel, doc 07)",
+   "status": "pass",
+   "measured": "All feel targets within tolerance.",
+   "limit": "exit 0",
+   "ms": 281
+  },
+  {
+   "id": "build",
+   "label": "build",
+   "status": "pass",
+   "measured": "✓ built in 310ms",
+   "limit": "exit 0",
+   "ms": 468
+  },
+  {
+   "id": "privacy",
+   "label": "privacy:scan (dist/)",
+   "status": "pass",
+   "measured": "OK: 70 approved, 0 proposed (awaiting approval), 0 not on the allow-list",
+   "limit": "exit 0",
+   "ms": 2630
+  },
+  {
+   "id": "js",
+   "label": "JS at first paint, gzip (excl. three, Rapier; 1 file(s))",
+   "status": "pass",
+   "measured": "1.3 KB",
+   "limit": "≤ 300 KB",
+   "ms": 0
+  },
+  {
+   "id": "js-total",
+   "label": "JS all chunks, gzip (report)",
+   "status": "report",
+   "measured": "boot 1.3, index 330.6, rapier 1052.2, ui 5",
+   "limit": "",
+   "ms": 0
+  },
+  {
+   "id": "nav",
+   "label": "Nav test (incl. flicker sweep, hover/click)",
+   "status": "pass",
+   "measured": "86/86",
+   "limit": "all",
+   "ms": 6231
+  },
+  {
+   "id": "audio",
+   "label": "Audio test",
+   "status": "pass",
+   "measured": "23/23",
+   "limit": "all",
+   "ms": 1254
+  },
+  {
+   "id": "badges",
+   "label": "Badge test (every badge, real paths)",
+   "status": "pass",
+   "measured": "22/22",
+   "limit": "all",
+   "ms": 18174
+  },
+  {
+   "id": "views-calls",
+   "label": "Draw calls, worst of 14 views (high)",
+   "status": "pass",
+   "measured": "140 (pace)",
+   "limit": "≤ 149",
+   "ms": 0
+  },
+  {
+   "id": "views-tris",
+   "label": "Triangles, worst view (high)",
+   "status": "pass",
+   "measured": "144878 (lnd)",
+   "limit": "≤ 249999",
+   "ms": 35141
+  },
+  {
+   "id": "pointer",
+   "label": "Hover pick, mean per frame",
+   "status": "report",
+   "measured": "0.01 ms",
+   "limit": "≤ 0.2 ms",
+   "ms": 0
+  },
+  {
+   "id": "soak-geo",
+   "label": "Soak 10 game-min: geometries growth",
+   "status": "pass",
+   "measured": "0",
+   "limit": "≤ 0",
+   "ms": 21104
+  },
+  {
+   "id": "soak-tex",
+   "label": "Soak: textures growth",
+   "status": "pass",
+   "measured": "0",
+   "limit": "≤ 0",
+   "ms": 0
+  },
+  {
+   "id": "soak-heap",
+   "label": "Soak: JS heap growth (after GC)",
+   "status": "pass",
+   "measured": "0.2 MB",
+   "limit": "≤ 20 MB",
+   "ms": 0
+  },
+  {
+   "id": "console",
+   "label": "Console errors and warnings (dev page)",
+   "status": "pass",
+   "measured": "0",
+   "limit": "≤ 0",
+   "ms": 0
+  },
+  {
+   "id": "firstload",
+   "label": "First load before Start (production, decoded)",
+   "status": "pass",
+   "measured": "9.66 MB",
+   "limit": "≤ 10 MB",
+   "ms": 1360
+  },
+  {
+   "id": "colliders",
+   "label": "probe:colliders",
+   "status": "pass",
+   "measured": "Collider probe passed.",
+   "limit": "exit 0",
+   "ms": 141482
+  }
+ ]
+}

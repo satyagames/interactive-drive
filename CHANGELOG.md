@@ -2,6 +2,327 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V8 open item — mobile start screen paints before the bundle (2026-11-30)
+
+Lighthouse mobile (start screen, production preview, Lighthouse 12.8.2, simulated slow 4G and 4× CPU):
+performance **35 → 97** (two runs), accessibility 100 → 100; FCP 8.3 → 1.2 s, LCP 12.4 → 1.2 s, TBT 970 → 190 ms, CLS 0.051 → 0.017.
+
+- **Copy in the HTML**: the `ui-strings-in-html` Vite plugin (`vite.config.js`) writes every `data-ui` text,
+  `data-ui-aria-label` / `data-ui-title` attribute and the `<title>` into `index.html` from `content/ui.json`, in dev
+  and at build. The copy still lives only in content JSON, and an unknown key fails the build. `applyUiStrings()`
+  still runs at start-up.
+- **Tiny entry**: `src/boot.js` (3 kB) is the page's script. It loads the stylesheet and, once the browser reports
+  first contentful paint, imports `main.js` (1.1 MB) and Rapier (`src/core/rapierLoader.js`, its own 2.9 MB chunk)
+  in parallel. Chunks load by relative URL, so `base: './'` and the share packages are unchanged. The entry is
+  `boot-*.js` and the app chunk keeps the bundle's name `index-*.js`, which is the file the privacy allow-list
+  approves to carry names. privacy:scan reads 70 approved and needs no new approval.
+- **Shader warm-up**: `post.warmUp()` links the programs for the scene and every post pass with `compileAsync`
+  (parallel where the browser has it) before Start shows. The first composed frame used to link about 20 programs
+  in one long task, which made the TBT spike and the hitch at Start.
+- First load is still **9.66 MB**. content:check, build, test:serve, probe:feel, nav and audio tests pass, and
+  `npm run package:share` passes. Evidence: `docs/pursuit-arena/lookdev/V8/data/lighthouse-mobile-after.json`.
+
+## F3 — One verification gate (2026-11-30)
+
+Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F3, approved 2026-11-30. Owner's choices: the hook runs the quick
+gate; `core.hooksPath` is set for this repo; the soak runs 10 game-minutes, fast. Evidence:
+`docs/pursuit-arena/lookdev/F3/`.
+
+- **`npm run verify`** (`tools/verify.mjs`) prints one table and exits 1 on any FAIL. It runs:
+  - content, docs, test:privacy, test:serve, probe:feel;
+  - build, then privacy:scan of `dist/`, then JS size (first paint and every chunk);
+  - in headless Chrome against its own Vite: the nav test (86), audio (23), badges (22), the 14 views on high (calls
+    and triangles), hover cost, console;
+  - a 10-game-minute soak (`src/debug/soak.js`: every district, panels, menu, a respawn; geometry, texture and heap
+    growth);
+  - first load on a production preview, and the collider probe.
+
+  `--quick` skips badges, soak and the collider probe. `--only=` runs single steps, and `--config=` takes another
+  thresholds file.
+- **Thresholds** only in `verify.config.json`, each with its reason; a `debt` list for known failures (empty).
+- **Pre-push hook** `.githooks/pre-push` (quick gate; `git push --no-verify` to bypass); `core.hooksPath` set locally.
+- **Today:**
+  - full PASS in 3 min 54 s: draw calls 140 worst view, triangles 145k, first load 9.66 MB, soak growth 0 / 0 / 0.2
+    MB;
+  - quick PASS in 54 s.
+- **Deliberate breaks:** a broken doc link, a 100-call budget, a planted leak, and the hook on a strict config each
+  FAIL with exit 1.
+- **Found:**
+  - the collider probe wedges the car at the Audit ledger in about 1 run in 3 (open item; verify retries and warns);
+  - the nav flicker control needs the tests to run from the spawn (ordered so).
+
+## F2 — Documentation and memory hygiene (2026-11-30)
+
+Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F2, approved 2026-11-30: keep doc 11's number with an index; doc
+13 is superseded; commit on `arena/phase-11` after fast-forwarding it to the mobile start-screen fix.
+
+- **`npm run docs:check`** (`scripts/checkDocs.mjs`, no dependencies). It fails on:
+  - a broken relative link or heading anchor in any tracked markdown file;
+  - a numbered doc whose H1 doesn't match its number;
+  - a doc missing from the index;
+  - CLAUDE.md ≠ GEMINI.md;
+  - AGENTS.md at 150 lines or more.
+
+  Its first run found the missing index, the missing GEMINI.md and one broken link (`content/projects.json`, removed
+  in Phase 4; blender-conventions fixed). It now passes on 52 files.
+- **Docs index** `docs/pursuit-arena/README.md`: every doc with its status, the 11/12 numbering note, doc 13 recorded
+  as superseded, and the reading order. Status blocks added to docs 15 and 16.
+- **AGENTS.md** (146 lines):
+  - "Where things stand and how to resume";
+  - the working rules shared by every prompt pack;
+  - the full command list and the browser tests;
+  - the lookdev harness.
+- **CLAUDE.md** gets a tool-neutral heading and the full source-of-truth list. **GEMINI.md** is a byte-for-byte copy
+  of it.
+- **`docs/memory/design-system.md`**: colour, type, components, motion and accessibility, each value cited to its
+  source.
+- **`npm run assets:manifest`** (`scripts/assetManifest.mjs`): a per-GLB / per-texture table in
+  `docs/memory/assets.md`. 19 GLBs, 3,001,004 B, 133,898 visual triangles. A second run changes nothing.
+- **Doc 08** re-verified at `897258b`: §A has 40 done, 3 partial, 2 missing, 1 n/a. Row 13 (screech) was stale and is
+  corrected.
+
+ — two layout findings fixed (2026-11-30)
+
+- **Reset pads**: the RESET plate fades out while the pad's ENTER / TAP label shows (they stood on the same line to
+  the camera) and returns when you leave (`src/world/areaMarkers.js`; nav F6 asserts it).
+- **Floor titles**: `blender/scripts/gen_district.py` builds each district's title last and moves it on a 1.5 m grid
+  when a raycast towards the camera finds more than 15 % hidden: PACE 75 → 7 %, Tax 44 → 23 %, Toolkit 28 → 4 %, R&R
+  20 → 3 %, Consulting 19 → 3 %. `npm run art:build` rebuilt the arena.
+- art:validate, probe:colliders, nav 86/86, audio 23/23 pass; console clean; draw-call sweep identical and per-object
+  attribution unchanged except the `vfx:glow` transient. Evidence: `docs/pursuit-arena/lookdev/V8/fix/`.
+
+## V8 — QA and records (2026-11-30)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V8 (approved 2026-11-30: one-off Lighthouse; reference
+three-ups kept outside the repo). Board: `docs/pursuit-arena/lookdev/V8/README.md`. App measured at `afc4f45`.
+
+- **Full set re-run**: probe:feel, probe:colliders, content:check, privacy:scan, test:privacy, test:serve, build all
+  OK; nav **86/86** (flicker sweep 0/16), audio **23/23**, badges **22/22**, console clean on every tier.
+- **Budgets**: draw calls worst **114** of 101 positions (V0: 175), 0 at 150 or over; triangles 146k; first load
+  9.66 MB; GPU 0.5–1.0 ms a frame on this machine (per-effect costs within its noise).
+- **Lighthouse**: accessibility 100 on the start screen (mobile, desktop) and on all 11 menu steps at 1280 and 360 px;
+  performance 82 desktop, **35 mobile** (open item: start-screen copy waits for the 4 MB bundle).
+- **Modes**: reduced motion, touch at 360 px, keyboard only and a gamepad stand-in each pass end to end.
+- **Share packages** from `afc4f45`: full 17.1 MB, lite 7.4 MB, every gate and 30/30 smoke checks each (local only).
+- **Fixed**: the badge test's newsstand step parked outside V3's drawn reach on a diagonal cover (dev-only test).
+- **Records**: QA-checklist re-statused (draw calls ✅, nav ✅, new V5–V7 rows and hand checks), doc 08 rows 23–31 and
+  34–40, V0 → V8 board, human checklist. New open items: mobile perf, Toolkit reset-pad label overlap, Toolkit floor
+  title hidden behind a house.
+
+## V7 — Mouse interactions (2026-11-30)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V7 (approved 2026-11-30: a signpost arm click opens its link;
+the floor arrows fly the view; a click reaches 90 m from the camera). Board: `docs/pursuit-arena/lookdev/V7/README.md`.
+
+- **Hover and click in the world** (`src/world/pointer.js`, `settings.pointer`): 145 analytic target boxes registered by
+  areas, exhibit hotspots (per frame, cover and signpost arm), the floor arrows and the mascots. Hover gives the
+  pointer cursor, a shared-uniform brighten (no pass, no draw, under the bloom threshold), a tick and an HTML tooltip;
+  a click (< 6 px, < 250 ms) does what Enter does there, a floor arrow pans the view down its spoke, a mascot waves
+  and speaks. Nothing reacts through the HUD, minimap or panels, during the opening or with a menu open; a fixed
+  collider in front stops a hover through buildings.
+- **Touch and keyboard**: tap = click, long press = tooltip; Tab from the game opens "Things in view" (a button per
+  object on screen; focus lights it, Enter acts, Esc back to the game). Optional click-to-nudge for light props, off.
+- **Measured**: hover in one frame (17.6 ms worst); 0.042 ms mean per frame at 1080p with the mouse moving; hover adds
+  0 draw calls; 14 views × 3 tiers and the 101-position sweep unchanged against V6 (`vfx:glow` transient only); first
+  load 9.66 MB; Lighthouse a11y 100.
+- **Gates**: nav 86/86 (new section G, 18 checks), audio 23/23 (hover tick), probe:feel within tolerance,
+  probe:colliders, content:check, privacy:scan, test:privacy, test:serve, build OK; console clean on all tiers.
+
+## V6 — The grand entry at the RFP Gate (2026-11-30)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V6; storyboard `docs/pursuit-arena/lookdev/V6/storyboard.md`
+(approved 2026-11-29: floor loading label, `localStorage` for returning visitors, one-off Lighthouse). Board:
+`docs/pursuit-arena/lookdev/V6/README.md`.
+
+- **Loading in the world**: "Loading…" with a progress line on the floor at the gate, then "Press Enter / Tap to
+  start" (pulsing), over the warm floor with the world held out of sight; the HTML start screen is now a light layer
+  (title card, progress bar, status, focused Start button). The black card with the filling "10" is gone.
+- **The opening** (`src/world/opening.js`, `settings.opening`): ring and whoosh from the gate; the golden "10" lands
+  (dust, thump); PURSUIT then ARENA fall in reading order; one crane from a higher, wider pose (azimuth fixed); the cart
+  drops from 12 u, blinks and honks; control live at 3.0 s with controls painted beside the car and an HTML caption.
+  Any press before then skips to the end state (it doesn't also drive); driving after cancels what still moves.
+- **Versions**: full once per browser, then a 1.5 s short version; reduced motion fades. `?opening=` forces one.
+- Percy's bubble waits for the opening to end; letters left standing are re-settled once ground contacts exist.
+- **Measured**: control at 3.08 s (full), 0.73 (short), 0.82 (reduced); letters asleep, worst tilt 0.02°; no draw-call
+  rise after the intro (14 views × 3 tiers, `vfx:glow` excluded); **Lighthouse a11y 100** on the start screen; first
+  load 9.65 MB; videos (canvas, WebM) and page frames in the board.
+- **Gates**: probe:feel within tolerance (physics untouched), probe:colliders, nav 68/68, audio 22/22, content:check,
+  privacy:scan, test:privacy, test:serve, build OK; console clean.
+
+## V5 — Readable 3D text and a signboard kit (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V5, with the owner's choices (Inter from Blender's bundle, small
+text to the HTML panel, static floor arrows). Board: `docs/pursuit-arena/lookdev/V5/README.md`.
+
+- **Typeface**: Inter Variable 4.001 (SIL OFL 1.1), copied from Blender 5.2's datafiles by `tools/make-fonts.py`:
+  a 52 KB Latin web subset (`src/assets/fonts/`) and a static ExtraBold cut for Blender (`blender/fonts/`). HUD,
+  menus and canvas atlases use it; atlases wait on `document.fonts.load`. Placeholder until Brand approves a face.
+- **Readability rule** (titles ≥ 18 px cap, secondary ≥ 14 px, contrast ≥ 4.5:1, upright signs within ±20° of the
+  reading direction) with `settings.signs` capital heights and `signText()` in `src/showcase/labels.js`.
+  `lookdev/V5/scripts/readability.mjs`: V4 453 of 453 fail; V5 73 read, **0 fail**.
+- **3D text**: PURSUIT ARENA and the golden "10" in extruded Inter from `content/ui.json` (rows re-ordered and spaced
+  so they read top to bottom); glyph colliders by convex decomposition in one `collision_*_hulls` node per letter
+  (new suffix, `src/world/colliders.js colliderDescsFromProxy`). District floor titles, gate names, the HQ title and
+  floor arrows at the Deadline Loop are geometry in existing batches (no new draws).
+- **Signboard kit**: standing ENTER/TAP boards facing the camera; people walls get rooftop team titles ("Pending" on
+  orange for placeholder teams); Memory Lane, newsstand, wins board, signposts, R&R and the garden keep one short title
+  each. Names, roles, captions, dates and row labels live in their HTML panels (mirror map in the board).
+- **Size**: sign meshes take white-corner UVs (no AO charts). First load 9.58 → **9.63 MB** (< 10 MB).
+- **Measured**: 14 views on three tiers: no rise over V4 once the `vfx:glow` transient is excluded (per-object
+  attribution); sweep worst 114, median 76, p90 100 unchanged. Five sweep positions gain one or two draws from new
+  sign batches' bounds (listed in the board). Triangles worst view 141.6k.
+- **Gates**: art:validate (fit, layout), probe:colliders, probe:feel, content:check, privacy:scan, test:privacy,
+  test:serve, build OK; nav 68/68; audio 22/22; console clean.
+- **Open**: owner hand checks (board §5); typeface approval; the newsstand's title sign (dropped, Tax view +1).
+
+## V4 — Alignment, spacing and a clean world (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V4, with the owner's choices (colour families, conservative
+declutter, re-spaced pods with smaller areas, shorter far plane). Board: `docs/pursuit-arena/lookdev/V4/README.md`.
+
+- **Layout rules** written in `docs/blender-conventions.md` and **enforced by `art:validate`**
+  (`blender/scripts/layout_check.py`): 0.5 m grid in the district frame, 15° yaw, ground contact ±1 cm, overlaps,
+  area and gateway clearance, 1.5 m between exhibit clusters, even rows, ≤ 4 colour families; tagged exemptions.
+  About 520 findings when first run, 0 now.
+- **Pods** re-spaced (pillars 0.7R at ±30°/±60°, territories ±30°/±75°), areas 3.2 m and no longer overlapping; HQ pods
+  1.5 m clear of the tower.
+- **Grid and contact**: gateposts ±4.5 with the lintel on the caps, landmark offsets on 0.5 m, Decade posts ±5.5, base
+  lamps 12 per ring on 30° steps; L&D cap, Toolkit handle and lid, HQ rail and beacon, Consulting gears, Tax coins and
+  the Catalyst globe all sit on what carries them.
+- **Palette**: every district ≤ 4 colour families (Studio's swatches and pencil exempt).
+- **Declutter**: RFP gate "printed lines" removed.
+- **Stuck spots the moves created, fixed**: Culture bandstand on a sloped plinth; R&R trophy base slimmer and the spot
+  tray 1 m out; Toolkit reset pad beside the wall; a coplanar gear z-fight (nav D) fixed by setting the gear back.
+- **Camera far plane** 1000 → 240 m (the fog's end; 128 m clipped visibly); sky dome radius 100.
+- **Measured**: sweep (101 positions) worst 114, median 76, 0 ≥ 150, same as V3; 14 views' worst unchanged
+  (138 / 136 / 121); triangles worst 125.3k → 116.6k.
+- **Gates**: probe:colliders passes; probe:feel OK; nav 68/68; audio 22/22; content:check, privacy:scan, test:privacy,
+  test:serve, build OK; console clean.
+- **Open**: label facing for radial exhibits (V5); runtime exhibits outside the layout check; the R&R +1 draw call.
+
+## V3 — Collider recheck and fixes (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V3. Board, numbers and frames: `docs/pursuit-arena/lookdev/V3/README.md`.
+Rebuilt with `npm run art:build`.
+
+- **`npm run probe:colliders`** (`tools/collider-probe.mjs`, `src/debug/colliderProbe.js`): headless Chrome against a Vite
+  server it starts; landmarks × 4 headings × 3 speeds, ring roads and spokes, arena edge with hops, a drop of every prop
+  type, every station-area edge, plus a fit report. Gates: penetration over 5 cm held > 15 steps or > 12 at rest, stuck
+  (every escape try moves < 1 m in 2 s), prop below the floor or never at rest, arena edge, area edge off by > 6 cm.
+  V2: 130 fails; V3: passes.
+- **Fit gate in `art:validate`** (`blender/scripts/fit_check.py`): visuals in the car's band within 5 cm of a collider,
+  no collider standing clear of its visual, prop colliders following their visual, props not spawning inside each other.
+- **`#debug` → Physics → Show colliders** (zero cost while off) and a quick probe button.
+- **Colliders refitted in the generators**: `_hull` proxies, rotated cylinders, `collider_ring()`; easel, piers, caps,
+  plinths, tower fins added; HQ portal posts and other invisible walls removed; ramps are solid wedges; trunk hulls.
+- **Stuck spots fixed**: HQ portal sunk 0.7 m; HQ "0" opening widened to 4 segments on two round feet; an invisible ramp
+  in the Catalyst bridge gap; tree crowns lifted clear of the car (instances never scaled shorter); fingerpost foot
+  plate; auto-flip levered towards the roof side.
+- **Props**: full-height colliders with a 1 cm inset (was 10 % inside); gear, crayon (now hexagonal), flag, pin, cone,
+  plane fixed; cylinder props as prism hulls; extra angular damping for pins, coins, trophies; exact hull volumes. Red
+  Tape Wall re-laid (rows on the brick height, header bricks): **F7:toolkit passes**.
+- **Exhibits**: Memory Lane frames, newsstand, signpost and star feet collide; mascots use their body hull. Hotspot and
+  reset-pad reach is the drawn fence (footprint test; `hotspotRadius`, `resetPadRadius` removed).
+- **Gates**: probe:colliders passes; probe:feel output identical to V2; nav **68/68**; audio 22/22; content:check,
+  privacy:scan, test:privacy, test:serve, build OK; console clean on all tiers.
+- **Budgets**: worst draw calls unchanged (138 / 136 / 121); one real +1 in the R&R view (Audit's tree batch, see the
+  board); triangles worst 125.2k; GLBs +16 %; first load 9.58 MB (< 10 MB).
+- **Open**: R&R +1 (camera far plane or distance culling), overlapping station areas in 5-station districts (V4),
+  0.42 MB first-load headroom.
+
+## V2 — Smooth and bevelled models, Blender pass (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V2. Board, numbers and frames:
+`docs/pursuit-arena/lookdev/V2/README.md`. Rebuilt with `npm run art:build`.
+
+- **Bevel by size** (`polish_lib.bevel_by_size`):
+  - each loose part gets 3 % of its smallest side (2–12 cm, at most 0.3 × the side), profile 0.6;
+  - segments: 3 on landmark masses ≥ 2 m, otherwise 2 on statics and 1–2 on props;
+  - then smooth-by-angle 30° and face-area **weighted normals**.
+- **No visible primitives**:
+  - rounds get one side per 0.6 m (8–28 sides);
+  - `MeshBuilder.ring` sweeps one seamless band (the "0", portal, arches, stadium, gears);
+  - blob trees in three families, one per district type, with the trunk painted into the canopy;
+  - gateposts get a plinth and cap; pod roofs are stepped.
+- AO re-baked and LOD1 twins regenerated.
+- **Tints are vertex colours** (`export_arena.py` → COLOR_0; `render/materials.js` keys by matcap; `mergeStatics`
+  keeps `color`), so a district needs one material per matcap.
+- **Prop batches frustum-cull** (`world/dynamicProps.js`, bounds refreshed when a member moves). Before, all ~70
+  were drawn in every view.
+- Budgets:
+  - kit tree 250 → 320;
+  - HQ landmarks 6k → 9k (hero);
+  - new `facets=True` / `cap=` options on `MeshBuilder` round shapes.
+- **Measured** (same 14 views as V1):
+  - draw calls worst 207 → **138**, every view under 150 on high, medium and low;
+  - triangles worst 124.6k;
+  - GLBs +7.1 %, AO bakes −4.6 %;
+  - GPU high −0.32 ms at DPR 1, equal at DPR 2;
+  - Khronos glTF-Validator: 0 errors and 0 warnings on all 19 GLBs.
+- **Gates**:
+  - probe:feel in tolerance;
+  - content:check, privacy:scan, test:privacy, test:serve and build OK;
+  - audio 22/22;
+  - nav 67/68 (F7:toolkit, known); flicker 0 of 16 after raising tree-b's upper blob;
+  - console clean on all tiers.
+- **Side effect**: the cart and mascots were regenerated through the shared helpers. The cart is 3,188 tris and its
+  antenna rod is 8-sided; it needs a human look.
+- **Not done**: the letters are still box stacks (V5); colliders are unchanged and not refitted to the new bevels (V3).
+
+## V1 — Reference render stack: bounce, screen floor, warm shadows, reveal, post (2026-11-29)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V1; owner chose the folio-2019 **source values** where doc 16
+disagreed. Board, numbers and frames: `docs/pursuit-arena/lookdev/V1/README.md`.
+
+- **New `src/render/shading/`**: GLSL chunks with a TSL port list, shared uniforms and the reveal runtime. Every matcap
+  material goes through it via `materials.js`.
+- **Warm bounce** on low surfaces facing down or sideways (`settings.shading.bounce`, source numbers × 1.6 m).
+- **Floor is screen-space**: four warm-sand corners (`settings.floor`), and the sky dome paints the same colour, so
+  there is no horizon edge at any zoom. Matcap fog fades to it. The world-space gradient (doc 02 §2) and its outer plane
+  are gone.
+- **One shadow colour** (`settings.shading.shadowColor`, a multiplier): it tints the AO bakes, the prop blobs and the
+  car blob alike. **One sun** for prop and car blobs. `blobShadows.tint`, `.sunOffsetX/Z` and `shadow.tint` are
+  removed.
+- **Reveal**: the world rises out of the floor from the RFP Gate on Start (3 s), then the shadows fade in. Hidden
+  before Start, instant under reduced motion. Debug → Shading → Play reveal.
+- **Matcaps** re-tuned into families (same 13 file names, shared warm bounce and cool sky rim); regenerate with
+  `node tools/generate-matcaps.mjs`.
+- **Post**:
+  - tilt-shift strength 1, on for touch;
+  - glow at the source's (0, 0.25), r 0.7, a 0.55, mixed in display gamma;
+  - bloom 0.25; vignette off;
+  - patched FXAA (`render/fxaa.js`), which removes the X3595/X4000 warnings;
+  - DPR high 2 / medium 1.5 / low 1.
+- **Measured** (same harness before and after):
+  - draw calls −1 to −3 in all 14 views on every tier (worst high 209 → 207), triangles −740;
+  - GPU high −0.012 ms and low −0.004 ms at equal DPR;
+  - DPR 2 on a 2× display costs +0.27 ms on this GPU.
+- **Gates**: probe:feel all 19 in tolerance; content:check, privacy:scan, test:privacy, test:serve, build OK; audio
+  22/22; nav 67/68 (F7:toolkit, the same known fail as V0); console clean on all three tiers.
+- **Not done**: matcap aliasing (would recolour tinted foliage; moved to V4); labels and VFX are not part of the
+  reveal; stretch shadow map (V1.7) needs the owner's OK.
+
+## V0 — Look audit and target board, measure only (2026-11-28)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V0. HEAD `3d52765`; no app code changed. Board, method and the
+ranked defect list: `docs/pursuit-arena/lookdev/V0/README.md`; data in `lookdev/V0/data/`, throwaway scripts in
+`lookdev/V0/scripts/`.
+
+- **Reference values read from folio-2019's source** (bounce `#d04500` 1.75 / 0.5 / 2, angle 1.5 / 0.6 / 1; floor
+  corners; shadow colour `#d04500`; blur strength 1; glow `#ffcfe0` at UV (0, 0.25) r 0.7 a 0.55; DPR 2; far 80).
+  Four claims in docs 08/16 corrected: 13 matcaps not 8; tilt-shift stays on for touch; the glow sits lower-left, not
+  upper centre; the reveal raises geometry from under the floor rather than colouring it in.
+- **Text:** all 861 in-world text instances are under 14 px cap height at 1280 × 720 default zoom (max 9.1, median
+  1.8); 408 face away from the camera; newsstand covers 1.27–3.61:1 contrast. System font, anisotropy 4.
+- **Colliders:** 2 statics without a proxy (Studio easel, Catalyst near pier); 9 invisible walls > 20 cm and 236 at
+  10–20 cm (tree trunks); car clips into tree-c canopies, the HQ portal ring, Champions posts, R&R trays, mascots.
+  Scripted drive (1305 runs): 24 stuck (10 at the Catalyst bridge ramp ends), 4 flips, the arena edge holds (136.28 m),
+  roads clear. Impact contact depth is 6 cm median / 37 cm max, so V3's 5 cm gate needs a definition.
+- **Alignment / clutter:** RFP gate lines float 1.1 m, HQ "0" 0.24 m; a light pole through the Culture bandstand;
+  every district uses 5–13 colours (target ≤ 4).
+- **Not re-measured:** draw calls (F1 stands: worst 182). Console clean on high; low still prints the FXAA warnings.
+- Reference screenshots kept outside the repo (`../_reference/lookdev-V0/`, CLAUDE.md rule 1).
+
 ## F1 — Ground-truth refresh, measure only (2026-11-28)
 
 Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F1. HEAD `e41bae2`; no app code changed. Full tables and the ranked

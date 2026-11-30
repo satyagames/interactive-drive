@@ -1,0 +1,16 @@
+npm notice run driving-portfolio-prototype@0.1.0 test:privacy
+npm notice run node tests/privacy-scan.mjs
+ok   approved set passes                        exit 0 (want 0); 0 blocking of 5
+ok   planted email in JS fails                  exit 1 (want 1); 1 blocking of 6
+ok   proposed (not approved) mailbox fails      exit 1 (want 1); 1 blocking of 6
+ok   email only in a PDF link fails             exit 1 (want 1); 1 blocking of 6
+ok   email in PDF text fails                    exit 1 (want 1); 1 blocking of 6
+ok   listed name outside approved files fails   exit 1 (want 1); 1 blocking of 6
+ok   listed name in an unapproved PDF fails     exit 1 (want 1); 1 blocking of 6
+ok   phone number in prose fails                exit 1 (want 1); 1 blocking of 6
+ok   phone number in code fails                 exit 1 (want 1); 1 blocking of 6
+ok   integer constants in code pass             exit 0 (want 0); 0 blocking of 5
+ok   missing people list refuses (exit 2)       exit 2
+ok   --skip-names runs with a banner            exit 0
+
+privacy-scan test: OK

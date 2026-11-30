@@ -1,0 +1,146 @@
+[
+ {
+  "build": "V1",
+  "quality": "high",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.905,
+  "hq_plaza": 0.848,
+  "pace": 1.072
+ },
+ {
+  "build": "V2",
+  "quality": "high",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.639,
+  "hq_plaza": 0.605,
+  "pace": 0.597
+ },
+ {
+  "build": "V1",
+  "quality": "high",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.867,
+  "hq_plaza": 0.827,
+  "pace": 0.949
+ },
+ {
+  "build": "V2",
+  "quality": "high",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.662,
+  "hq_plaza": 0.584,
+  "pace": 0.438
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.319,
+  "hq_plaza": 0.301,
+  "pace": 0.373
+ },
+ {
+  "build": "V2",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.186,
+  "hq_plaza": 0.217,
+  "pace": 0.271
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.369,
+  "hq_plaza": 0.344,
+  "pace": 0.37
+ },
+ {
+  "build": "V2",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.364,
+  "hq_plaza": 0.256,
+  "pace": 0.334
+ },
+ {
+  "build": "V1",
+  "quality": "high",
+  "dsf": 2,
+  "dpr": 2,
+  "rfp_gate": 0.775,
+  "hq_plaza": 0.801,
+  "pace": 0.8
+ },
+ {
+  "build": "V2",
+  "quality": "high",
+  "dsf": 2,
+  "dpr": 2,
+  "rfp_gate": 0.775,
+  "hq_plaza": 0.791,
+  "pace": 0.796
+ },
+ {
+  "build": "V1",
+  "quality": "high",
+  "dsf": 2,
+  "dpr": 2,
+  "rfp_gate": 0.785,
+  "hq_plaza": 0.786,
+  "pace": 0.803
+ },
+ {
+  "build": "V2",
+  "quality": "high",
+  "dsf": 2,
+  "dpr": 2,
+  "rfp_gate": 0.781,
+  "hq_plaza": 0.785,
+  "pace": 0.797
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 2,
+  "dpr": 1,
+  "rfp_gate": 0.323,
+  "hq_plaza": 0.296,
+  "pace": 0.388
+ },
+ {
+  "build": "V2",
+  "quality": "low",
+  "dsf": 2,
+  "dpr": 1,
+  "rfp_gate": 0.397,
+  "hq_plaza": 0.232,
+  "pace": 0.445
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 2,
+  "dpr": 1,
+  "rfp_gate": 0.507,
+  "hq_plaza": 0.334,
+  "pace": 0.373
+ },
+ {
+  "build": "V2",
+  "quality": "low",
+  "dsf": 2,
+  "dpr": 1,
+  "rfp_gate": 0.598,
+  "hq_plaza": 0.322,
+  "pace": 0.218
+ }
+]

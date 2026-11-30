@@ -55,11 +55,13 @@ export function createResetPads(ctx) {
         shown: () => info.staticGroup.visible && info.staticGroup.scale.x > 0.5,
       })
       ctx.hotspots.add({
-        test: near(at, settings.showcase.resetPadRadius),
+        district: info.id,
+        box: { x: at.x, y: 0.15, z: at.z, hx: settings.showcase.resetPadSize / 2, hy: 0.15, hz: settings.showcase.resetPadSize / 2, yaw: 0 },
+        test: near(at, settings.showcase.resetPadSize),
         label: () => action,
         action: () => action,
         open: reset,
-        anchor: () => ({ x: at.x, z: at.z, size: 3.2, color: ctx.colorOf(info.id) }),
+        anchor: () => ({ x: at.x, z: at.z, size: settings.showcase.resetPadSize, color: ctx.colorOf(info.id) }),
       })
       built.push({ ...spec, at, reset, props })
     }

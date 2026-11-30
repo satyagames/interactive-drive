@@ -1,0 +1,60 @@
+{
+ "reduced": {
+  "mode": "reduced",
+  "liveAt": 0.6062000000000001,
+  "live": true,
+  "introCamera": false,
+  "fx": {
+   "fovChange": 0,
+   "moved": 0
+  },
+  "drives": 15.59,
+  "console": [],
+  "pass": true
+ },
+ "touch": {
+  "started": true,
+  "pad": true,
+  "noHorizontalScroll": true,
+  "joystickSpeed": 15.59,
+  "padTapOpens": true,
+  "menuOpens": true,
+  "console": [],
+  "pass": true
+ },
+ "keyboard": {
+  "startFocused": true,
+  "canvasFocused": true,
+  "drives": 15.59,
+  "enterOpensPad": true,
+  "escClosesPanel": true,
+  "thingsInView": {
+   "open": true,
+   "buttons": 6,
+   "focused": "Say hello to Percy"
+  },
+  "listEnterActs": true,
+  "passport": true,
+  "passportCloses": true,
+  "muteToggles": true,
+  "menuOpens": true,
+  "menuCloses": true,
+  "focusBack": true,
+  "console": [],
+  "pass": true
+ },
+ "gamepad": {
+  "rtDrives": 15.59,
+  "stickSteers": 1,
+  "xBoost": true,
+  "bBrakes": {
+   "from": 15.08,
+   "to": 0.18
+  },
+  "yCamera": true,
+  "upPassport": true,
+  "menuOpens": true,
+  "console": [],
+  "pass": true
+ }
+}

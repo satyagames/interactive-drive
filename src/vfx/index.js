@@ -393,6 +393,17 @@ export function createVfx({ scene, camera, cameraRig, renderer, renderAssets, ve
   const events = game.events
   const portalPosition = new THREE.Vector3()
   events.on('impact', impact)
+  // The opening's golden "10" lands: a heavy ring of dust and a small shake (doc 16 V6).
+  events.on('opening', ({ beat, position }) => {
+    if (beat !== 'ten-land' || !position) return
+    const n = amount(cfg.dust.landingPuffs * 2)
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2
+      const r = 1.8 * s
+      soft.spawn(P.landing, position.x + Math.cos(a) * r, 0.25, position.z + Math.sin(a) * r, Math.cos(a) * 5, 0.5, Math.sin(a) * 5)
+    }
+    cameraRig.shake(cfg.camera.landingShake)
+  })
   events.on('collect', pickup)
   events.on('xp', ({ amount: xp, reason }) => {
     point.copy(vehicle.position)

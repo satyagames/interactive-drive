@@ -4,6 +4,7 @@ import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { loadGLTF } from '../core/gltf.js'
 import { applyMatcapMaterials, createMatcapMaterial } from '../render/materials.js'
+import { signName } from './labels.js'
 
 /**
  * Percy and the blob family (doc 10 §2.1): the 2D community's own mascots as
@@ -110,7 +111,7 @@ export async function createMascots(ctx) {
     info.staticGroup.add(root)
     const scale = source.scale.x
     const rb = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(p.x, 0, p.z))
-    world.createCollider(RAPIER.ColliderDesc.capsule(0.4 * scale, 0.5 * scale).setTranslation(0, 0.9 * scale, 0), rb)
+    world.createCollider(bodyHull(RAPIER, root, root.getObjectByName(`blob_${spec.id}_body`), scale), rb)
     const shadow = blobs.add({ sizeX: 1.9 * scale, sizeZ: 1.9 * scale, alpha: 0.75 })
     blobs.set(shadow, root.position, quat.identity())
     characters.push({
@@ -130,8 +131,26 @@ export async function createMascots(ctx) {
       wave: 0,
       hop: null,
       travel: null,
+      greetUntil: -1,
     })
-    batchParts(characters[characters.length - 1])
+    const c = characters[characters.length - 1]
+    batchParts(c)
+    // Doc 16 V7: hover and click a character; it waves, hops and says its line.
+    const box = { x: 0, y: 0, z: 0, hx: 0.85 * scale, hy: 1.15 * scale, hz: 0.85 * scale, yaw: 0 }
+    const home = ctx.district(spec.district)
+    ctx.pointer?.add({
+      kind: 'greet',
+      name: () => spec.name ?? t('pointer.buddyName', { place: home ? signName(home.name) : '' }),
+      box() {
+        box.x = c.root.position.x
+        box.y = c.root.position.y + box.hy
+        box.z = c.root.position.z
+        box.yaw = c.yaw
+        return box
+      },
+      enabled: () => c.root.parent === ctx.group || c.info.staticGroup.visible,
+      activate: () => greet(c),
+    })
   }
 
   // --- the Decade Finale: everyone gathers round the HQ tower -------------
@@ -156,6 +175,12 @@ export async function createMascots(ctx) {
   }
   game.events.on('finale', () => gather({ animate: true }))
 
+  /** A click (doc 16 V7): wave, hop (not under reduced motion) and speak for `pointer.greetTime` s. */
+  function greet(c) {
+    c.greetUntil = clock + settings.pointer.greetTime
+    if (!c.hop && !c.travel) hop(c)
+  }
+
   function hop(c, delay = 0) {
     if (reducedMotion()) return
     c.hop = { time: -delay, count: 3, duration: 0.42, height: 0.9 * c.scale }
@@ -165,6 +190,11 @@ export async function createMascots(ctx) {
   })
 
   // --- the speech bubble ----------------------------------------------------
+  // Quiet through the opening (doc 16 V6): the title and the caption have the screen until it's done.
+  let quiet = true
+  game.events.on('opening', ({ beat }) => {
+    if (beat === 'done') quiet = false
+  })
   let speaking = null
   let spoken = ''
   const nameEl = document.createElement('strong')
@@ -268,22 +298,33 @@ export async function createMascots(ctx) {
         c.yaw = dampAngle(c.yaw, target, s.mascotTurnRate, dt)
         c.root.rotation.y = c.yaw
         if (c.body) c.body.scale.set(1 - squash / 2, 1 + squash, 1 - squash / 2)
-        const waving = d < s.mascotWaveRadius ? 1 : 0
+        const greeting = c.greetUntil > clock
+        const waving = d < s.mascotWaveRadius || greeting ? 1 : 0
         c.wave += (waving - c.wave) * (1 - Math.exp(-6 * dt))
         if (c.armR) c.armR.rotation.z = c.wave * (1.25 + (calm ? 0 : 0.45 * Math.sin(clock * 10 + c.phase)))
         if (c.armL) c.armL.rotation.z = calm ? 0 : -0.12 * Math.sin(clock * 2.4 + c.phase)
 
         writeBatches(c, visible)
-        if (visible && d < s.mascotTalkRadius && d < speakerD) {
+        // A character just clicked speaks first, wherever the car is.
+        const score = greeting ? -1 : d
+        if (visible && (greeting || d < s.mascotTalkRadius) && score < speakerD) {
           speaker = c
-          speakerD = d
+          speakerD = score
         }
       }
       for (const batch of batches.values()) batch.mesh.instanceMatrix.needsUpdate = true
-      bubble(speaker, car)
+      bubble(quiet ? null : speaker, car)
     },
     get count() {
       return characters.length
+    },
+    greet,
+    /** The character speaking now, by id (the nav test), or null. */
+    get speaking() {
+      return speaking?.spec.id ?? null
+    },
+    get characters() {
+      return characters
     },
   }
 }
@@ -295,4 +336,26 @@ function dampAngle(from, to, rate, dt) {
   if (delta > Math.PI) delta -= Math.PI * 2
   if (delta < -Math.PI) delta += Math.PI * 2
   return from + delta * (1 - Math.exp(-rate * dt))
+}
+
+
+/**
+ * The mascot's collider (V3): the convex hull of its gumdrop body as drawn,
+ * in the body's own space (it was a capsule 0.3 m too wide and 0.3 m too
+ * tall). Arms and held props stay out of it: they wave.
+ */
+function bodyHull(RAPIER, root, body, scale) {
+  if (!body?.geometry) return RAPIER.ColliderDesc.capsule(0.4 * scale, 0.5 * scale).setTranslation(0, 0.9 * scale, 0)
+  root.updateMatrixWorld(true)
+  const local = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(body.matrixWorld)
+  // Back into the rigid body's frame: the root's scale and turn, no translation.
+  const toBody = new THREE.Matrix4().compose(new THREE.Vector3(), root.quaternion, root.scale).multiply(local)
+  const pos = body.geometry.attributes.position
+  const points = new Float32Array(pos.count * 3)
+  const v = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(toBody)
+    points.set([v.x, v.y, v.z], i * 3)
+  }
+  return RAPIER.ColliderDesc.convexHull(points) ?? RAPIER.ColliderDesc.capsule(0.4 * scale, 0.5 * scale).setTranslation(0, 0.9 * scale, 0)
 }

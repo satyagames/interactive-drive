@@ -1,0 +1,20 @@
+{
+ "at": {
+  "x": 275.6797837787325,
+  "y": 300.5189759436921,
+  "name": "How to drive",
+  "kind": "open"
+ },
+ "held": {
+  "hovered": "How to drive",
+  "tip": "Tap to open How to drive",
+  "cursor": false
+ },
+ "after": {
+  "hovered": null,
+  "tip": "",
+  "cursor": false,
+  "panel": false
+ },
+ "console": []
+}

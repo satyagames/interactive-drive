@@ -10,7 +10,7 @@ import { rebuild, settings } from '../config.js'
  * The aim point follows the car's X/Z only and stays on the floor plane, so
  * jumps lift the car out of a steady frame instead of bobbing the camera.
  *
- * Zoom is one 0..1 value (wheel, pinch, or the intro tween) mapped to a
+ * Zoom is one 0..1 value (wheel or pinch) mapped to a
  * distance range. Easing is frame-rate independent: the reference's
  * per-frame factors are converted to rates in config.js.
  *
@@ -27,7 +27,7 @@ import { rebuild, settings } from '../config.js'
 const PORTRAIT_ASPECT = 1
 /** Cap on how far the portrait correction may push the camera back. */
 const MAX_FRAMING_SCALE = 1.6
-/** Below this zoom you are closer than `minDistance` -- reserved for the intro. */
+/** The closest a visitor can zoom (0 = `minDistance`). */
 const MIN_USER_ZOOM = 0
 
 /**
@@ -40,7 +40,43 @@ const MIN_USER_ZOOM = 0
 const PAN_BLOCKERS = '#game-hud, .hud__top-right, #hint, #minimap, #pan-home, #dash-hud, #hud, #station-panel, #touch [data-action]'
 const JOYSTICK = '#touch [data-joystick]'
 
+const inside = (el, x, y, margin = 0) => {
+  const r = el.getBoundingClientRect()
+  if (r.width === 0 || r.height === 0) return false
+  return x >= r.left - margin && x <= r.right + margin && y >= r.top - margin && y <= r.bottom + margin
+}
+
+/**
+ * True when a press at x, y belongs to the HUD, a panel, the minimap or the touch pad: no pan starts there, and
+ * (doc 16 V7, `world/pointer.js`) nothing in the world under it hovers or clicks.
+ */
+export function pointerBlocked(x, y) {
+  const joystick = document.querySelector(JOYSTICK)
+  if (joystick && inside(joystick, x, y, settings.isoCamera.pan.joystickMargin)) return true
+  for (const el of document.querySelectorAll(PAN_BLOCKERS)) if (inside(el, x, y)) return true
+  return false
+}
+
+/**
+ * The same blockers as plain rectangles ({ left, top, right, bottom }, margins applied), for a caller that tests
+ * many points between layout changes (`world/pointer.js` on every mouse move): one layout read per call.
+ */
+export function pointerBlockerRects(out = []) {
+  out.length = 0
+  const push = (el, margin = 0) => {
+    const r = el.getBoundingClientRect()
+    if (r.width === 0 || r.height === 0) return
+    out.push({ left: r.left - margin, top: r.top - margin, right: r.right + margin, bottom: r.bottom + margin })
+  }
+  const joystick = document.querySelector(JOYSTICK)
+  if (joystick) push(joystick, settings.isoCamera.pan.joystickMargin)
+  for (const el of document.querySelectorAll(PAN_BLOCKERS)) push(el)
+  return out
+}
+
 export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => false } = {}) {
+  /** Doc 16 V7: a short still press (a click or tap) goes here first; true = it hit something, so it is not a floor tap. */
+  let tapHandler = null
   const s = rebuild.worldScale
 
   /** What the camera follows: the car (plus its lead) or the Explore focus point. */
@@ -98,7 +134,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
   const grabbed = new THREE.Vector3()
   const under = new THREE.Vector3()
   const pointers = new Map() // pointerId -> { x, y }, canvas pointers only
-  let drag = null // { id, startX, startY, active }
+  let drag = null // { id, startX, startY, time, active }
   let pinch = null // { startDistance, startZoom }
   let lastTap = null // { time, x, y }
   let pitchCurrent = settings.isoCamera.pitch
@@ -116,19 +152,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     return raycaster.ray.intersectPlane(floorPlane, out)
   }
 
-  const inside = (el, x, y, margin = 0) => {
-    const r = el.getBoundingClientRect()
-    if (r.width === 0 || r.height === 0) return false
-    return x >= r.left - margin && x <= r.right + margin && y >= r.top - margin && y <= r.bottom + margin
-  }
-
-  /** True when a press at x, y belongs to the HUD, a panel, the minimap or the touch pad. */
-  function blocked(x, y) {
-    const joystick = document.querySelector(JOYSTICK)
-    if (joystick && inside(joystick, x, y, settings.isoCamera.pan.joystickMargin)) return true
-    for (const el of document.querySelectorAll(PAN_BLOCKERS)) if (inside(el, x, y)) return true
-    return false
-  }
+  const blocked = pointerBlocked
 
   const pinchDistance = () => {
     const [a, b] = [...pointers.values()]
@@ -160,7 +184,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
       return
     }
     if (pointers.size > 2) return
-    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, active: false }
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, time: event.timeStamp, active: false }
   }
 
   const onPointerMove = (event) => {
@@ -210,8 +234,14 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     }
     if (!drag || event.pointerId !== drag.id) return
     const tapped = !drag.active && event.type === 'pointerup'
+    const held = event.timeStamp - drag.time
     endDrag()
     if (!tapped) {
+      lastTap = null
+      return
+    }
+    // A click on something in the world acts on it and never counts towards the double-click recentre.
+    if (tapHandler?.(event, held)) {
       lastTap = null
       return
     }
@@ -301,13 +331,15 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     const c = settings.isoCamera
     const instant = reducedMotion()
 
+    // The opening's pose (doc 16 V6): held steeper and further out, then craned down. 1 = the start pose.
+    let introAmount = 0
     if (intro) {
-      intro.time += dt
-      const t = Math.min(intro.time / intro.duration, 1)
-      zoom = THREE.MathUtils.lerp(intro.from, c.defaultZoom, easeInOutCubic(t))
-      zoomTarget = zoom
+      if (intro.craning) intro.time += dt
+      const t = intro.craning ? Math.min(intro.time / intro.duration, 1) : 0
+      introAmount = 1 - easeInOutCubic(t)
       if (t >= 1) intro = null
-    } else if (instant) {
+    }
+    if (instant) {
       zoom = zoomTarget
     } else {
       zoom += (zoomTarget - zoom) * (1 - Math.exp(-c.zoomRate * dt))
@@ -326,7 +358,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     }
 
     const azimuth = THREE.MathUtils.degToRad(c.azimuth)
-    const distance = (c.minDistance + c.zoomRange * zoom) * s * framingScale(camera, c)
+    const distance = (c.minDistance + c.zoomRange * zoom) * s * framingScale(camera, c) * (intro ? 1 + (intro.scale - 1) * introAmount : 1)
 
     // ---- pan ----
     const pan = c.pan
@@ -416,7 +448,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     prevTarget.copy(target)
     targetEased.copy(followEased).add(panOffset)
 
-    const pitch = THREE.MathUtils.degToRad(pitchCurrent)
+    const pitch = THREE.MathUtils.degToRad(pitchCurrent + (intro ? intro.pitchAdd * introAmount : 0))
     // Azimuth is measured from due south (+Z) towards east (+X).
     offsetDir.set(
       Math.cos(pitch) * Math.sin(azimuth),
@@ -430,6 +462,11 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     let projection = false
     if (camera.near !== c.near) {
       camera.near = c.near
+      projection = true
+    }
+    const far = c.far ?? 1000
+    if (camera.far !== far) {
+      camera.far = far
       projection = true
     }
     if (camera.fov !== c.fov) {
@@ -474,12 +511,25 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     lead.set(0, 0, 0)
   }
 
-  /** The opening dolly: start close, ease out while the car drops in. */
-  function playIntro() {
-    const c = settings.isoCamera
-    if (reducedMotion() || c.introDuration <= 0) return
-    intro = { time: 0, duration: c.introDuration, from: c.introZoom }
-    zoom = c.introZoom
+  /**
+   * The opening (doc 16 V6): hold the start pose -- `pitchAdd` deg steeper, `distanceScale` x further out, same azimuth --
+   * until `crane(duration)` brings it down to the gameplay pose. `endIntro()` jumps to the end. Nothing under
+   * reduced motion.
+   */
+  function holdIntro({ pitchAdd = 0, distanceScale = 1 }) {
+    if (reducedMotion()) return
+    intro = { pitchAdd, scale: distanceScale, time: 0, duration: 1, craning: false }
+  }
+
+  function crane(duration) {
+    if (!intro) return
+    intro.craning = true
+    intro.time = 0
+    intro.duration = Math.max(duration, 1e-3)
+  }
+
+  function endIntro() {
+    intro = null
   }
 
   function dispose() {
@@ -493,7 +543,20 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
   return {
     update,
     reset,
-    playIntro,
+    /** Doc 16 V7: `fn(event, heldMs) -> boolean`, offered every tap first (see `tapHandler`). */
+    onTap(fn) {
+      tapHandler = fn
+    },
+    /** A drag-to-pan is under way. */
+    get dragging() {
+      return Boolean(drag?.active)
+    },
+    holdIntro,
+    crane,
+    endIntro,
+    get introActive() {
+      return intro !== null
+    },
     focusOn,
     recenter,
     panTo,

@@ -1,79 +1,60 @@
 import * as THREE from 'three'
 
 import { rendering } from '../config.js'
+import { SCREEN_FLOOR, shadingUniforms } from './shading/index.js'
 
 /**
- * The scene's background: a vertical gradient on an inside-out sphere that
- * rides along with the camera.
+ * The scene's background: an inside-out sphere that rides along with the
+ * camera and paints the floor's screen-space gradient (doc 16 V1.3).
  *
- * Why a dome rather than a CSS gradient behind the canvas or a screen-space
- * quad: both of those are fixed to the *screen*, so the horizon band stays
- * pinned in place while the camera pitches. That is invisible when the camera
- * is level and obvious the moment the car launches off a ramp -- the sky
- * slides with the car instead of staying put, which reads as the whole world
- * tilting. Sampling the gradient by world-space direction costs one cheap
- * fragment shader over a 32x16 sphere and is simply correct.
+ * Since V1 the floor is the reference's screen-space four-corner gradient, so
+ * the background is simply *the same colour for the same pixel*: wherever the
+ * authored ground ends -- or the camera pitches up off a ramp -- the dome
+ * shows exactly what the floor would have, and there is no horizon edge at
+ * any zoom. (Before V1 this was a world-direction cream-to-rose sky.)
  *
  * It is drawn first (`renderOrder = -1`) with depth writes off, so every
- * opaque surface in the scene paints straight over it, and it is never
- * frustum-culled -- its origin follows the camera, which would otherwise make
- * the bounding-sphere test fight with the very thing it's tracking.
- *
- * `scene.fog` is set to the horizon colour by the caller, which is what lets
- * the ground plane's far edge dissolve into the gradient rather than ending
- * in a hard line.
+ * opaque surface paints straight over it, and it is never frustum-culled.
+ * `scene.fog` is created here; `shading/index.js` keeps its colour on the
+ * floor's top edge for materials that still use three's flat fog, while
+ * matcap materials fog toward the gradient itself.
  */
 
 const VERTEX = /* glsl */ `
-  varying vec3 vLocal;
-
   void main() {
-    // The dome is only ever translated, never rotated or scaled non-
-    // uniformly, so its local position already points the right way in world
-    // space -- no normal matrix needed.
-    vLocal = position;
     gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
   }
 `
 
 const FRAGMENT = /* glsl */ `
-  uniform vec3 uHorizon;
-  uniform vec3 uZenith;
-  uniform vec3 uNadir;
-  uniform float uFalloff;
-
-  varying vec3 vLocal;
-
+  uniform vec3 uFloorTL;
+  uniform vec3 uFloorTR;
+  uniform vec3 uFloorBR;
+  uniform vec3 uFloorBL;
+  uniform vec2 uResolution;
+  ${SCREEN_FLOOR}
   void main() {
-    float h = normalize( vLocal ).y;
-    // Two half-gradients meeting at the horizon. Raising |h| to a power below
-    // 1 widens the pale horizon band; above 1 tightens it.
-    float t = pow( abs( h ), uFalloff );
-    vec3 colour = mix( uHorizon, h > 0.0 ? uZenith : uNadir, t );
-    gl_FragColor = vec4( colour, 1.0 );
-    // Both of these compile to nothing when the composer is on, because three
-    // only tone-maps and encodes in-material when it is drawing straight to
-    // the canvas -- OutputPass does it for the whole buffer otherwise. They
-    // are here so that settings.post.enabled = false renders the same sky
-    // rather than a blown-out one.
+    gl_FragColor = vec4( shFloorColor(), 1.0 );
+    // No-ops while the composer is on (OutputPass tone-maps the whole
+    // buffer); they keep settings.post.enabled = false looking the same.
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `
 
-/** Comfortably inside the camera's far plane (1000 m), and far past the world. */
-const RADIUS = 400
+/**
+ * Inside the iso camera's far plane (240 m, V4) so it is never clipped. It is
+ * drawn first with no depth test, so its size never hides anything.
+ */
+const RADIUS = 100
 
 export function createSky(scene) {
   const config = rendering.sky
 
+  const u = shadingUniforms
   const material = new THREE.ShaderMaterial({
-    uniforms: {
-      uHorizon: { value: new THREE.Color(config.horizon) },
-      uZenith: { value: new THREE.Color(config.zenith) },
-      uNadir: { value: new THREE.Color(config.nadir) },
-      uFalloff: { value: config.falloff },
-    },
+    name: 'sky-floor',
+    uniforms: { uFloorTL: u.uFloorTL, uFloorTR: u.uFloorTR, uFloorBR: u.uFloorBR, uFloorBL: u.uFloorBL, uResolution: u.uResolution },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     side: THREE.BackSide,
@@ -83,7 +64,7 @@ export function createSky(scene) {
     toneMapped: true,
   })
 
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(RADIUS, 32, 16), material)
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(RADIUS, 16, 8), material)
   mesh.name = 'sky'
   mesh.renderOrder = -1
   mesh.frustumCulled = false

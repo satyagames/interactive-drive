@@ -1,0 +1,54 @@
+{
+ "version": "cancel",
+ "mode": "full",
+ "afterThrottle": {
+  "letters": 14,
+  "awake": 0,
+  "worstMoveCm": 4.8,
+  "worstTiltDeg": 0.02,
+  "cartAirborne": false,
+  "cartSpeed": 4.72,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 1,
+  "stats": {
+   "mode": "full",
+   "time": 3.2544999999999984,
+   "liveAt": 3.007299999999999,
+   "skipped": false,
+   "craned": true,
+   "cartLandedAt": 2.6778999999999997,
+   "signs": 1,
+   "done": false
+  }
+ },
+ "end": {
+  "letters": 14,
+  "awake": 0,
+  "worstMoveCm": 1095.9,
+  "worstTiltDeg": 0.03,
+  "cartAirborne": false,
+  "cartSpeed": 1.27,
+  "introCamera": false,
+  "dropping": 0,
+  "signs": 0,
+  "stats": {
+   "mode": "full",
+   "time": 8.96329999999996,
+   "liveAt": 3.007299999999999,
+   "skipped": false,
+   "craned": true,
+   "cartLandedAt": 2.6778999999999997,
+   "signs": 0,
+   "done": true
+  }
+ },
+ "liveWall": 3.0565,
+ "frames": 730,
+ "medianFrameMs": 11.8,
+ "afterDriving": {
+  "signs": 0,
+  "caption": false
+ },
+ "console": []
+}

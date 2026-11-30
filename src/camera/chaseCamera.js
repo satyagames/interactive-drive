@@ -88,6 +88,7 @@ export function createChaseCamera(camera) {
     const targetFov = c.fov + c.speedFovBoost * speedRatio + (framing - 1) * 14
     camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-3 * dt))
     camera.near = c.near
+    camera.far = 1000 // the chase view looks along the ground to the horizon
     camera.updateProjectionMatrix()
   }
 

@@ -1,0 +1,56 @@
+[
+ {
+  "build": "V0",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.321,
+  "hq_plaza": 0.304,
+  "pace": 0.37
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.327,
+  "hq_plaza": 0.303,
+  "pace": 0.378
+ },
+ {
+  "build": "V0",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.292,
+  "hq_plaza": 0.289,
+  "pace": 0.362
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.379,
+  "hq_plaza": 0.293,
+  "pace": 0.362
+ },
+ {
+  "build": "V0",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.363,
+  "hq_plaza": 0.294,
+  "pace": 0.365
+ },
+ {
+  "build": "V1",
+  "quality": "low",
+  "dsf": 1,
+  "dpr": 1,
+  "rfp_gate": 0.316,
+  "hq_plaza": 0.326,
+  "pace": 0.377
+ }
+]

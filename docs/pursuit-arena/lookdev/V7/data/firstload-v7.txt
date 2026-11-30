@@ -1,0 +1,3 @@
+  within15sMB: '9.66',
+  font: [ 'inter-latin-DpVpGSnS.woff2 51988' ]
+}

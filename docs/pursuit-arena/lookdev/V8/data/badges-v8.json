@@ -1,0 +1,119 @@
+{
+ "msg": "Badge test: all badges unlocked.",
+ "passed": true,
+ "results": [
+  {
+   "badge": "first_drive",
+   "unlocked": true
+  },
+  {
+   "badge": "decade_historian",
+   "unlocked": true
+  },
+  {
+   "badge": "variance_found",
+   "unlocked": true
+  },
+  {
+   "badge": "coin_collector",
+   "unlocked": true
+  },
+  {
+   "badge": "bright_idea",
+   "unlocked": true
+  },
+  {
+   "badge": "pole_position",
+   "unlocked": true
+  },
+  {
+   "badge": "across_time_zones",
+   "unlocked": true
+  },
+  {
+   "badge": "bright_strike",
+   "unlocked": true
+  },
+  {
+   "badge": "red_tape_cutter",
+   "unlocked": true
+  },
+  {
+   "badge": "proposal_ninja",
+   "unlocked": true
+  },
+  {
+   "badge": "social_butterfly",
+   "unlocked": true
+  },
+  {
+   "badge": "lifelong_learner",
+   "unlocked": true
+  },
+  {
+   "badge": "toolkit_pro",
+   "unlocked": true
+  },
+  {
+   "badge": "loop_the_0",
+   "unlocked": true
+  },
+  {
+   "badge": "airtime",
+   "unlocked": true
+  },
+  {
+   "badge": "deadline_hero",
+   "unlocked": true
+  },
+  {
+   "badge": "pursuit_legend",
+   "unlocked": true
+  },
+  {
+   "badge": "people_of_pursuits",
+   "unlocked": true
+  },
+  {
+   "badge": "gen_ai_insider",
+   "unlocked": true
+  },
+  {
+   "badge": "chronicles_collector",
+   "unlocked": true
+  },
+  {
+   "badge": "spot_on",
+   "unlocked": true
+  },
+  {
+   "badge": "memory_maker",
+   "unlocked": true
+  }
+ ],
+ "rest": {
+  "passed": true,
+  "rank": "Pursuit Legend",
+  "xp": 5925,
+  "stamps": 11,
+  "steps": [
+   "first_drive: drive 30 m",
+   "decade_historian + proposal_ninja: collect every golden dot and shuriken by driving onto them",
+   "variance_found / coin_collector / bright_strike / red_tape_cutter: knock the props",
+   "bright_idea: hit every bulb",
+   "pole_position: a lap of the PACE oval",
+   "across_time_zones: over the Catalyst gap, land on the far deck",
+   "social_butterfly / lifelong_learner / toolkit_pro: open every station there",
+   "loop_the_0: through the 0",
+   "airtime: a launch (leaving the ground at 15 m/s)",
+   "pursuit_legend: every gateway + one station per district",
+   "gen_ai_insider: drive round the newsstand, open three issues",
+   "memory_maker: open ten albums along Memory Lane",
+   "chronicles_collector: drive through every champion plate",
+   "spot_on: knock over every Thank It Forward trophy",
+   "deadline_hero: start the Dash and hit every checkpoint fast"
+  ]
+ },
+ "seconds": 18,
+ "console": []
+}

@@ -1,0 +1,116 @@
+{
+ "360": [
+  {
+   "name": "start (ready)",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "playing (HUD)",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: controls",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: graphics",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: reset",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: credits",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "passport",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "sound",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "things in view",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "a panel from Things in view",
+   "score": 100,
+   "failing": []
+  }
+ ],
+ "1280": [
+  {
+   "name": "start (ready)",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "playing (HUD)",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: controls",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: graphics",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: reset",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "menu: credits",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "passport",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "sound",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "things in view",
+   "score": 100,
+   "failing": []
+  },
+  {
+   "name": "a panel from Things in view",
+   "score": 100,
+   "failing": []
+  }
+ ]
+}

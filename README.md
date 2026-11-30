@@ -26,7 +26,11 @@ npm run build      # static output in dist/
 npm run preview    # serve the built dist/ at http://localhost:4173
 npm run serve:dist # same thing, spelled out for anyone just here to demo it
 npm run probe:feel # arcade car vs docs/pursuit-arena/07-feel-targets.md (Node, no browser)
+npm run probe:colliders # headless Chrome: car into every landmark, roads, arena edge, prop drops, area edges (--quick for a smoke run)
 npm run content:check # validate content/*.json against their schemas
+npm run verify        # the whole gate: checks, build, browser tests, budgets -> one pass/fail table (--quick: pre-push)
+npm run docs:check    # docs: relative links, numbered-doc H1s, the docs index, CLAUDE.md = GEMINI.md
+npm run assets:manifest # regenerate the asset table in docs/memory/assets.md (after art:build)
 npm run content:exhibits # rebuild the seed's `exhibits` from docs/content-backup/data (after a site re-import)
 npm run test:serve # both offline servers' self-tests, and that they answer identically
 npm run privacy:scan # emails, phone numbers and listed names in dist/ vs tools/privacy/allowlist.json (needs pdftotext)
@@ -153,6 +157,7 @@ what was tested, how, and what's still open, with owners.
 | Handbrake drift | `Q` | RB / R1 | — |
 | Horn (the car hops) | `H` | LB / L1 | — |
 | Interact | `Enter` / `E` | A / ✕ | ↵ |
+| Open what you point at | click it (hover shows what it is) · `Tab` to **Things in view**, then `Enter` | — | tap it · press and hold to see what it is |
 | Switch camera (iso / chase) | `C` | Y / △ | — |
 | Respawn at the nearest spawn | `R` | View / Share | ⟲ |
 | Zoom | mouse wheel | — | pinch |
@@ -160,6 +165,16 @@ what was tested, how, and what's still open, with owners.
 | Back to the car | `F` · double-click the floor · the **Back to car** chip · just drive | drive | double-tap the floor · **Back to car** |
 | Overview of the whole arena | `O` (again to return) | — | pinch out |
 | Mute · Passport · Menu | `M` · `P` · `Esc` | — · D-pad up · Menu | Menu button |
+
+**Hover and click** (doc 16 V7, `src/world/pointer.js`): station pads, exhibits
+(boards, frames, covers, signpost arms, team walls, reset pads), the floor arrows
+at the Deadline Loop and the mascots light up under the mouse, with a tooltip and
+a soft tick; a click does what driving there and pressing Enter does (a floor
+arrow looks down its spoke; a mascot waves and speaks). A click is a press under
+6 px and 250 ms; anything longer is a drag. Nothing reacts through the HUD,
+minimap or panels, during the opening or with the menu open. Tunables in
+`settings.pointer` (`#debug` → Iso camera → Hover & click, where the optional
+click-to-nudge for light props lives, off by default).
 
 Nothing moves until **Start** (which also turns the sound on). `M` mutes
 everything; Esc closes the topmost panel, and with nothing open it opens the
@@ -199,6 +214,8 @@ blender/
 tools/
   generate-matcaps.mjs  the colour palette + the matcaps it bakes it into
   feel-probe.mjs        npm run probe:feel -- runs src/debug/feelProbe.js in Node
+  collider-probe.mjs    npm run probe:colliders -- Vite + headless Chrome, runs src/debug/colliderProbe.js
+  lib/cdp.mjs           minimal DevTools-protocol client for the headless probes
   blender.mjs           npm run art:* -- the headless arena pipeline
   content-check.mjs     npm run content:check -- schema + image-path checks
   site-export/          the 2D-site importer (Python) + build-exhibits.mjs (npm run content:exhibits)
@@ -218,6 +235,8 @@ public/
   content/
     placeholder.svg   stand-in image for every content entry still marked placeholder
 src/
+  boot.js             the page's entry (3 kB): stylesheet, then main.js and Rapier
+                      once the start screen has painted
   main.js             bootstrap + the per-frame loop; the only file that
                       knows about every other module
   config.js           ALL tunables (see below)
@@ -225,6 +244,7 @@ src/
   core/
     renderer.js       WebGLRenderer, scene, camera, resize handling
     physics.js        Rapier wasm init + fixed-timestep accumulator
+    rapierLoader.js   fetches Rapier's chunk (started early by boot.js)
     loop.js           requestAnimationFrame with a clamped delta
     gltf.js           shared GLTFLoader + DRACOLoader
   render/
@@ -260,7 +280,12 @@ src/
     kitInstances.js   kit.glb pieces as InstancedMesh (+ their colliders)
     dynamicProps.js   dyn_ props: sleeping Rapier compounds, instanced
     areas.js          Enter areas: border fill, ENTER hint, hold-to-open
-    reveal.js         district reveals + the opening letter drop
+    reveal.js         district reveals + the opening's drops (the "10", then the title in reading order)
+    opening.js        the opening's timeline: full / short / reduced versions, skip, control-live (doc 16 V6)
+    openingSigns.js   the opening's floor label at the gate and the painted controls
+    pointer.js        hover and click things in the world: analytic target boxes, one pick a
+                      frame at most, the shared hover brighten, tap / long press (doc 16 V7)
+    floorArrows.js    the Deadline Loop floor arrows as "look there" click targets
     impacts.js        Rapier contact-force events -> `impact` events (VFX, SFX)
   game/
     index.js          composes the game layer; main.js feeds it world events
@@ -299,13 +324,15 @@ src/
     simVehicle.js     'sim': the original force-based raycast vehicle
   ui/
     screenFade.js     full-screen fade that hides respawn teleports
-    startScreen.js    loading ("10" fills green) + Start (the audio unlock)
+    startScreen.js    loading + Start over the warm floor (the audio unlock)
     hud.js            HUD corners: auto-hide after 4 s of driving, contextual hint
     minimap.js        compass / minimap, the next objective in words
     menu.js           the Esc menu: modal, pauses; Controls, Graphics, Reset, Credits
     gameHud.js        rank/XP/passport ring, counters, dash panel, toasts
     passportScreen.js the Passport (P): stamps, badges, records, skins, Reset
     soundPanel.js     Sound (Menu → Audio): mute + Master/Music/Effects/Ambience sliders
+    pointerTip.js     the hover tooltip ("Click to open …")
+    pointables.js     Things in view: Tab from the game to a button per object on screen
   camera/
     cameraRig.js      owns both cameras, routes to settings.cameraMode (C)
     isoFollowCamera.js  default: the reference's fixed-angle follow + zoom + intro
@@ -396,7 +423,10 @@ All copy lives in `content/`, never in code:
   `"status": "placeholder"` shows a visible **Content coming soon** tag until the
   USI Pursuits COE team supplies it.
 - **`ui.json`** — every interface string (HUD, panel, Explore menu, touch
-  labels). Markup picks them up through `data-ui*` attributes.
+  labels). Markup picks them up through `data-ui*` attributes: the
+  `ui-strings-in-html` plugin in `vite.config.js` writes them into `index.html`
+  when it is served or built (so the start screen paints before the app has
+  loaded), and `applyUiStrings()` sets them again at start-up.
 - **`*.schema.json`** — the rules for both. `npm run content:check` validates
   them (and checks that every image exists in `public/`); `npm run dev` does the
   same in the console on start-up. Neither ships in the production build.
@@ -419,8 +449,15 @@ moment. Timings live in `settings.areas`.
 **Reveals and the opening** (`src/world/reveal.js`): districts appear as you
 (or the Explore camera) approach — buildings scale in with a little
 overshoot, props drop in as a wave from the centre, on a kinematic path so
-walls and stacks land intact. The game opens with the car dropping in at the
-RFP Gate while PURSUIT ARENA and the golden "10" fall from the sky. Nothing is
+walls and stacks land intact. **The opening** (`src/world/opening.js`, doc 16
+V6, storyboard in `docs/pursuit-arena/lookdev/V6/`): "Loading…" then "Press
+Enter / Tap to start" on the floor at the RFP Gate; on Start the world rises
+from the gate, the golden "10" lands, PURSUIT then ARENA fall letter by letter,
+the camera cranes down from a higher angle, the cart drops in, blinks and
+honks, and at 3 s control is live with the controls painted beside the car and
+a caption. Any key, click or tap before then skips to the end. A browser that
+has seen it gets a 1.5 s version; reduced motion gets a fade. `?opening=full|
+short|reduced` forces one; timings in `settings.opening`. Districts are not
 hidden or animated under `prefers-reduced-motion`. Portal and dome rings turn
 (`anim_` pieces); Idea Spark's bulbs hang on springs and the Culture balloons
 float on tethers; every prop sleeps when idle and each district keeps at most

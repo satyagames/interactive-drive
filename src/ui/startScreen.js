@@ -1,16 +1,17 @@
 import { t } from '../content/ui.js'
 
 /**
- * Loading and Start (doc 05 §5): a black screen whose big "10" fills with
- * Deloitte green as the arena loads, "USI Pursuits COE · 10 Years" under it,
- * then a Start button. Pressing Start is the visitor's first gesture, so it
- * is also what unlocks the sound (src/audio/ listens for it).
+ * Loading and Start (doc 05 §5, doc 16 V6): a light layer over the warm floor
+ * -- the title and "USI Pursuits COE · 10 Years" at the top, a thin progress
+ * line, then a Start button -- while the floor label at the gate
+ * (`world/openingSigns.js`) says the same in the world. Pressing Start is the
+ * visitor's first gesture, so it is also what unlocks the sound (src/audio/
+ * listens for it).
  *
  * The progress bar is a real `role="progressbar"`; "Ready" is announced
  * when Start appears, and Start takes focus so Enter or Space begins.
  */
 export function createStartScreen({ root }) {
-  const fill = root.querySelector('.start__ten-fill')
   const bar = root.querySelector('.start__bar')
   const progressbar = root.querySelector('[role="progressbar"]')
   const status = root.querySelector('.start__status')
@@ -21,7 +22,6 @@ export function createStartScreen({ root }) {
   function setProgress(fraction) {
     shown = Math.max(shown, Math.min(Math.max(fraction, 0), 1))
     const percent = Math.round(shown * 100)
-    fill.setAttribute('y', String(140 * (1 - shown)))
     bar.style.transform = `scaleX(${shown})`
     progressbar.setAttribute('aria-valuenow', String(percent))
   }
@@ -48,5 +48,13 @@ export function createStartScreen({ root }) {
     root.classList.add('is-failed')
   }
 
-  return { setProgress, ready, fail }
+  return {
+    setProgress,
+    ready,
+    fail,
+    /** 0..1, as shown. */
+    get progress() {
+      return shown
+    },
+  }
 }

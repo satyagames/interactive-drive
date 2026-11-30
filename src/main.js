@@ -1,12 +1,10 @@
-import './styles.css'
-
-import { DefaultLoadingManager } from 'three'
+import { DefaultLoadingManager, Quaternion, Vector3 } from 'three'
 
 import arena from '../content/arena.seed.json'
 
 import { createAudio } from './audio/index.js'
 import { createCameraRig } from './camera/cameraRig.js'
-import { qualityTiers, rebuild, rendering, settings, world as worldConfig } from './config.js'
+import { qualityTiers, rebuild, settings, world as worldConfig } from './config.js'
 import { loadBuildInfo } from './content/buildInfo.js'
 import { createExploreMenu } from './content/explore.js'
 import { buildContentModel } from './content/model.js'
@@ -28,8 +26,10 @@ import { createFloorGradient } from './render/floorGradient.js'
 import { loadRenderAssets, syncRenderSettings, syncShaderEffects } from './render/materials.js'
 import { createPostProcessing } from './render/post.js'
 import { createShadowBlob } from './render/shadowBlob.js'
+import { createShading } from './render/shading/index.js'
 import { createSky } from './render/sky.js'
 import { createShowcase } from './showcase/index.js'
+import { fontsReady } from './showcase/labels.js'
 import { createGame } from './game/index.js'
 import { createGameHud } from './ui/gameHud.js'
 import { createHud } from './ui/hud.js'
@@ -37,6 +37,8 @@ import { createMenu } from './ui/menu.js'
 import { createMinimap } from './ui/minimap.js'
 import { createPanChip } from './ui/panChip.js'
 import { createPassportScreen } from './ui/passportScreen.js'
+import { createPointables } from './ui/pointables.js'
+import { createPointerTip } from './ui/pointerTip.js'
 import { createScreenFade } from './ui/screenFade.js'
 import { createSoundPanel } from './ui/soundPanel.js'
 import { createStartScreen } from './ui/startScreen.js'
@@ -45,8 +47,12 @@ import { createVfx } from './vfx/index.js'
 import { createLighting } from './world/lighting.js'
 import { createAreaMarkers } from './world/areaMarkers.js'
 import { createAreas } from './world/areas.js'
+import { addFloorArrowTargets } from './world/floorArrows.js'
+import { createPointer } from './world/pointer.js'
 import { createImpacts } from './world/impacts.js'
 import { createReveal } from './world/reveal.js'
+import { createOpening, openingMode } from './world/opening.js'
+import { createOpeningSigns } from './world/openingSigns.js'
 import { createTriggerWatcher } from './world/triggers.js'
 import { createWorld } from './world/world.js'
 
@@ -106,8 +112,14 @@ async function bootstrap() {
   const buildInfoReady = loadBuildInfo()
   // Loading: the "10" fills as files arrive (matcaps, district GLBs, the car).
   const start = createStartScreen({ root: document.getElementById('start') })
-  DefaultLoadingManager.onProgress = (url, loaded, total) => start.setProgress(0.08 + 0.85 * (loaded / total))
-  start.setProgress(0.04)
+  // The same progress drives the floor label at the gate once it exists (doc 16 V6).
+  let openingSigns = null
+  const setProgress = (fraction) => {
+    start.setProgress(fraction)
+    openingSigns?.setProgress(start.progress)
+  }
+  DefaultLoadingManager.onProgress = (url, loaded, total) => setProgress(0.08 + 0.85 * (loaded / total))
+  setProgress(0.04)
   const content = buildContentModel(arena, {
     labels: {
       start: t('explore.start'),
@@ -126,10 +138,57 @@ async function bootstrap() {
   const { renderer, scene, camera, resize, onResize } = createRenderer(canvas)
   createLighting(scene)
   const sky = createSky(scene)
+  // The 2019 shading model's shared uniforms and the world reveal (doc 16 V1).
+  const shading = createShading({ renderer, scene })
+  shading.revealOrigin = { x: arena.rfpGate.position[0], z: arena.rfpGate.position[2] }
+  // Until Start the world is still under the floor; the reveal raises it.
+  shading.reveal.hide(shading.revealOrigin)
+  shading.update(0)
 
-  // Matcaps and the AO bakes. Fetched up front because every mesh built below
-  // asks for a material the moment it is created.
-  const renderAssets = await loadRenderAssets()
+  // The opening (doc 16 V6): which version this visit gets, the camera at its start pose, and
+  // "Loading…" on the floor at the gate, drawn from here on while the rest loads.
+  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const motionReduced = () => (settings.vfx.reducedMotion === 'auto' ? Boolean(motionQuery?.matches) : Boolean(settings.vfx.reducedMotion))
+  const openingVersion = openingMode({ reducedMotion: motionReduced() })
+  const cameraRig = createCameraRig(camera, canvas)
+  if (openingVersion === 'full') cameraRig.holdIntro(settings.opening.full)
+  const gate = new Vector3(arena.rfpGate.position[0], 0, arena.rfpGate.position[2])
+  const bootTarget = { position: gate.clone(), velocity: new Vector3(), quaternion: new Quaternion(), state: { speed: 0 } }
+  // Matcaps and the AO bakes are fetched up front because every mesh built below asks for a
+  // material the moment it is created. The sign atlases (and the floor label) want Inter first (V5).
+  const assetsLoading = loadRenderAssets()
+  await fontsReady()
+  openingSigns = createOpeningSigns({ scene, reducedMotion: motionReduced })
+  openingSigns.showLoading(gate.x, gate.z)
+  openingSigns.setProgress(start.progress)
+  // Before Start only the sky (which paints the floor colour), the lights and the floor label are
+  // drawn: the world waits out of sight, as if under the floor.
+  const curtained = []
+  const drawCurtained = (draw) => {
+    for (const child of scene.children) {
+      if (!child.visible || child.isLight || child.name === 'sky' || child.name.startsWith('opening-')) continue
+      child.visible = false
+      curtained.push(child)
+    }
+    draw()
+    for (const child of curtained) child.visible = true
+    curtained.length = 0
+  }
+  let booting = true
+  let bootLast = performance.now()
+  const bootFrame = (now) => {
+    if (!booting) return
+    const dt = Math.min((now - bootLast) / 1000, 0.1)
+    bootLast = now
+    if (settings.cameraMode === 'iso') cameraRig.update(dt, bootTarget)
+    sky.update(camera)
+    shading.update(dt)
+    openingSigns.update(dt)
+    drawCurtained(() => renderer.render(scene, camera))
+    requestAnimationFrame(bootFrame)
+  }
+  requestAnimationFrame(bootFrame)
+  const renderAssets = await assetsLoading
 
   // Rapier's wasm has to finish initialising before any world exists.
   const { RAPIER, world } = await createPhysics()
@@ -143,9 +202,9 @@ async function bootstrap() {
   // the first frame (see the loop below).
   const gameWorld = await createWorld({ scene, world, RAPIER, renderAssets, blobs })
 
-  // The ground's colour becomes the world-space gradient, and an outer
-  // plane carries that gradient out into the fog.
-  const floor = createFloorGradient({ scene, ground: gameWorld.ground, fogColor: rendering.sky.fog })
+  // The ground's colour becomes the screen-space floor gradient (the sky
+  // dome paints the same colour past its edge).
+  const floor = createFloorGradient({ ground: gameWorld.ground })
   const propStress = debugMode ? createPropStress({ scene, world, RAPIER, renderAssets, blobs }) : null
 
   // The boot spawn is the one the content names (the RFP Gate); it overrides
@@ -157,8 +216,15 @@ async function bootstrap() {
     rebuild.chassis.spawnRotation = { x: quaternion.x, y: quaternion.y, z: quaternion.z, w: quaternion.w }
   }
 
+  // The label and the camera move from the gate to the car's spawn (the floor is all one colour: unseen).
+  if (spawnPoint) {
+    bootTarget.position.set(spawnPoint.position.x, 0, spawnPoint.position.z)
+    openingSigns.moveLabel(spawnPoint.position.x, spawnPoint.position.z)
+    cameraRig.reset()
+  }
+
   const vehicle = await createVehicle({ scene, world, RAPIER, renderAssets })
-  start.setProgress(0.95)
+  setProgress(0.95)
   const screenFade = createScreenFade(document.getElementById('fade'))
   const shadowBlob = createShadowBlob({ scene, world, RAPIER, vehicle })
 
@@ -170,15 +236,27 @@ async function bootstrap() {
     totalEl: document.getElementById('progress-total'),
   })
 
+  const announcer = document.getElementById('announcer')
+
+  // Hover and click things in the world (doc 16 V7): areas, exhibits, floor arrows and mascots register their
+  // boxes as they are built. Live only once the opening hands over control and nothing modal is open.
+  const isShown = (id) => Boolean(gameWorld.districts.find((d) => d.id === id)?.staticGroup.visible)
+  const pointer = createPointer({
+    camera, canvas, world, RAPIER,
+    props: gameWorld.props,
+    events: { emit: (name, payload) => game.events.emit(name, payload) },
+    tip: createPointerTip(document.getElementById('pointer-tip')),
+    isEnabled: () => started && opening.live && !menu.isOpen && !passport.isOpen && !explore.isOpen && !soundPanel.isOpen && settings.cameraMode === 'iso',
+    isDragging: () => cameraRig.dragging,
+    isTouch: () => document.body.classList.contains('has-touch-pad'),
+    reducedMotion: motionReduced,
+  })
+  cameraRig.onTap((event, held) => pointer.tap(event, held))
+
   // Enter areas (doc 05 §4): drive in, the border fills, then Enter / wait
   // opens the station. Areas of streamed districts are added as they load.
-  const announcer = document.getElementById('announcer')
   // The fence and the ENTER / TAP floor label for whichever area or exhibit is active.
-  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-  const areaMarkers = createAreaMarkers({
-    scene,
-    reducedMotion: () => (settings.vfx.reducedMotion === 'auto' ? Boolean(motionQuery?.matches) : Boolean(settings.vfx.reducedMotion)),
-  })
+  const areaMarkers = createAreaMarkers({ scene, reducedMotion: motionReduced })
   const areas = createAreas({
     scene,
     content,
@@ -193,6 +271,8 @@ async function bootstrap() {
       stationPanel.hide()
     },
     isShowing: (id) => stationPanel.currentId === id,
+    pointer,
+    isShown,
   })
   areas.add(gameWorld.areas)
   gameWorld.onDistrictLoaded(() => areas.add(gameWorld.areas))
@@ -204,6 +284,8 @@ async function bootstrap() {
   // Hard knocks -> `impact` events on the game bus (VFX now, SFX in Phase 8).
   const impacts = createImpacts({ world, queue: eventQueue, props: gameWorld.props, vehicle, events: game.events })
   for (const id of Object.keys(game.store.state.opened)) progress.markFound(id)
+  // The panel covers part of the canvas: the pointer re-reads what it covers (doc 16 V7).
+  stationPanel.onChange(() => pointer.invalidateLayout())
   stationPanel.onChange((node) => {
     if (!node) return
     // Exhibit cards (an album, an issue, a signpost) aren't stations: they
@@ -245,7 +327,6 @@ async function bootstrap() {
     },
   })
 
-  const cameraRig = createCameraRig(camera, canvas)
 
   // Layer 2 (docs/content-backup/10 §2): exhibits shaped by the content.
   // Created before the reveal so each district's exhibits hide and reveal
@@ -258,7 +339,10 @@ async function bootstrap() {
     },
     overlayRoot: document.getElementById('speech'),
     markers: areaMarkers,
+    pointer,
+    isShown,
   })
+  addFloorArrowTargets({ pointer, seed: arena, cameraRig, announce: (text) => { announcer.textContent = text } })
 
   // District reveals; the opening (letters falling at the RFP Gate) plays below.
   const reveal = createReveal({
@@ -353,6 +437,9 @@ async function bootstrap() {
     },
   })
 
+  // Tab from the game: the things in view, as buttons (doc 16 V7).
+  const pointables = createPointables({ root: document.getElementById('pointables'), pointer, gameFocus: canvas })
+
   /** R: fade out, drop back in at the nearest `spawn_`, fade in. */
   const respawnVehicle = () => {
     screenFade.run(() => {
@@ -366,7 +453,7 @@ async function bootstrap() {
   const navTest = import.meta.env.DEV
     ? async (options) => (await import('./debug/navTest.js')).runNavTest({
       loop, vehicle, cameraRig, camera, canvas, renderer, scene, post, world, RAPIER, gameWorld, reveal, menu, input,
-      panChip, announcer, areaMarkers, areas, showcase,
+      panChip, announcer, areaMarkers, areas, showcase, pointer, pointables, stationPanel,
       isReady: () => started && !menu.isOpen,
       ...options,
     })
@@ -381,6 +468,14 @@ async function bootstrap() {
     })
     : null
 
+  // Collider checks (doc 16 V3, `npm run probe:colliders`): development only.
+  const colliderProbe = import.meta.env.DEV
+    ? async (options) => (await import('./debug/colliderProbe.js')).runColliderProbe({
+      loop, vehicle, world, RAPIER, gameWorld, post, areas,
+      ...options,
+    })
+    : null
+
   // The tuning panel (and any tune saved from it) is a `#debug` tool, as in
   // the reference; visitors get the clean HUD.
   if (debugMode) {
@@ -389,28 +484,53 @@ async function bootstrap() {
       gameTest: () => runGameTest({ game, gameWorld, vehicle, reveal, stationPanel, content, seed: arena, showcase }),
       navTest,
       audioTest,
+      colliderProbe,
+      shading,
     })
   }
   // Speed / fps readout: a development tool, so only with #debug.
   hudEl.hidden = !(debugMode && settings.debug.showHud)
 
+  // The opening (doc 16 V6, world/opening.js): the timeline from Start to control.
+  const isTouch = () => input.touch.isTouchDevice || settings.debug.forceTouchControls
+  const caption = document.getElementById('opening-caption')
+  const opening = createOpening({
+    mode: openingVersion,
+    cameraRig,
+    reveal,
+    shading,
+    origin: shading.revealOrigin,
+    props: gameWorld.props,
+    vehicle,
+    shadowBlob,
+    events: game.events,
+    signs: openingSigns,
+    caption,
+    veil: document.getElementById('opening-veil'),
+    isTouch,
+    controlsAt: spawnPoint?.position,
+  })
+
   vehicle.sync()
   shadowBlob.update()
+  cameraRig.reset()
   cameraRig.update(1 / 60, vehicle)
   sky.update(camera)
 
-  // Start (doc 05 §5): nothing moves until it's pressed. Then the opening:
-  // the camera starts close and eases out while the car drops in and
-  // PURSUIT ARENA + the golden "10" fall onto the RFP Gate. The click is
+  // Link the shaders of the post chain and of everything loaded so far before the first frame
+  // draws them, in parallel where the browser can: compiling them inside that frame was the
+  // longest main-thread task of a mobile load (Lighthouse TBT) and the hitch at Start.
+  await post.warmUp().catch((error) => console.warn('[render] shader warm-up skipped', error))
+
+  // Start (doc 05 §5): nothing moves until it's pressed, then the opening plays. The click is
   // also the first gesture the sound waits for.
   let started = false
+  openingSigns.ready({ touch: isTouch() })
   start.ready(() => {
     started = true
     hudChrome.hidden = false
     canvas.focus() // the Start button is going away; keys go to the game
-    vehicle.respawn()
-    cameraRig.playIntro()
-    reveal.playIntro()
+    opening.play()
   })
 
   // Handy from the devtools console while tuning:
@@ -419,8 +539,8 @@ async function bootstrap() {
   if (import.meta.env.DEV) {
     window.__proto = {
       vehicle, world, scene, camera, settings, input, stationPanel, explore, content, progress, gameWorld,
-      renderer, renderAssets, post, shadowBlob, sky, fps, cameraRig, floor, blobs, propStress, areas, reveal,
-      game, passport, vfx, impacts, audio, soundPanel, menu, hud, minimap, showcase, panChip, areaMarkers,
+      renderer, renderAssets, post, shadowBlob, sky, fps, cameraRig, floor, blobs, propStress, areas, reveal, shading,
+      game, passport, vfx, impacts, audio, soundPanel, menu, hud, minimap, showcase, panChip, areaMarkers, openingSigns, pointer, pointables,
       benchmark: {
         run: (options) => runPostBenchmark({ renderer, scene, camera }, options),
         vfx: (options) => runVfxBenchmark({ renderer, scene, camera, vfx }, options),
@@ -437,6 +557,7 @@ async function bootstrap() {
   let dashHold = false
   /** What the camera hears from the controls each frame (reused, never reallocated). */
   const cameraInput = { driving: false, panX: 0, panY: 0 }
+  booting = false
   const loop = createLoop((delta) => {
     elapsed += delta
     // The outer-ring districts load once the first frame is on screen.
@@ -450,11 +571,23 @@ async function bootstrap() {
     cameraInput.driving = inputState.throttle !== 0 || inputState.steer !== 0 || Boolean(inputState.brake)
     cameraInput.panX = inputState.panX
     cameraInput.panY = inputState.panY
+    openingSigns.update(delta)
+    // During the opening nothing reaches the car (and no shortcut fires) until control is live.
+    const openingHold = started && opening.update(delta, cameraInput.driving)
+    if (openingHold) {
+      inputState.throttle = 0
+      inputState.steer = 0
+      inputState.brake = false
+      inputState.boost = false
+      inputState.handbrake = false
+      cameraInput.driving = false
+    }
 
     // Esc peels back one layer at a time: station panel, Sound, Passport,
     // Explore, a menu sub-view, the menu; with nothing open it opens the menu.
-    if (input.consume('menu') && started) {
-      if (stationPanel.isOpen) stationPanel.hide()
+    if (!openingHold && input.consume('menu') && started) {
+      if (pointables.hasFocus) pointables.leave()
+      else if (stationPanel.isOpen) stationPanel.hide()
       else if (soundPanel.isOpen) soundPanel.hide()
       else if (passport.isOpen) passport.hide()
       else if (explore.isOpen) explore.hide()
@@ -463,23 +596,31 @@ async function bootstrap() {
     }
     // Before Start, and while the menu is open, the world holds still: no
     // physics, no game clock, presses dropped. It still draws.
-    if (!started || menu.isOpen) {
+    if (!started) {
+      drawCurtained(() => post.render(delta))
+      return
+    }
+    if (menu.isOpen) {
+      pointer.update(delta) // switched off: drops any hover and its tooltip
       post.render(delta)
       return
     }
 
-    if (input.consume('respawn')) respawnVehicle()
-    if (input.consume('horn')) {
-      vehicle.horn()
-      game.horn()
-      audio.horn()
-    }
+    // Mute works at any time; during the opening the other presses are dropped at the next update.
     if (input.consume('mute')) audio.toggleMute()
-    if (input.consume('camera')) cameraRig.toggle()
-    if (input.consume('recenter')) cameraRig.recenter()
-    // The chip announces a pan once; entering the overview from an existing pan says so itself.
-    if (input.consume('overview') && cameraRig.toggleOverview()) announcer.textContent = t('hud.overviewAnnounce')
-    if (input.consume('passport')) passport.toggle()
+    if (!openingHold) {
+      if (input.consume('respawn')) respawnVehicle()
+      if (input.consume('horn')) {
+        vehicle.horn()
+        game.horn()
+        audio.horn()
+      }
+      if (input.consume('camera')) cameraRig.toggle()
+      if (input.consume('recenter')) cameraRig.recenter()
+      // The chip announces a pan once; entering the overview from an existing pan says so itself.
+      if (input.consume('overview') && cameraRig.toggleOverview()) announcer.textContent = t('hud.overviewAnnounce')
+      if (input.consume('passport')) passport.toggle()
+    }
     // Explore's camera hold ends as soon as you drive off (driving keys only
     // reach here when focus is outside the Explore list).
     if (cameraRig.focused && (inputState.throttle !== 0 || inputState.steer !== 0)) {
@@ -516,6 +657,8 @@ async function bootstrap() {
     cameraRig.update(delta, vehicle, cameraInput)
     post.setTiltShiftScale(cameraRig.tiltShift)
     panChip.update()
+    pointer.update(delta)
+    pointables.update(delta)
     sky.update(camera)
     shadowBlob.update()
     gameWorld.props.update(delta, step.alpha)
@@ -530,6 +673,7 @@ async function bootstrap() {
     floor.update()
     physicsDebug.update()
     syncRenderSettings()
+    shading.update(delta)
     syncShaderEffects({
       time: elapsed,
       speed: Math.min(vehicle.state.speed / Math.max(vehicle.topSpeed, 1), 1),
@@ -547,8 +691,16 @@ async function bootstrap() {
   })
   if (import.meta.env.DEV) {
     window.__proto.loop = loop
+    window.__proto.opening = opening
     window.__proto.navTest = navTest
     window.__proto.audioTest = audioTest
+    window.__proto.colliderProbe = colliderProbe
+    window.__proto.RAPIER = RAPIER
+    // `npm run verify` (doc 15 F3): the badge test and the 10-game-minute soak, headless.
+    window.__proto.gameTest = () => runGameTest({ game, gameWorld, vehicle, reveal, stationPanel, content, seed: arena, showcase })
+    window.__proto.soak = async (options) => (await import('./debug/soak.js')).runSoak({
+      loop, vehicle, gameWorld, renderer, scene, stationPanel, content, menu, seed: arena, ...options,
+    })
   }
 }
 

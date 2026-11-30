@@ -140,3 +140,178 @@ F1 measured with the camera allowed to settle at each position (headless Chrome,
 position's view when frames are throttled. F3 and F4 start from F1's numbers. District "views" in F1 put the car at
 each district's centre (doc 02 coordinates) with its rotation reset; LD-C's "4 m inside the gateway" views are not
 comparable. QA §7 is left as it was (F1 is measure-only); F3's verify script should own the sweep and its wait.
+
+## 2026-11-28 — V0: reference screenshots stay outside the repo
+Doc 16 asks for side-by-side boards with the reference. A screenshot of the 2019 site is its art, and CLAUDE.md rule 1
+bars copying the reference's images into the repo, so the reference frames live in `../_reference/lookdev-V0/` next
+to the clone and the board in `lookdev/V0/README.md` cites source values instead. Our own frames are committed (JPEG).
+
+## 2026-11-28 — V0: doc 16 claims the folio-2019 source contradicts (owner to confirm before V1)
+1. V1.5 "reveal colours the world in": the source's reveal moves vertices (rise from up to 3.2 u under the floor in a
+   radial wave, fragments below the floor discarded), then fades the shadows in.
+2. V1.6 "glow at upper centre": the source's centre is UV (0, 0.25), the left edge a quarter up.
+3. §1 and doc 08 #28 "tilt-shift off on touch": `touchstart` sets the blur strength to 1, so it stays on.
+4. "Static shadows tinted warm umber": the source uses the saturated floor orange `#d04500` for shadows and the bounce.
+5. Doc 08 #24 "8 matcaps": the source has 13 shades plus 3 pure colours.
+Doc 16 itself is left as written; V1 should follow the source values unless the owner prefers the doc's.
+
+## 2026-11-29 — V1: folio-2019 source values, our palette
+Owner: "Source values, go V1". Where doc 16 and the source disagreed (the 2026-11-28 entry above), V1 follows the
+source's mechanics and numbers:
+- the reveal raises geometry out of the floor;
+- the glow sits at (0, 0.25), r 0.7, a 0.55;
+- tilt-shift stays on for touch;
+- DPR is 2 on high.
+
+Colours do **not** copy the reference's orange (CLAUDE.md rule 4: green on neutrals). The relationships are kept:
+- warm-sand floor corners;
+- a bounce colour and a shadow multiplier from the floor family;
+- floor and background as one surface.
+
+Doc 02 §2's world-space "where am I" floor gradient is retired for the reference's screen-space one (doc 16 V1.3).
+
+## 2026-11-29 — V1: no matcap aliasing yet
+Foliage and hedges multiply `accent-cool` by a per-mesh `__RRGGBB` tint, so folding matcaps into fewer textures
+recolours tinted meshes. V1 keeps the 13 files (re-tuned) and leaves material and colour consolidation to V4, which
+owns the clutter and colour count. Draw calls still fell (outer floor plane and vignette pass removed).
+
+## 2026-11-29 — V1: DPR 2 on the high tier (owner to verify on the 2020 iGPU)
++0.27 ms on this GPU at 1280 × 720 on a 2× display (source value). If a 2020 integrated-GPU laptop with a hi-DPI
+screen drops below 60 fps on high, `qualityTiers.high.pixelRatioCap` goes back to 1.5.
+
+## 2026-11-29 — V2: the draw-call lever was materials and culling, not an export merge
+Doc 16 V2.5 asks to "merge statics per material per district during export". The runtime already does that
+(`world.js mergeStatics`), so an export merge saves nothing. Attribution in the worst view (pace, 207) found two levers:
+- each `mc_ivory__RRGGBB` tint was its own material, and so its own draw;
+- every `dyn_` prop batch in the arena was drawn in every view (`frustumCulled = false`).
+
+V2 changes both:
+- tints become vertex colours at export;
+- prop batches refresh their bounding sphere when a member moves, and cull.
+
+The owner approved this in the V2 plan. The result is pace 207 → 138, every view under 150.
+
+## 2026-11-29 — V2: budgets raised in two places
+- Kit tree 250 → **320** tris: blob canopies; trees are instanced, one batch per type per district.
+- HQ landmarks 6k → **9k**: the hero, with 28-sided tower rounds and 3-segment bevels.
+
+Doc 16 V2.4 allows props up to 5k and a hero up to 50k; every other doc 04 budget is unchanged. Triangles in view stay
+under 125k.
+
+## 2026-11-29 — V2: one tree silhouette per district
+Territories use tree-a (round crown), pillars tree-b (stacked), the RFP Gate tree-c (lollipop); the base ring keeps the
+mix. Doc 10's hero-silhouette idea, and one instanced batch per district instead of three or four. The layout's
+random stream is unchanged, so tree positions did not move.
+
+## 2026-11-29 — V3: the penetration gate is "held", not "touched"
+A hard hit puts the car up to 0.5 m into what it hits for up to 14 steps, on exact boxes too; Rapier's natural
+frequency (60) and iterations (8) did not shorten it, and driving feel is frozen. So `probe:colliders` fails a depth
+over 5 cm held more than 15 steps, or more than 12 while the car is under 0.5 m/s. Peaks are reported.
+
+## 2026-11-29 — V3: hotspot reach is the drawn fence
+Owner's choice ("reach shrinks to the fence"). Implemented as "the car's footprint touches the fence square",
+because several fences surround solid exhibits (signposts, frames, the newsstand) where the car's centre can't go.
+
+## 2026-11-29 — V3: layout changes made for stuck spots
+HQ portal sunk 0.7 m (the car drives through the ring); HQ "0" opening 4 segments on two round feet; an invisible ramp
+in the Catalyst bridge gap (a slow car could not leave the 4 m slot); tree crowns lifted to 2.1 m with instances never
+scaled shorter (a crown collider pinned the car; no collider let it clip); fingerposts on a foot plate. Each is on
+the V3 board's hand-check list.
+
+## 2026-11-29 — V3: prop colliders follow the visual
+Full height, 1 cm side inset (the old "10 % inside" sank big props and left stack gaps); cylinder props are prism
+hulls 3 cm in, because round full-height cylinders stacked on each other never settled. Masses unchanged.
+
+## 2026-11-29 — V3: one +1 draw call left open
+The R&R view draws Audit's tree batch (122 m away) since the crowns were lifted. Fixing it needs the reference's far
+plane (~128 m) or distance culling: an owner decision, not a collider change.
+
+## 2026-11-29 — V4: layout rules apply in the district frame
+Districts are turned by multiples of 30°, so a world-space 0.5 m grid is impossible; statics snap to 0.5 m in their
+own frame (the generators record it with `layout_context()`). Props are exempt from the grid (physics moves them).
+
+## 2026-11-29 — V4: palette = colour families
+Owner's choice: a district's seed colour and its `lighten()` steps count as one family; the four are that family,
+white, grey and one accent. Studio's swatches and pencil are exempt (`palette = "exempt"`); the brand green is not
+counted.
+
+## 2026-11-29 — V4: pods re-spaced, areas 3.2 m
+Owner's choice. Pillars 0.7R at ±30°/±60°, territories 0.6R at ±30°/±75°, the far-side pod away from the playground;
+areas 3.2 m square, 3 m in from the pod. Station areas no longer overlap.
+
+## 2026-11-29 — V4: camera far plane 240 m, not the reference's 128 m
+The owner asked for ~130 m. At max zoom-out and in the overview it visibly cut districts off along the top of the
+frame (3 % of pixels vs 0.3 % noise); 240 m (the fog's end) matched 1000 m within noise, so 240 m it is. The V3 R&R +1
+draw call (Audit's trees at 122 m) therefore stays.
+
+## 2026-11-29 — V4: no object merges
+The runtime already merges statics per material (`mergeStatics`), and the multi-part pieces use different materials,
+so object-level merges would not change a draw call. Conservative declutter removed only the RFP "printed lines".
+
+## 2026-11-29 — V5: Inter from Blender's bundle, as a placeholder
+Owner's choice. Inter Variable 4.001 (SIL OFL 1.1) copied from Blender 5.2's datafiles (no download), subset to 52 KB
+for the web and cut to a static ExtraBold for Blender (`tools/make-fonts.py`). Replace when Brand supplies a face.
+
+## 2026-11-29 — V5: small text lives in the HTML panels
+Owner's choice. In the world a sign keeps one short title at ≥ 18 px; names, roles, captions, dates and row labels are
+in the station panels, toasts and HUD hint (mirror map in lookdev/V5).
+
+## 2026-11-29 — V5: signs as geometry, not a shared atlas
+Floor titles, gate names, the HQ title and floor arrows are Blender text merged into existing district batches (0 new
+draws); a shared atlas would have cost a draw per district. The newsstand's title sign was dropped (Tax view +1).
+Gate names are decorative for the readability rule (edge-on in some districts); the floor title is the readable sign.
+
+## 2026-11-29 — V5: letter triangle budget 400 → 1,600
+Extruded Inter glyphs with soft bevels replace the 3 × 5 box letters; worst view stays at 141.6k triangles.
+
+## 2026-11-29 — V6: storyboard choices
+Owner's choices: "Loading…" on the floor at the gate (the black card with the filling "10" is gone); "returning" =
+a `localStorage` flag (`pursuit-arena/opening-seen`), so the full opening plays once per browser and reloads get the
+1.5 s version; a one-off `npx lighthouse` run for the a11y score (not a project dependency).
+
+## 2026-11-30 — V6: cart released at 1.3 s
+The storyboard's "drops at 2.5 s, lands 0.45 s later" was wrong: a 12 u drop under the arcade gravity takes ~1.7 s.
+Released at 1.3 s it enters frame ~2.5 s and lands as control goes live at 3.0 s. `respawnDrop` unchanged.
+
+## 2026-11-30 — V7: hover and click
+Owner's choices: a click on a Toolkit signpost arm opens that link's card (the arms are quick links, not
+districts); the V5 floor arrows at the Deadline Loop are the "fly there" targets (pan + Back to car). A click opens
+anything on screen within 90 m of the camera (`settings.pointer.maxDistance`) and counts as visited, as Explore
+already did; passport stamps still need driving through the gateways. Targets are analytic boxes registered by the
+system that owns the object, never a mesh raycast; hover is one shared shading uniform (no pass, no draw); the
+optional click-to-nudge for light props is off by default. Unnamed buddies are called "the {district} buddy"
+(`pointer.buddyName`): no names invented.
+
+## 2026-11-30 — V8: QA scope
+V8 measured `afc4f45` and changed no app code; only the dev-only badge test was fixed. Findings that need design
+judgement (Toolkit reset-pad label overlap, Toolkit floor title occluded, mobile Lighthouse perf 35) are open items in
+QA-checklist.md, not V8 fixes. Reference three-ups live outside the repo (`../_reference/lookdev-V8/`); Lighthouse was
+a one-off fetch outside the repo (owner OK).
+
+## 2026-11-30 — Mobile start screen: copy in the HTML, app after first paint
+The V8 open item (Lighthouse mobile 35). Interface copy is written into `index.html` by a Vite plugin from
+`content/ui.json` (no copy in the HTML source, an unknown key fails the build); the page's script is a 3 kB
+`src/boot.js` that imports `main.js` and Rapier (its own chunk) only after the browser reports first contentful
+paint, because Lighthouse's simulation counts any script requested before FCP, module scripts included, as holding
+it back. Shaders are linked with `compileAsync` before Start (`post.warmUp()`). lil-gui was left in the main chunk
+(about 30 kB; the debug tests drive it straight after load). Result: 97 mobile, a11y 100.
+
+## 2026-11-30 — F2: one docs index, no renumbering
+Owner's choices for doc 15 F2:
+- The repo keeps `11-reference-features-prompt.md` (the claude.ai project numbers it 12), because code comments and the
+  CHANGELOG cite "doc 11". `docs/pursuit-arena/README.md` maps the numbers.
+- Doc 13 (quality hardening Q0–Q7) stays in the claude.ai project only, recorded as superseded by doc 15 F1–F4.
+- F2 is committed on `arena/phase-11`, after it was fast-forwarded to the mobile start-screen fix (`897258b`).
+- `GEMINI.md` is a byte-for-byte copy of `CLAUDE.md` (both open with `@AGENTS.md`); `npm run docs:check` enforces it
+  and keeps AGENTS.md under 150 lines.
+- Doc 15's three decisions (budgets, GitHub, audience) were already recorded on 2026-11-28 (above).
+
+## 2026-11-30 — F3: one gate, one thresholds file
+- `npm run verify` (`tools/verify.mjs`) is the gate. Every threshold is in `verify.config.json` (CLAUDE.md rule 5 and
+  doc 15's aims, each with its reason). A failing budget is recorded there under `debt` (prints DEBT), never
+  loosened. The JS aim (≤ 300 KB gzip at first paint, excluding three and Rapier) is a warning until F4.
+- Owner's choices: the pre-push hook runs the quick gate (`.githooks/pre-push`, `core.hooksPath` set for this repo
+  only; `git push --no-verify` to bypass). The 10-minute soak is 10 game-minutes stepped as fast as possible
+  (36,000 frames, drawn). No CI file until a platform is named.
+- The collider probe gets one retry inside verify: a pass on the second run is a WARN naming the first failure,
+  because the probe starts from props settled in real time and one borderline wedge is intermittent (open item).

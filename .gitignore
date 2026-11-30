@@ -27,3 +27,6 @@ docs/content-backup/02-people-directory.md
 docs/content-backup/data/people.csv
 docs/content-backup/data/people.json
 _to_delete/
+
+# `npm run verify` (tools/verify.mjs) writes its last report here.
+.verify/

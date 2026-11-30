@@ -1,0 +1,10 @@
+verify (full) — thresholds: .\verify.config.json
+
+  FAIL  docs:check  docs:check FAILED: 1 problem(s) in 53 markdown files.  (limit exit 0)
+
+| STATUS | step       | measured                                              | limit  |   time |
+|--------|------------|-------------------------------------------------------|--------|--------|
+| FAIL   | docs:check | docs:check FAILED: 1 problem(s) in 53 markdown files. | exit 0 |    0 s |
+
+verify full: FAIL (1: docs) — report: .verify/report.json
+exit 1

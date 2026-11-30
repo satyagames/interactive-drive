@@ -24,7 +24,7 @@ depth, and reads these prefixes (docs/pursuit-arena/04 §2):
 | Prefix | Blender object type | Role |
 |---|---|---|
 | `collision_` | Mesh (primitive) | Not rendered. Its geometry's bounding box + world transform become a fixed Rapier collider (`src/world/colliders.js`). Under a `dyn_` root it becomes part of that prop's compound instead. |
-| `collision_*_cyl` / `collision_*_sph` | Mesh | Same, built as a cylinder (upright in its own frame) / sphere. The suffix alone decides the shape. |
+| `collision_*_cyl` / `collision_*_sph` / `collision_*_hull` / `collision_*_hulls` | Mesh | Same, built as a cylinder (upright in its own frame, any object rotation) / sphere / convex hull of the proxy's vertices / one convex hull per loose part (dynamic props). The suffix alone decides the shape. |
 | `dyn_<type>_<n>` | Empty | A **dynamic prop**: one Rapier body at the empty (its centre of mass), compound of its `collision_` children, drawn from its **one** visual mesh child (instanced per look, per district). Custom properties (exported as glTF extras): `type`, `mass`, `friction`, `restitution`, `sfx` (`paper`/`wood`/`metal`/`plastic`/`brick`/`rubber`). Starts asleep. |
 | `inst_<type>_<n>` | Empty | Place an instance of kit piece `kit_<type>` here (trees, lamps). Custom property `type`. Kit pieces may carry `collision_` children (trunks, poles); every instance gets them. |
 | `area_<contentId>` | Empty (`Cube`) | An **Enter area**: driving in opens content `<contentId>` from `arena.seed.json`. Half extents from scale, with the Y/Z swap below. Exactly one per content id (`art:validate` checks). |
@@ -49,12 +49,68 @@ Optional `dyn_` behaviour properties (src/world/dynamicProps.js):
 material isn't named that way (the car) fall back to the object-name prefix
 rules in `rendering.matcapRules`.
 
+Since V2 the arena's tints travel as **vertex colours**:
+- `export_arena.py` moves the `__<RRGGBB>` tint into COLOR_0 (linear, the `Col` attribute) and exports the material as `mc_<matcap>`;
+- `MeshBuilder.paint(hex)` colours parts inside one mesh (tree trunks), and the export multiplies the tint into that;
+- the runtime then needs one material per matcap per district, so tints don't cost draw calls.
+
+Keep every rendered mesh in a generated file on an `mc_` material.
+
 A `collision_` proxy is a **separate object** from its visual mesh, not the
 same mesh reused -- e.g. `pod_audit_managers` (visual) and
 `collision_pod_audit_managers` (proxy) are two objects at the same transform.
 Keeping them separate is what lets the proxy stay a cheap primitive even when
-the visual gets detailed later. Keep dynamic-prop colliders about 10% inside
-the visual (doc 04 §3) so props look like they touch the ground.
+the visual gets detailed later.
+
+**Fit (doc 16 V3):** every static visual that reaches the car's height band
+(0.15-2.05 m) lies within 5 cm of a proxy, and no proxy stands more than 5 cm
+clear of a visual (an invisible wall). `validate.py` checks both directions
+(`blender/scripts/fit_check.py`) after `polish.py`, so bevels count. Prop
+colliders follow the visual with a 1 cm inset per side and the **full
+height**, so a prop rests on its own base (the old "10 % inside" rule sank big
+props 5 % of their height into the floor and left stacks with gaps). A visual
+that must not collide carries a custom property `nocollide = "<reason>"`;
+the hedge berm (its wall stands behind it), flat floor paint and the
+collectibles are exempt by name. A proxy with no visual on purpose (an
+invisible ramp at a stuck spot, such as the Catalyst bridge gap) has
+`_invisible_` in its name, which the oversize check skips. Rings use `collider_ring()` (tangent boxes
+within 3 cm of the band), odd shapes `collider_hull()` (ramp wedges, the
+hexagonal pencil, tree crowns).
+
+## Layout rules (doc 16 V4)
+
+`art:validate` enforces these on every district file (`blender/scripts/layout_check.py`). The generators write the
+district frame and colour family into the scene (`layout_context()` in `_common.py`), so the rules are checked in the
+district's own frame. Districts are turned by multiples of 30°, so a world grid would be impossible.
+
+| Rule | Value | Notes |
+|---|---|---|
+| Grid | statics, areas, triggers and kit instances on **0.5 m** in the district frame | the object's origin, else its box centre; props are exempt (they settle where physics puts them) |
+| Yaw | world yaw on **15°** steps; no tilt | props too |
+| Ground contact | underside within **±1 cm** of the floor or of the top of a static under it | flat floor paint (< 12 cm tall, under 0.2 m) is exempt |
+| Overlap | two statics of different assemblies interpenetrate by **≤ 5 cm** | |
+| Spacing | station areas overlap nothing; the gateway opening is clear for **2 m** each side; exhibit clusters keep **1.5 m** apart | |
+| Rows | props of one kind in a row: largest gap / smallest **≤ 1.15** | |
+| Palette | **≤ 4** colour families per district: its own (seed colour and `lighten()` steps), white, grey, one accent | `ACCENT` in `gen_district.py`; brand green is not counted |
+
+Assemblies are found by name: a district's `landmark_*` parts, the gateway (posts + lintel), each pod with its roof,
+each Decade arch, HQ's tower / "1" / "0" / portal. Use the custom property `group` to join others.
+
+Exemptions are custom properties naming what is exempt and why (`tag()` in `_common.py`):
+
+| `layout =` | Meaning | Used on |
+|---|---|---|
+| `organic` | no grid, no yaw | trees |
+| `radial` | no grid (placed on a ring or fan); yaw still on 15° | pods and their areas, base lamps, Outer Loop ramps |
+| `camera` | faces the camera azimuth (38°) | the HQ "1" and "0", its feet and trigger |
+| `sunk` | below the floor on purpose | Innovation dome, HQ portal, hedge berm |
+| `span` | carried by supports beside it | Toolkit lid, clock faces, L&D book pages, Innovation rings, HQ "0", portal |
+| `mounted` | fixed to another object's face: no grid or contact test | gateway name plates, the HQ title (V5) |
+| `ring` | its box is meaningless | the hedge berm round the arena |
+| `figure` | props laid out as a shape, no row test | Decade cones ("10"), the Red Tape Wall bond |
+
+`palette = "exempt"` keeps an object's colours out of the count where colour is the subject (Studio's swatches and
+pencil). Several tags combine with commas (`"camera,span"`).
 
 ## Units, scale, and pivots
 
@@ -151,9 +207,8 @@ structure itself) and a matching station in the seed -- order doesn't matter
 on either side, and a trigger with no matching content id is simply ignored
 (logged on enter, no panel). The Phase 4 `area_<id>` empties use the same ids.
 
-The prototype world's `trigger_exhibit_a` ... `_d` still resolve, to the four
-entries in [`content/projects.json`](../content/projects.json), until the
-Phase 4 arena replaces that world.
+(The prototype world's `trigger_exhibit_a` ... `_d` and their
+`content/projects.json` went with that world in Phase 4.)
 
 Renaming a `trigger_` empty means a re-export (see **Export settings**
 below); editing the content JSON does not.
@@ -166,9 +221,18 @@ below); editing the content JSON does not.
   `max(bbox.x, bbox.z) / 2` and its half-height as `bbox.y / 2` in the
   *loaded* (three.js/game) space, so an upright Blender cylinder (its own
   local Z axis vertical) comes out upright with no extra rotation needed.
-- There's no other shape yet. A capsule or convex-hull proxy would need a new
-  suffix convention and a matching branch in `addColliderFromNode()` in
-  `src/world/world.js`.
+- Sphere: `collision_<name>_sph`, radius `max(bbox) / 2`.
+- Convex hull: `collision_<name>_hull`, the hull of the proxy mesh's own
+  vertices (`RAPIER.ColliderDesc.convexHull`). Keep it convex and use it only
+  where a box, cylinder or sphere can't follow the visual within 5 cm.
+- Compound hulls: `collision_<name>_hulls`, one convex hull per loose part of
+  the mesh (`colliderDescsFromProxy`; `dyn(..., [('hulls', [build, ...])])`).
+  Used for the V5 letters: a glyph's convex pieces in one node instead of ~20,
+  which keeps the GLB small. Only dynamic props read it today; `fit_check.py`
+  treats each loose part as its own hull.
+- Rotation: any proxy may be rotated (`collider_box`/`collider_cylinder` take
+  `yaw`, `pitch` and `roll`); the runtime reads the object's full transform
+  (`src/world/colliders.js colliderDescFromProxy`).
 
 ## Rebuilding the arena
 
@@ -198,12 +262,13 @@ environment or `.env.local`, else the default install path):
      triangles). The runtime merges LOD0 and LOD1 landmarks into two sets and
      shows one by camera distance (`settings.lod.distance`, set by the
      quality tier).
-   - **Bevel**: every static visual (2 segments, 5–6 cm), dynamic-prop visual
-     and kit piece (1 segment, 3 cm) gets a rounded, smooth-shaded edge,
-     written into the mesh with bmesh. Props of one look share a mesh, and
-     that sharing is what the runtime batches them by, so the bevel goes on
-     the shared mesh, once. Floors, roads, plazas, decals and kit trees are
-     left alone.
+   - **Bevel by size** (V2, `polish_lib.bevel_by_size`):
+     - Each loose part of every static visual, dynamic-prop visual and kit piece gets its own width: 3 % of its smallest side, 2–12 cm, at most 0.3 × that side.
+     - Segments: 3 on landmark parts ≥ 2 m, 2 on other statics, `anim_` and gold letters, 2 on props ≥ 0.8 m, else 1. Profile 0.6.
+     - Shading: smooth-by-angle 30°, then face-area weighted normals.
+     - Everything is written into the mesh, not a modifier. Props of one look share a mesh, and that sharing is what the runtime batches them by, so the bevel goes on the shared mesh, once.
+     - Floors, roads, plazas and decals are left alone. Kit canopies are only smooth-shaded.
+     - Round primitives get at least one side per 0.6 m of circumference (8–28; `_common.round_segments`, `facets=True` keeps a deliberate hexagon), and `MeshBuilder.ring` sweeps one seamless band.
    - **AO**: the district's static visuals share one atlas on the `bake` UV
      layer (TEXCOORD_1), 1024² (HQ 2048²), baked against each other and a
      temporary ground plane. Downward faces and LOD1 twins sample the
@@ -400,6 +465,8 @@ Every mesh here except the `collision_` proxies carries an applied bevel (see
 **Rebuilding the art**). The proxies are deliberately left sharp: they are
 never rendered, and a bevel does not change a convex mesh's bounding box, so
 nothing in this pass can move a collider, a trigger volume or a spawn point.
+The fit check runs on the bevelled visuals and allows for the few cm a
+bevelled corner sits inside its sharp proxy.
 
 The shapes themselves are still placeholder-quality. The flat material colours
 are also still there for authoring readability, but the game ignores them

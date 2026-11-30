@@ -11,7 +11,7 @@ export const vehiclePresets = {
 /**
  * Builds the car for the active preset. Shared API: `object3D`, `body`,
  * `state`, `update(dt, input)` (fixed step), `sync()` (per frame),
- * `respawn(point?)`, `horn()`, and `position` / `quaternion` / `velocity` /
+ * `respawn(point?, { drop? })`, `setHeadlights(on)`, `horn()`, and `position` / `quaternion` / `velocity` /
  * `topSpeed`. `shadow` is optional (sizes the blob for that car).
  */
 export function createVehicle(options) {

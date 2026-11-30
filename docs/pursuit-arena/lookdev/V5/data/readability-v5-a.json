@@ -1,0 +1,2660 @@
+{
+ "camera": {
+  "off": [
+   17.95,
+   17.81,
+   22.933
+  ],
+  "fov": 40,
+  "near": 1,
+  "far": 240
+ },
+ "total": 66,
+ "read": 47,
+ "fails": [
+  {
+   "mesh": "hq:wins:labels",
+   "role": "title",
+   "text": "FY25",
+   "why": "14.5 px < 18"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": " ",
+   "why": "13.9 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "$",
+   "why": "13.6 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "3",
+   "why": "13.6 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "1",
+   "why": "13.6 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "0",
+   "why": "13.6 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "M",
+   "why": "13.6 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": " ",
+   "why": "13 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": " ",
+   "why": "13 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "2",
+   "why": "13.1 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "7",
+   "why": "13.1 px < 14"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "role": "secondary",
+   "text": "5",
+   "why": "13.1 px < 14"
+  },
+  {
+   "mesh": "tax:people:tiles",
+   "role": "title",
+   "text": "Pending",
+   "why": "16.9 px < 18, faces 68 deg off"
+  },
+  {
+   "mesh": "tax:people:tiles",
+   "role": "title",
+   "text": "Tax",
+   "why": "17 px < 18, faces 68 deg off"
+  },
+  {
+   "mesh": "audit:people:tiles",
+   "role": "title",
+   "text": "Pending",
+   "why": "17.8 px < 18"
+  },
+  {
+   "mesh": "audit:people:tiles",
+   "role": "title",
+   "text": "Audit",
+   "why": "17.8 px < 18"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "role": "title",
+   "text": "Consulting",
+   "why": "17.2 px < 18, faces 52 deg off"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "role": "title",
+   "text": "Services",
+   "why": "16.7 px < 18, faces 52 deg off"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "role": "title",
+   "text": "Pending",
+   "why": "17.2 px < 18, faces 52 deg off"
+  },
+  {
+   "mesh": "pace:people:tiles",
+   "role": "title",
+   "text": "PACE",
+   "why": "16.7 px < 18"
+  },
+  {
+   "mesh": "pace:people:tiles",
+   "role": "title",
+   "text": "Pending",
+   "why": "16.7 px < 18"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "role": "title",
+   "text": "Pursuit",
+   "why": "17 px < 18, faces 68 deg off"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "role": "title",
+   "text": "Studio",
+   "why": "16.4 px < 18, faces 68 deg off"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "role": "title",
+   "text": "Pending",
+   "why": "16.9 px < 18, faces 68 deg off"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "role": "title",
+   "text": "Pending",
+   "why": "16.9 px < 18, faces 52 deg off"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "role": "title",
+   "text": "Israel",
+   "why": "17 px < 18, faces 52 deg off"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "role": "title",
+   "text": "Catalyst Team",
+   "why": "16.4 px < 18, faces 52 deg off"
+  },
+  {
+   "mesh": "rnr:labels",
+   "role": "title",
+   "text": "Thank It Forward",
+   "why": "16 px < 18"
+  },
+  {
+   "mesh": "rnr:labels",
+   "role": "title",
+   "text": "BrightStar Awards",
+   "why": "16.3 px < 18"
+  },
+  {
+   "mesh": "innovation:newsstand:covers",
+   "role": "title",
+   "text": "The Intelligence",
+   "why": "17.2 px < 18"
+  },
+  {
+   "mesh": "innovation:newsstand:covers",
+   "role": "title",
+   "text": "Update",
+   "why": "16.6 px < 18"
+  },
+  {
+   "mesh": "lnd:garden:plates",
+   "role": "title",
+   "text": "870",
+   "why": "16 px < 18"
+  },
+  {
+   "mesh": "lnd:garden:plates",
+   "role": "title",
+   "text": "26",
+   "why": "16 px < 18"
+  },
+  {
+   "mesh": "lnd:garden:plates",
+   "role": "title",
+   "text": "30",
+   "why": "16 px < 18"
+  },
+  {
+   "mesh": "culture:memory-lane:pictures",
+   "role": "title",
+   "text": "Memory Lane",
+   "why": "17.1 px < 18"
+  }
+ ],
+ "bySet": {
+  "hq:wins:labels": {
+   "n": 2,
+   "min": 14.5,
+   "max": 19.2,
+   "fails": 1
+  },
+  "hq:wins:flaps": {
+   "n": 15,
+   "min": 13,
+   "max": 14.1,
+   "fails": 11
+  },
+  "people:tiles": {
+   "n": 15,
+   "min": 16.4,
+   "max": 17.8,
+   "fails": 15
+  },
+  "rnr:labels": {
+   "n": 2,
+   "min": 16,
+   "max": 16.3,
+   "fails": 2
+  },
+  "innovation:newsstand:covers": {
+   "n": 2,
+   "min": 16.6,
+   "max": 17.2,
+   "fails": 2
+  },
+  "toolkit:signposts:arms": {
+   "n": 4,
+   "min": 18,
+   "max": 18.7,
+   "fails": 0
+  },
+  "lnd:garden:plates": {
+   "n": 3,
+   "min": 16,
+   "max": 16,
+   "fails": 3
+  },
+  "culture:memory-lane:pictures": {
+   "n": 1,
+   "min": 17.1,
+   "max": 17.1,
+   "fails": 1
+  },
+  "area-labels": {
+   "n": 3,
+   "min": 16.2,
+   "max": 16.2,
+   "fails": 0
+  }
+ },
+ "rows": [
+  {
+   "mesh": "hq:wins:labels",
+   "i": 0,
+   "text": "Pursuit Wins",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -12.8,
+    6.22,
+    12.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    870,
+    148
+   ],
+   "quadM": [
+    6.8,
+    1.16
+   ],
+   "capScreenPx": 19.2,
+   "capWorld": 0.636,
+   "camDist": 31.3,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 7.88,
+   "transparentBg": false,
+   "fg": "134,188,37",
+   "bg": "21,23,28",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "hq:wins:labels",
+   "i": 0,
+   "text": "FY25",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -10.4,
+    6.14,
+    11.7
+   ],
+   "fontPx": 88,
+   "cellPx": [
+    870,
+    148
+   ],
+   "quadM": [
+    6.8,
+    1.16
+   ],
+   "capScreenPx": 14.5,
+   "capWorld": 0.483,
+   "camDist": 31.4,
+   "capCanvasPx": 61.6,
+   "capAsc": 64,
+   "contrast": 17.93,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "21,23,28",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 0,
+   "text": " ",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -13.6,
+    4.77,
+    13.2
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.9,
+   "capWorld": 0.485,
+   "camDist": 31.9,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 1,
+   "text": "$",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -13,
+    5.02,
+    12.9
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 14.1,
+   "capWorld": 0.485,
+   "camDist": 31.8,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 2,
+   "text": "3",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -12.4,
+    5.02,
+    12.7
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 14.1,
+   "capWorld": 0.485,
+   "camDist": 31.8,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 3,
+   "text": "5",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -11.8,
+    5.02,
+    12.4
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 14.1,
+   "capWorld": 0.485,
+   "camDist": 31.8,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 4,
+   "text": "M",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -11.2,
+    5.02,
+    12.1
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 14.1,
+   "capWorld": 0.485,
+   "camDist": 31.8,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 5,
+   "text": "$",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -13.6,
+    3.98,
+    13.2
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.6,
+   "capWorld": 0.485,
+   "camDist": 32.2,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 6,
+   "text": "3",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -13,
+    3.97,
+    12.9
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.6,
+   "capWorld": 0.485,
+   "camDist": 32.2,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 7,
+   "text": "1",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -12.4,
+    3.98,
+    12.7
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.6,
+   "capWorld": 0.485,
+   "camDist": 32.2,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 8,
+   "text": "0",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -11.8,
+    3.98,
+    12.4
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.6,
+   "capWorld": 0.485,
+   "camDist": 32.2,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 9,
+   "text": "M",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -11.2,
+    3.98,
+    12.1
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.6,
+   "capWorld": 0.485,
+   "camDist": 32.2,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 10,
+   "text": " ",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -13.6,
+    2.68,
+    13.2
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13,
+   "capWorld": 0.485,
+   "camDist": 32.8,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 11,
+   "text": " ",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -13,
+    2.68,
+    12.9
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13,
+   "capWorld": 0.485,
+   "camDist": 32.8,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 12,
+   "text": "2",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -12.4,
+    2.93,
+    12.7
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.1,
+   "capWorld": 0.485,
+   "camDist": 32.7,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 13,
+   "text": "7",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -11.8,
+    2.93,
+    12.4
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.1,
+   "capWorld": 0.485,
+   "camDist": 32.7,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "hq:wins:flaps",
+   "i": 14,
+   "text": "5",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -11.2,
+    2.93,
+    12.1
+   ],
+   "fontPx": 89,
+   "cellPx": [
+    79,
+    119
+   ],
+   "quadM": [
+    0.62,
+    0.93
+   ],
+   "capScreenPx": 13.1,
+   "capWorld": 0.485,
+   "camDist": 32.7,
+   "capCanvasPx": 62.3,
+   "capAsc": 38.25,
+   "contrast": 15.14,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "35,38,45",
+   "facingErrDeg": 13,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "tax:people:tiles",
+   "i": 0,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    30.9,
+    2.44,
+    -37.3
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.9,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 68,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "tax:people:tiles",
+   "i": 9,
+   "text": "Tax",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    31.1,
+    2.53,
+    -37.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    269,
+    167
+   ],
+   "quadM": [
+    2.1,
+    1.3
+   ],
+   "capScreenPx": 17,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 112,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "tax:people:tiles",
+   "i": 18,
+   "text": "Tax",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    16.9,
+    2.53,
+    -45.4
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    269,
+    167
+   ],
+   "quadM": [
+    2.1,
+    1.3
+   ],
+   "capScreenPx": 17,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 68,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "tax:people:tiles",
+   "i": 31,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    17.1,
+    2.44,
+    -45.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.9,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 112,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "audit:people:tiles",
+   "i": 0,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -16.9,
+    3.94,
+    -45.4
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 17.8,
+   "capWorld": 0.634,
+   "camDist": 32.3,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 8.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "audit:people:tiles",
+   "i": 24,
+   "text": "Audit",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -17.1,
+    4.03,
+    -45.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    380,
+    167
+   ],
+   "quadM": [
+    2.97,
+    1.3
+   ],
+   "capScreenPx": 17.8,
+   "capWorld": 0.634,
+   "camDist": 32.2,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 171.9,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "audit:people:tiles",
+   "i": 48,
+   "text": "Audit",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -30.9,
+    4.03,
+    -37.3
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    380,
+    167
+   ],
+   "quadM": [
+    2.97,
+    1.3
+   ],
+   "capScreenPx": 17.8,
+   "capWorld": 0.634,
+   "camDist": 32.2,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 8.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "audit:people:tiles",
+   "i": 73,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -31.1,
+    3.94,
+    -37.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 17.8,
+   "capWorld": 0.634,
+   "camDist": 32.3,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 171.9,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "i": 0,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    47.7,
+    2.97,
+    8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 17.2,
+   "capWorld": 0.634,
+   "camDist": 32.7,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 128.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "i": 2,
+   "text": "Consulting",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    48.3,
+    2.97,
+    8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    679,
+    298
+   ],
+   "quadM": [
+    5.3,
+    2.33
+   ],
+   "capScreenPx": 17.2,
+   "capWorld": 0.634,
+   "camDist": 32.7,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 52,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "i": 2,
+   "text": "Services",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    48.3,
+    2.03,
+    8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    679,
+    298
+   ],
+   "quadM": [
+    5.3,
+    2.33
+   ],
+   "capScreenPx": 16.7,
+   "capWorld": 0.634,
+   "camDist": 33.1,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 52,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "i": 4,
+   "text": "Consulting",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    47.7,
+    2.97,
+    -8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    679,
+    298
+   ],
+   "quadM": [
+    5.3,
+    2.33
+   ],
+   "capScreenPx": 17.2,
+   "capWorld": 0.634,
+   "camDist": 32.7,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 128.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "i": 4,
+   "text": "Services",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    47.7,
+    2.03,
+    -8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    679,
+    298
+   ],
+   "quadM": [
+    5.3,
+    2.33
+   ],
+   "capScreenPx": 16.7,
+   "capWorld": 0.634,
+   "camDist": 33.1,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 128.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "consulting:people:tiles",
+   "i": 13,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    48.3,
+    2.97,
+    -8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 17.2,
+   "capWorld": 0.634,
+   "camDist": 32.7,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 52,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "pace:people:tiles",
+   "i": 0,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    16.9,
+    1.94,
+    45.4
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.7,
+   "capWorld": 0.634,
+   "camDist": 33.2,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 171.9,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "pace:people:tiles",
+   "i": 9,
+   "text": "PACE",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    17.1,
+    2.03,
+    45.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    378,
+    167
+   ],
+   "quadM": [
+    2.95,
+    1.3
+   ],
+   "capScreenPx": 16.7,
+   "capWorld": 0.634,
+   "camDist": 33.1,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 8.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "pace:people:tiles",
+   "i": 18,
+   "text": "PACE",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    30.9,
+    2.03,
+    37.3
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    378,
+    167
+   ],
+   "quadM": [
+    2.95,
+    1.3
+   ],
+   "capScreenPx": 16.7,
+   "capWorld": 0.634,
+   "camDist": 33.1,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 171.9,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "pace:people:tiles",
+   "i": 27,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    31.1,
+    1.94,
+    37.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.7,
+   "capWorld": 0.634,
+   "camDist": 33.2,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 8.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "i": 0,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -30.9,
+    2.47,
+    37.3
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.9,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 112,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "i": 4,
+   "text": "Pursuit",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -31.1,
+    2.56,
+    37.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    476,
+    298
+   ],
+   "quadM": [
+    3.72,
+    2.33
+   ],
+   "capScreenPx": 17,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 68,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "i": 4,
+   "text": "Studio",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -31.1,
+    1.53,
+    37.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    476,
+    298
+   ],
+   "quadM": [
+    3.72,
+    2.33
+   ],
+   "capScreenPx": 16.4,
+   "capWorld": 0.634,
+   "camDist": 33.4,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 68,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "i": 8,
+   "text": "Pursuit",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -16.9,
+    2.56,
+    45.4
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    476,
+    298
+   ],
+   "quadM": [
+    3.72,
+    2.33
+   ],
+   "capScreenPx": 17,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 112,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "i": 8,
+   "text": "Studio",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -16.9,
+    1.53,
+    45.4
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    476,
+    298
+   ],
+   "quadM": [
+    3.72,
+    2.33
+   ],
+   "capScreenPx": 16.4,
+   "capWorld": 0.634,
+   "camDist": 33.4,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 112,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "studio:people:tiles",
+   "i": 13,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -17.1,
+    2.47,
+    45.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.9,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 68,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "i": 0,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -47.7,
+    2.47,
+    -8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.9,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 52,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "i": 1,
+   "text": "Israel",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -48.3,
+    2.55,
+    -8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    875,
+    298
+   ],
+   "quadM": [
+    5.6,
+    2.33
+   ],
+   "capScreenPx": 17,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 128.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "i": 1,
+   "text": "Catalyst Team",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -48.3,
+    1.45,
+    -8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    875,
+    298
+   ],
+   "quadM": [
+    5.6,
+    2.33
+   ],
+   "capScreenPx": 16.4,
+   "capWorld": 0.634,
+   "camDist": 33.4,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 128.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "i": 2,
+   "text": "Israel",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -47.7,
+    2.55,
+    8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    875,
+    298
+   ],
+   "quadM": [
+    5.6,
+    2.33
+   ],
+   "capScreenPx": 17,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 52,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "i": 2,
+   "text": "Catalyst Team",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -47.7,
+    1.45,
+    8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    875,
+    298
+   ],
+   "quadM": [
+    5.6,
+    2.33
+   ],
+   "capScreenPx": 16.4,
+   "capWorld": 0.634,
+   "camDist": 33.4,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 52,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "catalyst:people:tiles",
+   "i": 6,
+   "text": "Pending",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -48.3,
+    2.47,
+    8.1
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    526,
+    167
+   ],
+   "quadM": [
+    4.11,
+    1.3
+   ],
+   "capScreenPx": 16.9,
+   "capWorld": 0.634,
+   "camDist": 32.9,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 6.87,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "237,139,0",
+   "facingErrDeg": 128.1,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "rnr:labels",
+   "i": 0,
+   "text": "Thank It Forward",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    96.2,
+    0.7,
+    -42.4
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    1043,
+    167
+   ],
+   "quadM": [
+    8.15,
+    1.3
+   ],
+   "capScreenPx": 16,
+   "capWorld": 0.634,
+   "camDist": 33.8,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "rnr:labels",
+   "i": 1,
+   "text": "BrightStar Awards",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    88.7,
+    1.16,
+    -61.6
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    1101,
+    167
+   ],
+   "quadM": [
+    8.6,
+    1.3
+   ],
+   "capScreenPx": 16.3,
+   "capWorld": 0.634,
+   "camDist": 33.5,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "255,255,255",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "innovation:newsstand:covers",
+   "i": 13,
+   "text": "The Intelligence",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -8.6,
+    2.78,
+    -104.6
+   ],
+   "fontPx": 138,
+   "cellPx": [
+    1171,
+    352
+   ],
+   "quadM": [
+    7.73,
+    2.32
+   ],
+   "capScreenPx": 17.2,
+   "capWorld": 0.638,
+   "camDist": 32.8,
+   "capCanvasPx": 96.6,
+   "capAsc": 101,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 1792,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "innovation:newsstand:covers",
+   "i": 13,
+   "text": "Update",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -8.6,
+    1.76,
+    -104.6
+   ],
+   "fontPx": 138,
+   "cellPx": [
+    1171,
+    352
+   ],
+   "quadM": [
+    7.73,
+    2.32
+   ],
+   "capScreenPx": 16.6,
+   "capWorld": 0.638,
+   "camDist": 33.3,
+   "capCanvasPx": 96.6,
+   "capAsc": 101,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 1792,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 0,
+   "text": "Find it",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -95.8,
+    5.47,
+    40.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    425,
+    298
+   ],
+   "quadM": [
+    3.32,
+    2.33
+   ],
+   "capScreenPx": 18.7,
+   "capWorld": 0.634,
+   "camDist": 31.6,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 0,
+   "text": "fast",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -95.8,
+    4.44,
+    40.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    425,
+    298
+   ],
+   "quadM": [
+    3.32,
+    2.33
+   ],
+   "capScreenPx": 18,
+   "capWorld": 0.634,
+   "camDist": 32,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 1,
+   "text": "Find it",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -95.9,
+    5.47,
+    40.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    425,
+    298
+   ],
+   "quadM": [
+    3.32,
+    2.33
+   ],
+   "capScreenPx": 18.7,
+   "capWorld": 0.634,
+   "camDist": 31.6,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 180,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 1,
+   "text": "fast",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -95.9,
+    4.44,
+    40.9
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    425,
+    298
+   ],
+   "quadM": [
+    3.32,
+    2.33
+   ],
+   "capScreenPx": 18,
+   "capWorld": 0.634,
+   "camDist": 32,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 180,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 26,
+   "text": "Function",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -95.9,
+    4.44,
+    46.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    562,
+    167
+   ],
+   "quadM": [
+    4.39,
+    1.3
+   ],
+   "capScreenPx": 18,
+   "capWorld": 0.634,
+   "camDist": 32,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 27,
+   "text": "Function",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -96,
+    4.44,
+    46.7
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    562,
+    167
+   ],
+   "quadM": [
+    4.39,
+    1.3
+   ],
+   "capScreenPx": 18,
+   "capWorld": 0.634,
+   "camDist": 32,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 180,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 50,
+   "text": "Others",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -101.3,
+    4.44,
+    43.5
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    454,
+    167
+   ],
+   "quadM": [
+    3.55,
+    1.3
+   ],
+   "capScreenPx": 18,
+   "capWorld": 0.634,
+   "camDist": 32,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "toolkit:signposts:arms",
+   "i": 51,
+   "text": "Others",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -101.3,
+    4.44,
+    43.5
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    454,
+    167
+   ],
+   "quadM": [
+    3.55,
+    1.3
+   ],
+   "capScreenPx": 18,
+   "capWorld": 0.634,
+   "camDist": 32,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 180,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "lnd:garden:plates",
+   "i": 0,
+   "text": "870",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    97.3,
+    0.7,
+    48
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    302,
+    167
+   ],
+   "quadM": [
+    2.36,
+    1.3
+   ],
+   "capScreenPx": 16,
+   "capWorld": 0.634,
+   "camDist": 33.8,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "255,255,255",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "lnd:garden:plates",
+   "i": 1,
+   "text": "26",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    98.6,
+    0.7,
+    45.8
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    227,
+    167
+   ],
+   "quadM": [
+    1.77,
+    1.3
+   ],
+   "capScreenPx": 16,
+   "capWorld": 0.634,
+   "camDist": 33.8,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "255,255,255",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "lnd:garden:plates",
+   "i": 2,
+   "text": "30",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    99.9,
+    0.7,
+    43.5
+   ],
+   "fontPx": 116,
+   "cellPx": [
+    227,
+    167
+   ],
+   "quadM": [
+    1.77,
+    1.3
+   ],
+   "capScreenPx": 16,
+   "capWorld": 0.634,
+   "camDist": 33.8,
+   "capCanvasPx": 81.2,
+   "capAsc": 85,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "26,26,26",
+   "bg": "255,255,255",
+   "facingErrDeg": 0,
+   "texW": 2048,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "culture:memory-lane:pictures",
+   "i": 54,
+   "text": "Memory Lane",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -89.1,
+    2.77,
+    -69.9
+   ],
+   "fontPx": 179,
+   "cellPx": [
+    1288,
+    256
+   ],
+   "quadM": [
+    6.54,
+    1.3
+   ],
+   "capScreenPx": 17.1,
+   "capWorld": 0.636,
+   "camDist": 32.8,
+   "capCanvasPx": 125.3,
+   "capAsc": 131,
+   "contrast": 17.4,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "26,26,26",
+   "facingErrDeg": 0,
+   "texW": 1536,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "title"
+  },
+  {
+   "mesh": "area-labels",
+   "i": 0,
+   "text": "ENTER",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -9.1,
+    0.89,
+    107.4
+   ],
+   "fontPx": 120,
+   "cellPx": [
+    512,
+    192
+   ],
+   "quadM": [
+    3.89,
+    1.46
+   ],
+   "capScreenPx": 16.2,
+   "capWorld": 0.639,
+   "camDist": 33.7,
+   "capCanvasPx": 84,
+   "capAsc": 51.921875,
+   "contrast": 19.02,
+   "transparentBg": false,
+   "fg": "255,255,255",
+   "bg": "14,16,22",
+   "facingErrDeg": 0,
+   "texW": 512,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "area-labels",
+   "i": 1,
+   "text": "RESET",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    81,
+    0.89,
+    -61.2
+   ],
+   "fontPx": 120,
+   "cellPx": [
+    512,
+    192
+   ],
+   "quadM": [
+    3.89,
+    1.46
+   ],
+   "capScreenPx": 16.2,
+   "capWorld": 0.639,
+   "camDist": 33.7,
+   "capCanvasPx": 84,
+   "capAsc": 51.921875,
+   "contrast": 8.35,
+   "transparentBg": false,
+   "fg": "14,16,22",
+   "bg": "133,188,37",
+   "facingErrDeg": 0,
+   "texW": 512,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  },
+  {
+   "mesh": "area-labels",
+   "i": 2,
+   "text": "RESET",
+   "floor": false,
+   "visible": true,
+   "pos": [
+    -87.8,
+    0.89,
+    55.4
+   ],
+   "fontPx": 120,
+   "cellPx": [
+    512,
+    192
+   ],
+   "quadM": [
+    3.89,
+    1.46
+   ],
+   "capScreenPx": 16.2,
+   "capWorld": 0.639,
+   "camDist": 33.7,
+   "capCanvasPx": 84,
+   "capAsc": 51.921875,
+   "contrast": 8.35,
+   "transparentBg": false,
+   "fg": "14,16,22",
+   "bg": "133,188,37",
+   "facingErrDeg": 0,
+   "texW": 512,
+   "aniso": 8,
+   "mips": true,
+   "minFilter": 1008,
+   "role": "secondary"
+  }
+ ]
+}

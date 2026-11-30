@@ -65,7 +65,7 @@ const FRAGMENT = /* glsl */ `
   }
 `
 
-export function createAreas({ scene, content, markers, announce, onOpen, onAutoClose, isShowing }) {
+export function createAreas({ scene, content, markers, announce, onOpen, onAutoClose, isShowing, pointer = null, isShown = () => true }) {
   const group = new THREE.Group()
   group.name = 'areas'
   scene.add(group)
@@ -110,7 +110,23 @@ export function createAreas({ scene, content, markers, announce, onOpen, onAutoC
       mesh.quaternion.copy(area.quaternion)
       mesh.renderOrder = 1
       group.add(mesh)
-      entries.push({ area, node, mesh, phase: 'idle', progress: 0, dwell: 0 })
+      const entry = { area, node, mesh, phase: 'idle', progress: 0, dwell: 0, hover: 0 }
+      entries.push(entry)
+      // Doc 16 V7: hover lights the pad (and whatever stands on it); a click opens it, as Enter does inside.
+      if (pointer && node) {
+        const h = settings.pointer.padHeight / 2
+        pointer.add({
+          kind: 'open',
+          id: `area:${area.id}`,
+          name: () => node.title,
+          box: { x: area.position.x, y: h, z: area.position.z, hx: area.halfExtents.x, hy: h, hz: area.halfExtents.z, yaw: euler.setFromQuaternion(area.quaternion, 'YXZ').y },
+          enabled: () => isShown(area.district),
+          activate: () => onOpen(area, node),
+          hover(on) {
+            entry.hover = on ? 1 : 0
+          },
+        })
+      }
     }
   }
 
@@ -167,7 +183,7 @@ export function createAreas({ scene, content, markers, announce, onOpen, onAutoC
       const u = entry.mesh.material.uniforms
       u.uProgress.value = entry.progress
       u.uDwell.value = Math.min(entry.dwell, 1)
-      const target = entry === active ? 1 : 0
+      const target = entry === active ? 1 : entry.hover * 0.7
       u.uActive.value += (target - u.uActive.value) * (1 - Math.exp(-10 * dt))
     }
     // The key to press shows while pressing it would do something.

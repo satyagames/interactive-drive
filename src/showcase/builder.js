@@ -50,6 +50,18 @@ export function createBuilder({ world, RAPIER, renderAssets, name }) {
     colliders += 1
   }
 
+  /** A cone frustum (a roof): the hull of its two rims, 16 points each. */
+  function collideCone([x, y, z], bottom, top, height) {
+    const points = new Float32Array(32 * 3)
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2
+      points.set([Math.cos(a) * bottom, -height / 2, Math.sin(a) * bottom], i * 3)
+      points.set([Math.cos(a) * top, height / 2, Math.sin(a) * top], (i + 16) * 3)
+    }
+    world.createCollider(RAPIER.ColliderDesc.convexHull(points).setTranslation(x, y, z).setFriction(0.9), body)
+    colliders += 1
+  }
+
   function collideCylinder([x, y, z], radius, height) {
     world.createCollider(RAPIER.ColliderDesc.cylinder(height / 2, radius).setTranslation(x, y, z).setFriction(0.9), body)
     colliders += 1
@@ -58,6 +70,7 @@ export function createBuilder({ world, RAPIER, renderAssets, name }) {
   return {
     materialFor,
     add,
+    collideCone,
     collideBox,
     collideCylinder,
     box(matcap, tint, centre, size, yaw = 0, { collide = false } = {}) {

@@ -1,0 +1,14 @@
+verify (full) — thresholds: .\verify.config.json
+
+  FAIL  Soak 10 game-min: geometries growth  110  (limit ≤ 0)
+  PASS  Soak: textures growth  0  (limit ≤ 0)
+  PASS  Soak: JS heap growth (after GC)  1.1 MB  (limit ≤ 20 MB)
+
+| STATUS | step                                | measured | limit   |   time |
+|--------|-------------------------------------|----------|---------|--------|
+| FAIL   | Soak 10 game-min: geometries growth | 110      | ≤ 0     |   27 s |
+| PASS   | Soak: textures growth               | 0        | ≤ 0     |        |
+| PASS   | Soak: JS heap growth (after GC)     | 1.1 MB   | ≤ 20 MB |        |
+
+verify full: FAIL (1: soak-geo) — report: .verify/report.json
+exit 1
