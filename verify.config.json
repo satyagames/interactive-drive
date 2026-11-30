@@ -1,0 +1,16 @@
+{
+  "$comment": "Every threshold `npm run verify` (tools/verify.mjs) checks lives here (doc 15 F3). Budgets are CLAUDE.md rule 5. Never loosen a gate to make it pass: record the failing row under `debt` (step id, reason, owner, since) so it prints as DEBT, and fix it.",
+  "firstLoadMB": { "max": 10, "mode": "gate", "why": "CLAUDE.md rule 5: under 10 MB first load (decoded, before Start)" },
+  "drawCalls": { "max": 149, "mode": "gate", "why": "CLAUDE.md rule 5: under 150 draw calls in view (14 district views, high tier, post included)" },
+  "triangles": { "max": 249999, "mode": "gate", "why": "CLAUDE.md rule 5: under 250k triangles in view" },
+  "jsGzipKB": { "max": 300, "mode": "warn", "why": "doc 15 F3/F4 aim: first-paint JS at most 300 KB gzip, excluding three and Rapier (a warning until F4 makes it a gate)" },
+  "soak": {
+    "frames": 36000,
+    "geometriesGrowth": { "max": 0, "mode": "gate", "why": "doc 15 F3: no geometry growth after a 10-minute (game-time) loop, once warmed up" },
+    "texturesGrowth": { "max": 0, "mode": "gate", "why": "doc 15 F3: no texture growth after the loop" },
+    "heapGrowthMB": { "max": 20, "mode": "gate", "why": "JS heap after GC may not climb more than this over the loop" }
+  },
+  "pointerFrameMs": { "max": 0.2, "mode": "report", "why": "doc 16 V7: hover picking per frame at most 0.2 ms" },
+  "consoleProblems": { "max": 0, "mode": "gate", "why": "doc 15 master rule 3: no console errors or warnings" },
+  "debt": []
+}

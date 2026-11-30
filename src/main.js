@@ -696,6 +696,11 @@ async function bootstrap() {
     window.__proto.audioTest = audioTest
     window.__proto.colliderProbe = colliderProbe
     window.__proto.RAPIER = RAPIER
+    // `npm run verify` (doc 15 F3): the badge test and the 10-game-minute soak, headless.
+    window.__proto.gameTest = () => runGameTest({ game, gameWorld, vehicle, reveal, stationPanel, content, seed: arena, showcase })
+    window.__proto.soak = async (options) => (await import('./debug/soak.js')).runSoak({
+      loop, vehicle, gameWorld, renderer, scene, stationPanel, content, menu, seed: arena, ...options,
+    })
   }
 }
 

@@ -14,10 +14,10 @@ The project is intentionally self-contained after building: do not add CDN asset
   - the 2D-site content import;
   - reference features R0–R3 (doc 11);
   - the share package (doc 14);
-  - doc 15 F0–F2;
+  - doc 15 F0–F3;
   - the whole visual polish pack, doc 16 V0–V8;
   - the mobile start-screen split (Lighthouse mobile 97).
-- **Next:** doc 15 **F3** (one `npm run verify` gate), then F4 onwards. The docs index [`docs/pursuit-arena/README.md`](docs/pursuit-arena/README.md) lists every doc with its status and the reading order.
+- **Next:** doc 15 **F4** (KTX2 / meshopt, unload disposal, the JS aim), then F5 onwards. The docs index [`docs/pursuit-arena/README.md`](docs/pursuit-arena/README.md) lists every doc with its status and the reading order.
 - **Memory:**
   - [`docs/memory/progress.md`](docs/memory/progress.md) (what's done; "Next" at the end);
   - [`decisions.md`](docs/memory/decisions.md);
@@ -49,6 +49,8 @@ Run these from the repository root:
 
 ```bash
 npm install
+npm run verify           # EVERYTHING below plus the browser tests and budgets: one pass/fail table (~4 min)
+npm run verify -- --quick   # the pre-push gate (~1 min): no badge test, soak or collider probe
 npm run dev              # local development server (content is validated on start)
 npm run build            # production build into dist/
 npm run preview          # serve the production build
@@ -136,7 +138,7 @@ Generated GLB, bake, and matcap outputs are runtime inputs. When their source or
 
 ## Change and validation guidance
 
-Prefer small, focused edits that preserve public module APIs and existing visual conventions. Update README or relevant docs when a workflow or command changes, then run `npm run docs:check`. For gameplay, rendering, or asset changes, validate the narrowest affected path first, then run `npm run build`; report manual checks that could not be automated.
+Prefer small, focused edits that preserve public module APIs and existing visual conventions. Update README or relevant docs when a workflow or command changes, then run `npm run docs:check`. Before a commit run `npm run verify -- --quick`; the pre-push hook (`.githooks/pre-push`, via `core.hooksPath`) runs it anyway, and the full `npm run verify` runs before a hand-over. Thresholds live only in `verify.config.json`: never loosen one to pass; record a failing row under `debt` there. For gameplay, rendering, or asset changes, validate the narrowest affected path first, then run `npm run build`; report manual checks that could not be automated.
 
 Useful detailed references:
 

@@ -1,0 +1,12 @@
+verify (full) — thresholds: C:/Users/VENKAT~1/AppData/Local/Temp/claude/26d4be5604d5f236/f111a472-1813-4cd6-bc2f-5f77eb471cf8/scratchpad/strict.config.json
+
+  FAIL  Draw calls, worst of 14 views (high)  129  (limit ≤ 100)
+  PASS  Triangles, worst view (high)  135312  (limit ≤ 249999)
+
+| STATUS | step                                 | measured     | limit    |   time |
+|--------|--------------------------------------|--------------|----------|--------|
+| FAIL   | Draw calls, worst of 14 views (high) | 129 (pace)   | ≤ 100    |        |
+| PASS   | Triangles, worst view (high)         | 135312 (lnd) | ≤ 249999 |   35 s |
+
+verify full: FAIL (1: views-calls) — report: .verify/report.json
+exit 1

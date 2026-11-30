@@ -1,0 +1,17 @@
+#!/bin/sh
+# Pre-push gate (doc 15 F3): the quick `npm run verify` must pass before anything is pushed.
+# Active through `git config core.hooksPath .githooks` (this repository only).
+# The full gate (`npm run verify`, with the badge test, the 10-game-minute soak and the collider probe) runs before a
+# hand-over. To push anyway, knowingly: `git push --no-verify`.
+# VERIFY_CONFIG=<file> points the gate at another thresholds file (used to test this hook).
+echo "pre-push: npm run verify -- --quick   (bypass: git push --no-verify)"
+if [ -n "$VERIFY_CONFIG" ]; then
+  npm run -s verify -- --quick "--config=$VERIFY_CONFIG"
+else
+  npm run -s verify -- --quick
+fi
+status=$?
+if [ $status -ne 0 ]; then
+  echo "pre-push: verify FAILED; nothing was pushed. Fix the FAIL rows above (thresholds: verify.config.json)."
+fi
+exit $status

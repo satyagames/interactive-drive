@@ -193,3 +193,10 @@
   against the code at every pack's end (F2 stamped doc 08 with the commit it was checked at).
 - `docs/memory/assets.md` has two triangle counts: the V-phase tables (Blender's validate, which counts LOD1 twins)
   and the generated manifest (visual meshes in the GLBs, each counted once, proxies left out). Compare like with like.
+- Order matters inside one test page: the nav test's flicker control is planted "in the start view", so anything that
+  moves the car first (a view sweep) makes the control miss. Run the tests from the spawn, then measure views.
+- A probe that starts from a world settled in real time is not fully deterministic: the same collider probe passed
+  twice and failed once (a prop-dependent wedge). Gates that run it must say so (retry shown as WARN), not hide it.
+- The quick gate takes ~1 min and the full one ~4 min on the dev PC; the 36,000-frame soak takes ~20 s.
+- One giant `bash -c` with several heredocs can fail to parse (an unmatched quote somewhere inside): write records
+  through a script file instead.

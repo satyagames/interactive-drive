@@ -22,6 +22,35 @@ performance **35 → 97** (two runs), accessibility 100 → 100; FCP 8.3 → 1.2
 - First load is still **9.66 MB**. content:check, build, test:serve, probe:feel, nav and audio tests pass, and
   `npm run package:share` passes. Evidence: `docs/pursuit-arena/lookdev/V8/data/lighthouse-mobile-after.json`.
 
+## F3 — One verification gate (2026-11-30)
+
+Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F3, approved 2026-11-30. Owner's choices: the hook runs the quick
+gate; `core.hooksPath` is set for this repo; the soak runs 10 game-minutes, fast. Evidence:
+`docs/pursuit-arena/lookdev/F3/`.
+
+- **`npm run verify`** (`tools/verify.mjs`) prints one table and exits 1 on any FAIL. It runs:
+  - content, docs, test:privacy, test:serve, probe:feel;
+  - build, then privacy:scan of `dist/`, then JS size (first paint and every chunk);
+  - in headless Chrome against its own Vite: the nav test (86), audio (23), badges (22), the 14 views on high (calls
+    and triangles), hover cost, console;
+  - a 10-game-minute soak (`src/debug/soak.js`: every district, panels, menu, a respawn; geometry, texture and heap
+    growth);
+  - first load on a production preview, and the collider probe.
+
+  `--quick` skips badges, soak and the collider probe. `--only=` runs single steps, and `--config=` takes another
+  thresholds file.
+- **Thresholds** only in `verify.config.json`, each with its reason; a `debt` list for known failures (empty).
+- **Pre-push hook** `.githooks/pre-push` (quick gate; `git push --no-verify` to bypass); `core.hooksPath` set locally.
+- **Today:**
+  - full PASS in 3 min 54 s: draw calls 140 worst view, triangles 145k, first load 9.66 MB, soak growth 0 / 0 / 0.2
+    MB;
+  - quick PASS in 54 s.
+- **Deliberate breaks:** a broken doc link, a 100-call budget, a planted leak, and the hook on a strict config each
+  FAIL with exit 1.
+- **Found:**
+  - the collider probe wedges the car at the Audit ledger in about 1 run in 3 (open item; verify retries and warns);
+  - the nav flicker control needs the tests to run from the spawn (ordered so).
+
 ## F2 — Documentation and memory hygiene (2026-11-30)
 
 Plan: `docs/pursuit-arena/15-finish-line-prompt.md` F2, approved 2026-11-30: keep doc 11's number with an index; doc

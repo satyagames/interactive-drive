@@ -305,3 +305,13 @@ Owner's choices for doc 15 F2:
 - `GEMINI.md` is a byte-for-byte copy of `CLAUDE.md` (both open with `@AGENTS.md`); `npm run docs:check` enforces it
   and keeps AGENTS.md under 150 lines.
 - Doc 15's three decisions (budgets, GitHub, audience) were already recorded on 2026-11-28 (above).
+
+## 2026-11-30 — F3: one gate, one thresholds file
+- `npm run verify` (`tools/verify.mjs`) is the gate. Every threshold is in `verify.config.json` (CLAUDE.md rule 5 and
+  doc 15's aims, each with its reason). A failing budget is recorded there under `debt` (prints DEBT), never
+  loosened. The JS aim (≤ 300 KB gzip at first paint, excluding three and Rapier) is a warning until F4.
+- Owner's choices: the pre-push hook runs the quick gate (`.githooks/pre-push`, `core.hooksPath` set for this repo
+  only; `git push --no-verify` to bypass). The 10-minute soak is 10 game-minutes stepped as fast as possible
+  (36,000 frames, drawn). No CI file until a platform is named.
+- The collider probe gets one retry inside verify: a pass on the second run is a WARN naming the first failure,
+  because the probe starts from props settled in real time and one borderline wedge is intermittent (open item).

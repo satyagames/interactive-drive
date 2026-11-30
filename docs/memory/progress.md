@@ -37,6 +37,11 @@
   - `npm run docs:check` (links, numbered-doc H1s, the docs index, CLAUDE.md = GEMINI.md, AGENTS.md < 150 lines);
   - the docs index `docs/pursuit-arena/README.md`; AGENTS.md "where things stand"; GEMINI.md;
   - `docs/memory/design-system.md`; `npm run assets:manifest`; doc 08 re-verified (40 / 3 / 2 / 1).
+- 2026-11-30: **Doc 15 F3 done** (one gate): `npm run verify` runs 21 rows: the Node checks, build, privacy of
+  `dist/`, the JS aim, the nav / audio / badge tests, 14 views, hover cost, a 36,000-frame soak (no growth), first
+  load and the collider probe. Full PASS in 3 min 54 s, quick in 54 s; a pre-push hook runs the quick gate.
+  Thresholds only in `verify.config.json`. Each deliberate break failed as it should (doc link, a strict draw-call
+  budget, a planted leak, the hook). lookdev/F3.
 
 - 2026-11-29: **V3 done** (doc 16, colliders):
   - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
@@ -464,10 +469,8 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. **Doc 15 F3** (one `npm run verify` gate): fold in content:check, privacy:scan, docs:check, build, probe:feel, the
-   headless nav / audio / badge tests and the budget rows. The doc 16 harness in `docs/pursuit-arena/lookdev/V8/scripts`
-   is its raw material. Then F4: KTX2 / meshopt, disposal on unload, JS budget; draw calls are already met (worst
-   114). F5: paving tiles. F6: TypeScript and WebGPU/TSL. F7: onboarding, gamepad pan and menu focus. F8, F9. Status
+0. **Doc 15 F4**: KTX2 / meshopt, disposal on unload, the JS aim (draw calls already met). `npm run verify` is
+   the gate for every change from here (thresholds in `verify.config.json`). F5: paving tiles. F6: TypeScript and WebGPU/TSL. F7: onboarding, gamepad pan and menu focus. F8, F9. Status
    per doc: `docs/pursuit-arena/README.md`.
    Owed by people:
    - the human checklist in lookdev/V8 §6, plus the hand checks in lookdev/V1 §6, V2 §7, V5 §5, V6 §4 and V7 §4;

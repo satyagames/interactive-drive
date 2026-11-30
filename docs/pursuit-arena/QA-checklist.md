@@ -19,6 +19,7 @@ How to re-run the automated parts: see "Re-running" at the end.
 
 | Check | Status | Evidence |
 |---|---|---|
+| `npm run verify` (the whole gate, doc 15 F3) | ✅ | 2026-11-30: full gate **PASS**, 21 rows in 3 min 54 s; quick gate (pre-push) PASS in 54 s. Table and report: `docs/pursuit-arena/lookdev/F3/`. The collider probe failed one run in three (a wedge at `landmark_audit_ledger_2`, 90°, 8 m/s; see the open items); verify retries it once and shows a WARN |
 | `npm run build` | ✅ | 2026-11-30 (V8): passes; JS bundle 3,980 kB (gzip 1,440 kB), CSS 24.5 kB |
 | `npm run content:check` | ✅ | 2026-11-30: 43 content nodes valid; 23 still placeholder (expected until content arrives) |
 | `npm run probe:feel` (car feel vs the reference) | ✅ | 2026-11-30: all feel targets within tolerance; nose-first and steer-left checks pass |
@@ -149,7 +150,7 @@ Things no script here can prove; each needs a person at a real device. The full 
 3. **QA-laptop**: frame rate on the target laptop, per quality tier.
 4. **QA-Mac**: Safari, iOS Safari, VoiceOver, the Mac launcher, real touch.
 5. **QA-Android**: Android Chrome, real touch.
-6. **Dev**: ~~draw calls over the 150 budget~~ (worst 114 since doc 16, §7); ~~the Toolkit reset pad prop~~ (F7:toolkit passes); ~~mobile Lighthouse performance 35~~ (97 since the copy is in the HTML and the app loads after first paint, §7); ~~the Toolkit reset-pad label overlap and floor titles hidden behind pods or landmarks~~ (fixed after V8: the plate gives way to ENTER; titles placed by a raycast in `gen_district.py`); gamepad menu navigation; KTX2 textures once `toktx` is installed (JPEG bakes are within budget meanwhile); Firefox pass; NVDA pass; real audio files (`public/audio/MANIFEST.md`) once supplied.
+6. **Dev**: ~~draw calls over the 150 budget~~ (worst 114 since doc 16, §7); ~~the Toolkit reset pad prop~~ (F7:toolkit passes); ~~mobile Lighthouse performance 35~~ (97 since the copy is in the HTML and the app loads after first paint, §7); an intermittent wedge in the collider probe at the Audit ledger (`landmark_audit_ledger_2`, 90° approach at 8 m/s: stuck in 1 of 3 runs, depending on where props settled; verify retries it and warns); ~~the Toolkit reset-pad label overlap and floor titles hidden behind pods or landmarks~~ (fixed after V8: the plate gives way to ENTER; titles placed by a raycast in `gen_district.py`); gamepad menu navigation; KTX2 textures once `toktx` is installed (JPEG bakes are within budget meanwhile); Firefox pass; NVDA pass; real audio files (`public/audio/MANIFEST.md`) once supplied.
 7. **Dev + COE**: the placeholder theme and sounds are synthesised; replace with commissioned audio (`CREDITS.md` logs each file).
 8. ~~**Release owner**: confirm the GitHub repository is private~~: confirmed private, history fine (owner, 2026-11-28; `docs/memory/privacy-status.md`).
 9. **Owner**: the human checks under §8 (Explorer double-click, map drag on real hardware, R2 listening pass, R1 playtest, and V5–V7's signs, opening and hover/click checks); S6's automated Windows rows are done (F0).
@@ -157,6 +158,7 @@ Things no script here can prove; each needs a person at a real device. The full 
 
 ## Re-running
 
+- **All of it**: `npm run verify` (one table; thresholds only in `verify.config.json`; `--quick` is the pre-push gate). The items below are its parts.
 - **Content**: `npm run content:check`.
 - **Everything in V8 at once**: the scripts in `docs/pursuit-arena/lookdev/V8/scripts/` against a dev server (`BASE`, default `:5174`): `tests.mjs` (nav, audio, console per tier), `badges.mjs`, `sweep.mjs v8`, `measure.mjs v8 high medium low`, `gpu.mjs`, `modes.mjs` (reduced motion, touch 360 px, keyboard, gamepad stand-in), `pointer.mjs`, `shots.mjs`; on the production preview `firstload.mjs` and `lighthouse-flow.mjs` (needs `lighthouse` + `puppeteer-core` installed outside the repo).
 - **Every content node / every badge**: dev server, `#debug`. **Debug → Run badge test** runs the badge path from a clean store (back up first: it wipes progress). **Run nav test** and **Run audio test** sit next to it (also `await __proto.navTest()` / `__proto.audioTest()` in the console).

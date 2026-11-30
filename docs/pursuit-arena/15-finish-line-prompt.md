@@ -6,13 +6,12 @@ prompts for everything else. Doc 14 (share package) is done through S5; its S6 i
 Written 2026-11-28 from the repo at `3ad0f0f` (clean tree) and `docs/memory/*`.
 
 > **Status, 2026-11-30** (`arena/phase-11`; index: [README.md](README.md)):
-> - **F0, F1 done** (2026-11-28); **F2 done** (2026-11-30). Next: **F3**.
+> - **F0, F1 done** (2026-11-28); **F2, F3 done** (2026-11-30: `npm run verify`, thresholds in `verify.config.json`, the pre-push hook). Next: **F4**.
 > - Doc 16 (V0–V8) ran between F1 and F2 and closed much of what follows:
 >   - draw calls: worst 114 of 101 positions, none ≥ 150; F4's item 1 is met;
 >   - the in-world start label (F5) and the TSL-free look of F7's R5;
 >   - mobile start-screen JS: Lighthouse mobile 97; part of F4's item 2.
 > - Still open:
->   - F3's single verify gate (the doc 16 harness in `lookdev/V8/scripts` is its raw material);
 >   - F4's KTX2 / meshopt and unload disposal;
 >   - F5's paving tiles;
 >   - F6 (TypeScript, WebGPU/TSL);

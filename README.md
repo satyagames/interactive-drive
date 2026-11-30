@@ -28,6 +28,7 @@ npm run serve:dist # same thing, spelled out for anyone just here to demo it
 npm run probe:feel # arcade car vs docs/pursuit-arena/07-feel-targets.md (Node, no browser)
 npm run probe:colliders # headless Chrome: car into every landmark, roads, arena edge, prop drops, area edges (--quick for a smoke run)
 npm run content:check # validate content/*.json against their schemas
+npm run verify        # the whole gate: checks, build, browser tests, budgets -> one pass/fail table (--quick: pre-push)
 npm run docs:check    # docs: relative links, numbered-doc H1s, the docs index, CLAUDE.md = GEMINI.md
 npm run assets:manifest # regenerate the asset table in docs/memory/assets.md (after art:build)
 npm run content:exhibits # rebuild the seed's `exhibits` from docs/content-backup/data (after a site re-import)

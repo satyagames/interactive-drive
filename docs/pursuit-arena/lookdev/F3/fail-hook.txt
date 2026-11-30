@@ -1,0 +1,48 @@
+pre-push: npm run verify -- --quick   (bypass: git push --no-verify)
+verify (quick) — thresholds: C:/Users/VENKAT~1/AppData/Local/Temp/claude/26d4be5604d5f236/f111a472-1813-4cd6-bc2f-5f77eb471cf8/scratchpad/strict.config.json
+
+  PASS  content:check  Content OK.  (limit exit 0)
+  PASS  docs:check  docs:check OK: 52 markdown files, 14 numbered docs, AGENTS.md 146 lines, CLAUDE.md = GEMINI.md.  (limit exit 0)
+  PASS  test:privacy  privacy-scan test: OK  (limit exit 0)
+  PASS  test:serve (offline servers)  serve parity: OK  (limit exit 0)
+  PASS  probe:feel (driving feel, doc 07)  All feel targets within tolerance.  (limit exit 0)
+  PASS  build  ✓ built in 307ms  (limit exit 0)
+  PASS  privacy:scan (dist/)  OK: 70 approved, 0 proposed (awaiting approval), 0 not on the allow-list  (limit exit 0)
+  PASS  JS at first paint, gzip (excl. three, Rapier; 1 file(s))  1.3 KB  (limit ≤ 300 KB)
+  info  JS all chunks, gzip (report)  boot 1.3, index 330.6, rapier 1052.2, ui 5
+  PASS  Nav test (incl. flicker sweep, hover/click)  86/86  (limit all)
+  PASS  Audio test  23/23  (limit all)
+  skip  Badge test  quick gate
+  FAIL  Draw calls, worst of 14 views (high)  139  (limit ≤ 100)
+  PASS  Triangles, worst view (high)  144590  (limit ≤ 249999)
+  info  Hover pick, mean per frame  0.009 ms  (limit ≤ 0.2 ms)
+  skip  Soak (10 game-minutes)  quick gate
+  PASS  Console errors and warnings (dev page)  0  (limit ≤ 0)
+  PASS  First load before Start (production, decoded)  9.66 MB  (limit ≤ 10 MB)
+  skip  probe:colliders  quick gate
+
+| STATUS | step                                                     | measured                                                                                        | limit    |   time |
+|--------|----------------------------------------------------------|-------------------------------------------------------------------------------------------------|----------|--------|
+| PASS   | content:check                                            | Content OK.                                                                                     | exit 0   |    0 s |
+| PASS   | docs:check                                               | docs:check OK: 52 markdown files, 14 numbered docs, AGENTS.md 146 lines, CLAUDE.md = GEMINI.md. | exit 0   |    0 s |
+| PASS   | test:privacy                                             | privacy-scan test: OK                                                                           | exit 0   |    1 s |
+| PASS   | test:serve (offline servers)                             | serve parity: OK                                                                                | exit 0   |    1 s |
+| PASS   | probe:feel (driving feel, doc 07)                        | All feel targets within tolerance.                                                              | exit 0   |    0 s |
+| PASS   | build                                                    | ✓ built in 307ms                                                                                | exit 0   |    0 s |
+| PASS   | privacy:scan (dist/)                                     | OK: 70 approved, 0 proposed (awaiting approval), 0 not on the allow-list                        | exit 0   |    3 s |
+| PASS   | JS at first paint, gzip (excl. three, Rapier; 1 file(s)) | 1.3 KB                                                                                          | ≤ 300 KB |        |
+| REPORT | JS all chunks, gzip (report)                             | boot 1.3, index 330.6, rapier 1052.2, ui 5                                                      |          |        |
+| PASS   | Nav test (incl. flicker sweep, hover/click)              | 86/86                                                                                           | all      |    6 s |
+| PASS   | Audio test                                               | 23/23                                                                                           | all      |    1 s |
+| SKIP   | Badge test                                               | quick gate                                                                                      |          |        |
+| FAIL   | Draw calls, worst of 14 views (high)                     | 139 (pace)                                                                                      | ≤ 100    |        |
+| PASS   | Triangles, worst view (high)                             | 144590 (pace)                                                                                   | ≤ 249999 |   35 s |
+| REPORT | Hover pick, mean per frame                               | 0.009 ms                                                                                        | ≤ 0.2 ms |        |
+| SKIP   | Soak (10 game-minutes)                                   | quick gate                                                                                      |          |        |
+| PASS   | Console errors and warnings (dev page)                   | 0                                                                                               | ≤ 0      |        |
+| PASS   | First load before Start (production, decoded)            | 9.66 MB                                                                                         | ≤ 10 MB  |    1 s |
+| SKIP   | probe:colliders                                          | quick gate                                                                                      |          |        |
+
+verify quick: FAIL (1: views-calls) — report: .verify/report.json
+pre-push: verify FAILED; nothing was pushed. Fix the FAIL rows above (thresholds: verify.config.json).
+exit 1

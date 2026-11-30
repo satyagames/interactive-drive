@@ -22,7 +22,7 @@ because code comments and the CHANGELOG cite them ("doc 11 R1").
 | 12 | (none in this repo) | The claude.ai project calls doc 11 "12" | Same doc as 11 |
 | 13 | (none in this repo) | Quality hardening Q0–Q7, kept only in the claude.ai project | **Superseded** by doc 15 F1–F4 (doc 15 replaces it) |
 | 14 | [Share and hand-over](14-share-handover-prompt.md) | The offline share package S0–S6 | **Done**; S6's human checks are in the QA checklist |
-| 15 | [Finish line](15-finish-line-prompt.md) | One ordered plan for all pending work, F0–F9 | F0, F1, F2 done; **next: F3** (see its status block) |
+| 15 | [Finish line](15-finish-line-prompt.md) | One ordered plan for all pending work, F0–F9 | F0–F3 done; **next: F4** (see its status block) |
 | 16 | [Visual polish](16-visual-polish-prompt.md) | Reference look, grand entry, clean world, V0–V8 | **Done** (V0–V8 + follow-up, 2026-11-30) |
 
 Also here:

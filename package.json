@@ -25,7 +25,8 @@
     "art:build": "node tools/blender.mjs build",
     "probe:colliders": "node tools/collider-probe.mjs",
     "docs:check": "node scripts/checkDocs.mjs",
-    "assets:manifest": "node scripts/assetManifest.mjs"
+    "assets:manifest": "node scripts/assetManifest.mjs",
+    "verify": "node tools/verify.mjs"
   },
   "type": "module",
   "dependencies": {
