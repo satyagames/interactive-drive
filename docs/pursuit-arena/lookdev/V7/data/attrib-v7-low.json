@@ -1,0 +1,4618 @@
+{
+ "rfp_gate": {
+  "calls": 106,
+  "callsNoCull": 137,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-gold-0 @ world/district:rfp_gate/rfp_gate:dyn:letter-gold-0 | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-gold-1 @ world/district:rfp_gate/rfp_gate:dyn:letter-gold-1 | inst",
+    1
+   ],
+   [
+    "decade_drive:collect:golden @ world/district:decade_drive/district:decade_drive:static/decade_drive:collect:golden | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-N @ world/district:rfp_gate/rfp_gate:dyn:letter-N | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-A @ world/district:rfp_gate/rfp_gate:dyn:letter-A | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-E @ world/district:rfp_gate/rfp_gate:dyn:letter-E | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-R @ world/district:rfp_gate/rfp_gate:dyn:letter-R | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-S @ world/district:rfp_gate/rfp_gate:dyn:letter-S | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-U @ world/district:rfp_gate/rfp_gate:dyn:letter-U | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-T @ world/district:rfp_gate/rfp_gate:dyn:letter-T | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-I @ world/district:rfp_gate/rfp_gate:dyn:letter-I | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:letter-P @ world/district:rfp_gate/rfp_gate:dyn:letter-P | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:cone @ world/district:rfp_gate/rfp_gate:dyn:cone | inst",
+    1
+   ],
+   [
+    "studio:dyn:frame @ world/district:studio/studio:dyn:frame | inst",
+    1
+   ],
+   [
+    "studio:dyn:crayon @ world/district:studio/studio:dyn:crayon | inst",
+    1
+   ],
+   [
+    "studio:dyn:paintcan @ world/district:studio/studio:dyn:paintcan | inst",
+    1
+   ],
+   [
+    "decade_drive:dyn:cone @ world/district:decade_drive/decade_drive:dyn:cone | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "rfp_gate:tree-c @ world/district:rfp_gate/district:rfp_gate:static/rfp_gate:tree-c | inst",
+    1
+   ],
+   [
+    "studio:tree-a @ world/district:studio/district:studio:static/studio:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "toolkit:tree-b @ world/district:toolkit/district:toolkit:static/toolkit:tree-b | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "rfp_gate:static:matcap:brand-green|district_rfp_gate.jpg|default||vc @ world/district:rfp_gate/district:rfp_gate:static/rfp_gate:static:matcap:brand-green|district_rfp_gate.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rfp_gate:static:matcap:ivory|district_rfp_gate.jpg|default||vc @ world/district:rfp_gate/district:rfp_gate:static/rfp_gate:static:matcap:ivory|district_rfp_gate.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rfp_gate:lod0:static:matcap:ivory|district_rfp_gate.jpg|default||vc @ world/district:rfp_gate/district:rfp_gate:static/district:rfp_gate:lod0 | mesh",
+    1
+   ],
+   [
+    "rfp_gate:lod0:static:matcap:paper|district_rfp_gate.jpg|default||vc @ world/district:rfp_gate/district:rfp_gate:static/district:rfp_gate:lod0 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:brand-green|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:gold|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "studio:lod1:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/district:studio:lod1 | mesh",
+    1
+   ],
+   [
+    "studio:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/studio:static:matcap:ivory|district_studio.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "studio:people:tiles @ world/district:studio/district:studio:static/studio:people:tiles | inst",
+    1
+   ],
+   [
+    "studio:people:lamps @ world/district:studio/district:studio:static/studio:people:lamps | inst",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#F4F4F2 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#62B5E5 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#62B5E5 | mesh",
+    1
+   ],
+   [
+    "toolkit:lod1:static:matcap:ivory|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/district:toolkit:lod1 | mesh",
+    1
+   ],
+   [
+    "toolkit:static:matcap:ivory|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/toolkit:static:matcap:ivory|district_toolkit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:year_10 @ areas/area:year_10 | mesh",
+    1
+   ],
+   [
+    "area:year_9 @ areas/area:year_9 | mesh",
+    1
+   ],
+   [
+    "area:year_8 @ areas/area:year_8 | mesh",
+    1
+   ],
+   [
+    "area:year_7 @ areas/area:year_7 | mesh",
+    1
+   ],
+   [
+    "area:year_6 @ areas/area:year_6 | mesh",
+    1
+   ],
+   [
+    "area:year_5 @ areas/area:year_5 | mesh",
+    1
+   ],
+   [
+    "area:year_4 @ areas/area:year_4 | mesh",
+    1
+   ],
+   [
+    "area:year_3 @ areas/area:year_3 | mesh",
+    1
+   ],
+   [
+    "area:year_2 @ areas/area:year_2 | mesh",
+    1
+   ],
+   [
+    "area:year_1 @ areas/area:year_1 | mesh",
+    1
+   ],
+   [
+    "area:gate_deadline_dash @ areas/area:gate_deadline_dash | mesh",
+    1
+   ],
+   [
+    "area:gate_how_to_drive @ areas/area:gate_how_to_drive | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ]
+  ]
+ },
+ "hq_plaza": {
+  "calls": 97,
+  "callsNoCull": 139,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "anim_hq_portal @ world/district:hq/district:hq:static/anim_hq_portal | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "decade_drive:collect:golden @ world/district:decade_drive/district:decade_drive:static/decade_drive:collect:golden | inst",
+    1
+   ],
+   [
+    "decade_drive:dyn:cone @ world/district:decade_drive/decade_drive:dyn:cone | inst",
+    1
+   ],
+   [
+    "hq:dyn:finalbox @ world/district:hq/hq:dyn:finalbox | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "hq:collect:shuriken @ world/district:hq/district:hq:static/hq:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:chair @ world/district:hq/hq:dyn:chair | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "catalyst:dyn:globe @ world/district:catalyst/catalyst:dyn:globe | inst",
+    1
+   ],
+   [
+    "catalyst:dyn:luggage @ world/district:catalyst/catalyst:dyn:luggage | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "audit:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/audit:static:matcap:ivory|district_audit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:brand-green|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:glass|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:gold|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:brand-green|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "hq:wins:matcap:brand-green||default| @ world/district:hq/district:hq:static/hq:wins:matcap:brand-green||default| | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "hq:wins:matcap:dark||default| @ world/district:hq/district:hq:static/hq:wins:matcap:dark||default| | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "hq:wins:matcap:ivory||default|#FFFFFF @ world/district:hq/district:hq:static/hq:wins:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "catalyst:people:tiles @ world/district:catalyst/district:catalyst:static/catalyst:people:tiles | inst",
+    1
+   ],
+   [
+    "audit:people:tiles @ world/district:audit/district:audit:static/audit:people:tiles | inst",
+    1
+   ],
+   [
+    "catalyst:people:lamps @ world/district:catalyst/district:catalyst:static/catalyst:people:lamps | inst",
+    1
+   ],
+   [
+    "audit:people:lamps @ world/district:audit/district:audit:static/audit:people:lamps | inst",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#F4F4F2 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#F4F4F2 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#0D8390 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#0D8390 | mesh",
+    1
+   ],
+   [
+    "hq:wins:labels @ world/district:hq/district:hq:static/hq:wins-board | inst",
+    1
+   ],
+   [
+    "hq:wins:flaps @ world/district:hq/district:hq:static/hq:wins-board | inst",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#007680 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#007680 | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:hq_leadership @ areas/area:hq_leadership | mesh",
+    1
+   ],
+   [
+    "area:hq_org @ areas/area:hq_org | mesh",
+    1
+   ],
+   [
+    "area:hq_submission_portal @ areas/area:hq_submission_portal | mesh",
+    1
+   ],
+   [
+    "area:year_10 @ areas/area:year_10 | mesh",
+    1
+   ],
+   [
+    "area:year_9 @ areas/area:year_9 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:portal @ world/district:hq/district:hq:static/anim_hq_portal | mesh",
+    1
+   ]
+  ]
+ },
+ "decade_drive": {
+  "calls": 93,
+  "callsNoCull": 134,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "decade_drive:collect:golden @ world/district:decade_drive/district:decade_drive:static/decade_drive:collect:golden | inst",
+    1
+   ],
+   [
+    "rfp_gate:dyn:cone @ world/district:rfp_gate/rfp_gate:dyn:cone | inst",
+    1
+   ],
+   [
+    "pace:dyn:tyre @ world/district:pace/pace:dyn:tyre | inst",
+    1
+   ],
+   [
+    "studio:dyn:frame @ world/district:studio/studio:dyn:frame | inst",
+    1
+   ],
+   [
+    "studio:dyn:crayon @ world/district:studio/studio:dyn:crayon | inst",
+    1
+   ],
+   [
+    "studio:dyn:paintcan @ world/district:studio/studio:dyn:paintcan | inst",
+    1
+   ],
+   [
+    "decade_drive:dyn:cone @ world/district:decade_drive/decade_drive:dyn:cone | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "rfp_gate:tree-c @ world/district:rfp_gate/district:rfp_gate:static/rfp_gate:tree-c | inst",
+    1
+   ],
+   [
+    "pace:tree-a @ world/district:pace/district:pace:static/pace:tree-a | inst",
+    1
+   ],
+   [
+    "studio:tree-a @ world/district:studio/district:studio:static/studio:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "toolkit:tree-b @ world/district:toolkit/district:toolkit:static/toolkit:tree-b | inst",
+    1
+   ],
+   [
+    "rfp_gate:static:matcap:ivory|district_rfp_gate.jpg|default||vc @ world/district:rfp_gate/district:rfp_gate:static/rfp_gate:static:matcap:ivory|district_rfp_gate.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rfp_gate:lod0:static:matcap:paper|district_rfp_gate.jpg|default||vc @ world/district:rfp_gate/district:rfp_gate:static/district:rfp_gate:lod0 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:gold|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "pace:static:matcap:ivory|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/pace:static:matcap:ivory|district_pace.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "pace:lod0:static:matcap:ivory|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/district:pace:lod0 | mesh",
+    1
+   ],
+   [
+    "studio:lod1:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/district:studio:lod1 | mesh",
+    1
+   ],
+   [
+    "studio:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/studio:static:matcap:ivory|district_studio.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "pace:people:tiles @ world/district:pace/district:pace:static/pace:people:tiles | inst",
+    1
+   ],
+   [
+    "studio:people:tiles @ world/district:studio/district:studio:static/studio:people:tiles | inst",
+    1
+   ],
+   [
+    "pace:people:lamps @ world/district:pace/district:pace:static/pace:people:lamps | inst",
+    1
+   ],
+   [
+    "studio:people:lamps @ world/district:studio/district:studio:static/studio:people:lamps | inst",
+    1
+   ],
+   [
+    "pace:people:matcap:ivory||default|#F4F4F2 @ world/district:pace/district:pace:static/pace:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#F4F4F2 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "pace:people:matcap:ivory||default|#ED8B00 @ world/district:pace/district:pace:static/pace:people:matcap:ivory||default|#ED8B00 | mesh",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#62B5E5 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#62B5E5 | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:year_9 @ areas/area:year_9 | mesh",
+    1
+   ],
+   [
+    "area:year_8 @ areas/area:year_8 | mesh",
+    1
+   ],
+   [
+    "area:year_7 @ areas/area:year_7 | mesh",
+    1
+   ],
+   [
+    "area:year_6 @ areas/area:year_6 | mesh",
+    1
+   ],
+   [
+    "area:year_5 @ areas/area:year_5 | mesh",
+    1
+   ],
+   [
+    "area:year_4 @ areas/area:year_4 | mesh",
+    1
+   ],
+   [
+    "area:year_3 @ areas/area:year_3 | mesh",
+    1
+   ],
+   [
+    "area:year_2 @ areas/area:year_2 | mesh",
+    1
+   ],
+   [
+    "area:year_1 @ areas/area:year_1 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ },
+ "audit": {
+  "calls": 76,
+  "callsNoCull": 121,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "audit:dyn:barblock @ world/district:audit/audit:dyn:barblock | inst",
+    1
+   ],
+   [
+    "audit:dyn:binder @ world/district:audit/audit:dyn:binder | inst",
+    1
+   ],
+   [
+    "audit:dyn:cone @ world/district:audit/audit:dyn:cone | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "audit:lod0:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/district:audit:lod0 | mesh",
+    1
+   ],
+   [
+    "audit:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/audit:static:matcap:ivory|district_audit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#E86A5C @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#E86A5C | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#FFFFFF @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "audit:people:tiles @ world/district:audit/district:audit:static/audit:people:tiles | inst",
+    1
+   ],
+   [
+    "audit:people:lamps @ world/district:audit/district:audit:static/audit:people:lamps | inst",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#F4F4F2 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#0D8390 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#0D8390 | mesh",
+    1
+   ],
+   [
+    "culture:lod1:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod1 | mesh",
+    1
+   ],
+   [
+    "culture:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/culture:static:matcap:ivory|district_culture.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "culture:lod1:static:matcap:dark|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod1 | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:pictures @ world/district:culture/district:culture:static/culture:memory-lane:pictures | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "area:culture_2 @ areas/area:culture_2 | mesh",
+    1
+   ],
+   [
+    "area:culture_1 @ areas/area:culture_1 | mesh",
+    1
+   ],
+   [
+    "area:audit_designers @ areas/area:audit_designers | mesh",
+    1
+   ],
+   [
+    "area:audit_managers @ areas/area:audit_managers | mesh",
+    1
+   ],
+   [
+    "area:audit_researchers @ areas/area:audit_researchers | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ },
+ "tax": {
+  "calls": 85,
+  "callsNoCull": 125,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "tax:dyn:coin @ world/district:tax/tax:dyn:coin | inst",
+    1
+   ],
+   [
+    "anim_innovation_ring_1 @ world/district:innovation/district:innovation:static/anim_innovation_ring_1 | mesh",
+    1
+   ],
+   [
+    "anim_innovation_ring_0 @ world/district:innovation/district:innovation:static/anim_innovation_ring_0 | mesh",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "tax:dyn:plane @ world/district:tax/tax:dyn:plane | inst",
+    1
+   ],
+   [
+    "tax:dyn:percent @ world/district:tax/tax:dyn:percent | inst",
+    1
+   ],
+   [
+    "audit:dyn:barblock @ world/district:audit/audit:dyn:barblock | inst",
+    1
+   ],
+   [
+    "audit:dyn:binder @ world/district:audit/audit:dyn:binder | inst",
+    1
+   ],
+   [
+    "audit:dyn:cone @ world/district:audit/audit:dyn:cone | inst",
+    1
+   ],
+   [
+    "innovation:dyn:eventcube @ world/district:innovation/innovation:dyn:eventcube | inst",
+    1
+   ],
+   [
+    "innovation:dyn:cone @ world/district:innovation/innovation:dyn:cone | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "tax:tree-a @ world/district:tax/district:tax:static/tax:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "audit:lod1:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/district:audit:lod1 | mesh",
+    1
+   ],
+   [
+    "audit:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/audit:static:matcap:ivory|district_audit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "tax:lod0:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/district:tax:lod0 | mesh",
+    1
+   ],
+   [
+    "tax:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/tax:static:matcap:ivory|district_tax.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "tax:lod0:static:matcap:gold|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/district:tax:lod0 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "tax:people:tiles @ world/district:tax/district:tax:static/tax:people:tiles | inst",
+    1
+   ],
+   [
+    "tax:people:lamps @ world/district:tax/district:tax:static/tax:people:lamps | inst",
+    1
+   ],
+   [
+    "tax:people:matcap:ivory||default|#F4F4F2 @ world/district:tax/district:tax:static/tax:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "tax:people:matcap:ivory||default|#00A3E0 @ world/district:tax/district:tax:static/tax:people:matcap:ivory||default|#00A3E0 | mesh",
+    1
+   ],
+   [
+    "innovation:lod1:static:matcap:ivory|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/district:innovation:lod1 | mesh",
+    1
+   ],
+   [
+    "innovation:static:matcap:ivory|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/innovation:static:matcap:ivory|district_innovation.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "innovation:lod1:static:matcap:glass|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/district:innovation:lod1 | mesh",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "area:innovation_2 @ areas/area:innovation_2 | mesh",
+    1
+   ],
+   [
+    "area:innovation_1 @ areas/area:innovation_1 | mesh",
+    1
+   ],
+   [
+    "area:innovation_4 @ areas/area:innovation_4 | mesh",
+    1
+   ],
+   [
+    "area:innovation_3 @ areas/area:innovation_3 | mesh",
+    1
+   ],
+   [
+    "area:tax_managers @ areas/area:tax_managers | mesh",
+    1
+   ],
+   [
+    "area:tax_designers @ areas/area:tax_designers | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ },
+ "consulting": {
+  "calls": 98,
+  "callsNoCull": 138,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "tax:dyn:coin @ world/district:tax/tax:dyn:coin | inst",
+    1
+   ],
+   [
+    "consulting:collect:shuriken @ world/district:consulting/district:consulting:static/consulting:collect:shuriken | inst",
+    1
+   ],
+   [
+    "consulting:dyn:sticky @ world/district:consulting/consulting:dyn:sticky | inst",
+    1
+   ],
+   [
+    "consulting:dyn:gear @ world/district:consulting/consulting:dyn:gear | inst",
+    1
+   ],
+   [
+    "consulting:dyn:bulb @ world/district:consulting/consulting:dyn:bulb | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "hq:dyn:chair @ world/district:hq/hq:dyn:chair | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "tax:dyn:plane @ world/district:tax/tax:dyn:plane | inst",
+    1
+   ],
+   [
+    "tax:dyn:percent @ world/district:tax/tax:dyn:percent | inst",
+    1
+   ],
+   [
+    "consulting:tree-a @ world/district:consulting/district:consulting:static/consulting:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "rnr:tree-b @ world/district:rnr/district:rnr:static/rnr:tree-b | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "tax:tree-a @ world/district:tax/district:tax:static/tax:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "audit:lod1:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/district:audit:lod1 | mesh",
+    1
+   ],
+   [
+    "audit:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/audit:static:matcap:ivory|district_audit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:brand-green|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:glass|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "tax:lod1:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/district:tax:lod1 | mesh",
+    1
+   ],
+   [
+    "tax:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/tax:static:matcap:ivory|district_tax.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "consulting:lod0:static:matcap:ivory|district_consulting.jpg|default||vc @ world/district:consulting/district:consulting:static/district:consulting:lod0 | mesh",
+    1
+   ],
+   [
+    "consulting:static:matcap:ivory|district_consulting.jpg|default||vc @ world/district:consulting/district:consulting:static/consulting:static:matcap:ivory|district_consulting.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "consulting:lod0:static:matcap:stone|district_consulting.jpg|default||vc @ world/district:consulting/district:consulting:static/district:consulting:lod0 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "consulting:people:tiles @ world/district:consulting/district:consulting:static/consulting:people:tiles | inst",
+    1
+   ],
+   [
+    "tax:people:tiles @ world/district:tax/district:tax:static/tax:people:tiles | inst",
+    1
+   ],
+   [
+    "audit:people:tiles @ world/district:audit/district:audit:static/audit:people:tiles | inst",
+    1
+   ],
+   [
+    "consulting:people:lamps @ world/district:consulting/district:consulting:static/consulting:people:lamps | inst",
+    1
+   ],
+   [
+    "tax:people:lamps @ world/district:tax/district:tax:static/tax:people:lamps | inst",
+    1
+   ],
+   [
+    "audit:people:lamps @ world/district:audit/district:audit:static/audit:people:lamps | inst",
+    1
+   ],
+   [
+    "consulting:people:matcap:ivory||default|#F4F4F2 @ world/district:consulting/district:consulting:static/consulting:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "tax:people:matcap:ivory||default|#F4F4F2 @ world/district:tax/district:tax:static/tax:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#F4F4F2 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#0D8390 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#0D8390 | mesh",
+    1
+   ],
+   [
+    "tax:people:matcap:ivory||default|#00A3E0 @ world/district:tax/district:tax:static/tax:people:matcap:ivory||default|#00A3E0 | mesh",
+    1
+   ],
+   [
+    "consulting:people:matcap:ivory||default|#26890D @ world/district:consulting/district:consulting:static/consulting:people:matcap:ivory||default|#26890D | mesh",
+    1
+   ],
+   [
+    "innovation:static:matcap:ivory|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/innovation:static:matcap:ivory|district_innovation.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rnr:static:matcap:ivory|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/rnr:static:matcap:ivory|district_rnr.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rnr:lod1:static:matcap:ivory|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/district:rnr:lod1 | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:tax_managers @ areas/area:tax_managers | mesh",
+    1
+   ],
+   [
+    "area:tax_designers @ areas/area:tax_designers | mesh",
+    1
+   ],
+   [
+    "area:hq_org @ areas/area:hq_org | mesh",
+    1
+   ],
+   [
+    "area:consulting_designers @ areas/area:consulting_designers | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ]
+  ]
+ },
+ "pace": {
+  "calls": 119,
+  "callsNoCull": 160,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "anim_hq_portal @ world/district:hq/district:hq:static/anim_hq_portal | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "decade_drive:collect:golden @ world/district:decade_drive/district:decade_drive:static/decade_drive:collect:golden | inst",
+    1
+   ],
+   [
+    "pace:dyn:cone @ world/district:pace/pace:dyn:cone | inst",
+    1
+   ],
+   [
+    "pace:dyn:flag @ world/district:pace/pace:dyn:flag | inst",
+    1
+   ],
+   [
+    "pace:dyn:tyre @ world/district:pace/pace:dyn:tyre | inst",
+    1
+   ],
+   [
+    "decade_drive:dyn:cone @ world/district:decade_drive/decade_drive:dyn:cone | inst",
+    1
+   ],
+   [
+    "hq:dyn:finalbox @ world/district:hq/hq:dyn:finalbox | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "hq:dyn:chair @ world/district:hq/hq:dyn:chair | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "pace:tree-a @ world/district:pace/district:pace:static/pace:tree-a | inst",
+    1
+   ],
+   [
+    "consulting:tree-a @ world/district:consulting/district:consulting:static/consulting:tree-a | inst",
+    1
+   ],
+   [
+    "studio:tree-a @ world/district:studio/district:studio:static/studio:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "tax:tree-a @ world/district:tax/district:tax:static/tax:tree-a | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:brand-green|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:gold|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:brand-green|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "tax:lod1:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/district:tax:lod1 | mesh",
+    1
+   ],
+   [
+    "tax:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/tax:static:matcap:ivory|district_tax.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "pace:static:matcap:ivory|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/pace:static:matcap:ivory|district_pace.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "pace:lod0:static:matcap:ivory|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/district:pace:lod0 | mesh",
+    1
+   ],
+   [
+    "pace:lod0:static:matcap:dark|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/district:pace:lod0 | mesh",
+    1
+   ],
+   [
+    "studio:lod1:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/district:studio:lod1 | mesh",
+    1
+   ],
+   [
+    "studio:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/studio:static:matcap:ivory|district_studio.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "hq:wins:matcap:ivory||default|#FFFFFF @ world/district:hq/district:hq:static/hq:wins:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "pace:people:tiles @ world/district:pace/district:pace:static/pace:people:tiles | inst",
+    1
+   ],
+   [
+    "consulting:people:tiles @ world/district:consulting/district:consulting:static/consulting:people:tiles | inst",
+    1
+   ],
+   [
+    "studio:people:tiles @ world/district:studio/district:studio:static/studio:people:tiles | inst",
+    1
+   ],
+   [
+    "tax:people:tiles @ world/district:tax/district:tax:static/tax:people:tiles | inst",
+    1
+   ],
+   [
+    "catalyst:people:tiles @ world/district:catalyst/district:catalyst:static/catalyst:people:tiles | inst",
+    1
+   ],
+   [
+    "pace:people:lamps @ world/district:pace/district:pace:static/pace:people:lamps | inst",
+    1
+   ],
+   [
+    "consulting:people:lamps @ world/district:consulting/district:consulting:static/consulting:people:lamps | inst",
+    1
+   ],
+   [
+    "studio:people:lamps @ world/district:studio/district:studio:static/studio:people:lamps | inst",
+    1
+   ],
+   [
+    "tax:people:lamps @ world/district:tax/district:tax:static/tax:people:lamps | inst",
+    1
+   ],
+   [
+    "pace:people:matcap:ivory||default|#F4F4F2 @ world/district:pace/district:pace:static/pace:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "consulting:people:matcap:ivory||default|#F4F4F2 @ world/district:consulting/district:consulting:static/consulting:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#F4F4F2 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "tax:people:matcap:ivory||default|#F4F4F2 @ world/district:tax/district:tax:static/tax:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#F4F4F2 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "tax:people:matcap:ivory||default|#00A3E0 @ world/district:tax/district:tax:static/tax:people:matcap:ivory||default|#00A3E0 | mesh",
+    1
+   ],
+   [
+    "pace:people:matcap:ivory||default|#ED8B00 @ world/district:pace/district:pace:static/pace:people:matcap:ivory||default|#ED8B00 | mesh",
+    1
+   ],
+   [
+    "consulting:people:matcap:ivory||default|#26890D @ world/district:consulting/district:consulting:static/consulting:people:matcap:ivory||default|#26890D | mesh",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#62B5E5 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#62B5E5 | mesh",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#007680 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#007680 | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:hq_leadership @ areas/area:hq_leadership | mesh",
+    1
+   ],
+   [
+    "area:hq_org @ areas/area:hq_org | mesh",
+    1
+   ],
+   [
+    "area:hq_submission_portal @ areas/area:hq_submission_portal | mesh",
+    1
+   ],
+   [
+    "area:studio_designers @ areas/area:studio_designers | mesh",
+    1
+   ],
+   [
+    "area:year_10 @ areas/area:year_10 | mesh",
+    1
+   ],
+   [
+    "area:year_9 @ areas/area:year_9 | mesh",
+    1
+   ],
+   [
+    "area:year_8 @ areas/area:year_8 | mesh",
+    1
+   ],
+   [
+    "area:year_7 @ areas/area:year_7 | mesh",
+    1
+   ],
+   [
+    "area:year_6 @ areas/area:year_6 | mesh",
+    1
+   ],
+   [
+    "area:year_5 @ areas/area:year_5 | mesh",
+    1
+   ],
+   [
+    "area:pace_designers @ areas/area:pace_designers | mesh",
+    1
+   ],
+   [
+    "area:pace_managers @ areas/area:pace_managers | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:portal @ world/district:hq/district:hq:static/anim_hq_portal | mesh",
+    1
+   ]
+  ]
+ },
+ "studio": {
+  "calls": 103,
+  "callsNoCull": 145,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "decade_drive:collect:golden @ world/district:decade_drive/district:decade_drive:static/decade_drive:collect:golden | inst",
+    1
+   ],
+   [
+    "studio:dyn:frame @ world/district:studio/studio:dyn:frame | inst",
+    1
+   ],
+   [
+    "studio:dyn:crayon @ world/district:studio/studio:dyn:crayon | inst",
+    1
+   ],
+   [
+    "studio:dyn:paintcan @ world/district:studio/studio:dyn:paintcan | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "catalyst:dyn:globe @ world/district:catalyst/catalyst:dyn:globe | inst",
+    1
+   ],
+   [
+    "catalyst:dyn:luggage @ world/district:catalyst/catalyst:dyn:luggage | inst",
+    1
+   ],
+   [
+    "studio:tree-a @ world/district:studio/district:studio:static/studio:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "toolkit:tree-b @ world/district:toolkit/district:toolkit:static/toolkit:tree-b | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "audit:lod1:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/district:audit:lod1 | mesh",
+    1
+   ],
+   [
+    "audit:static:matcap:ivory|district_audit.jpg|default||vc @ world/district:audit/district:audit:static/audit:static:matcap:ivory|district_audit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:lod1:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/district:hq:lod1 | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod0:static:matcap:gold|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod0 | mesh",
+    1
+   ],
+   [
+    "studio:lod0:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/district:studio:lod0 | mesh",
+    1
+   ],
+   [
+    "studio:static:matcap:ivory|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/studio:static:matcap:ivory|district_studio.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "studio:lod0:static:matcap:stone|district_studio.jpg|default||vc @ world/district:studio/district:studio:static/district:studio:lod0 | mesh",
+    1
+   ],
+   [
+    "catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:stone|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "toolkit:signposts:matcap:ivory||default|#FFFFFF @ world/district:toolkit/district:toolkit:static/toolkit:signposts:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "studio:people:tiles @ world/district:studio/district:studio:static/studio:people:tiles | inst",
+    1
+   ],
+   [
+    "catalyst:people:tiles @ world/district:catalyst/district:catalyst:static/catalyst:people:tiles | inst",
+    1
+   ],
+   [
+    "audit:people:tiles @ world/district:audit/district:audit:static/audit:people:tiles | inst",
+    1
+   ],
+   [
+    "studio:people:lamps @ world/district:studio/district:studio:static/studio:people:lamps | inst",
+    1
+   ],
+   [
+    "catalyst:people:lamps @ world/district:catalyst/district:catalyst:static/catalyst:people:lamps | inst",
+    1
+   ],
+   [
+    "audit:people:lamps @ world/district:audit/district:audit:static/audit:people:lamps | inst",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#F4F4F2 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#F4F4F2 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#F4F4F2 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "audit:people:matcap:ivory||default|#0D8390 @ world/district:audit/district:audit:static/audit:people:matcap:ivory||default|#0D8390 | mesh",
+    1
+   ],
+   [
+    "studio:people:matcap:ivory||default|#62B5E5 @ world/district:studio/district:studio:static/studio:people:matcap:ivory||default|#62B5E5 | mesh",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#007680 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#007680 | mesh",
+    1
+   ],
+   [
+    "toolkit:lod1:static:matcap:ivory|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/district:toolkit:lod1 | mesh",
+    1
+   ],
+   [
+    "toolkit:static:matcap:ivory|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/toolkit:static:matcap:ivory|district_toolkit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "toolkit:signposts:matcap:ivory||default|#53565A @ world/district:toolkit/district:toolkit:static/toolkit:signposts:matcap:ivory||default|#53565A | mesh",
+    1
+   ],
+   [
+    "toolkit:signposts:arms @ world/district:toolkit/district:toolkit:static/toolkit:signposts:arms | inst",
+    1
+   ],
+   [
+    "culture:lod1:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod1 | mesh",
+    1
+   ],
+   [
+    "culture:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/culture:static:matcap:ivory|district_culture.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:catalyst_team @ areas/area:catalyst_team | mesh",
+    1
+   ],
+   [
+    "area:toolkit_2 @ areas/area:toolkit_2 | mesh",
+    1
+   ],
+   [
+    "area:toolkit_1 @ areas/area:toolkit_1 | mesh",
+    1
+   ],
+   [
+    "area:toolkit_3 @ areas/area:toolkit_3 | mesh",
+    1
+   ],
+   [
+    "area:studio_designers @ areas/area:studio_designers | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ },
+ "catalyst": {
+  "calls": 79,
+  "callsNoCull": 123,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "catalyst:dyn:globe @ world/district:catalyst/catalyst:dyn:globe | inst",
+    1
+   ],
+   [
+    "catalyst:dyn:luggage @ world/district:catalyst/catalyst:dyn:luggage | inst",
+    1
+   ],
+   [
+    "catalyst:collect:shuriken @ world/district:catalyst/district:catalyst:static/catalyst:collect:shuriken | inst",
+    1
+   ],
+   [
+    "culture:dyn:balloon @ world/district:culture/culture:dyn:balloon | inst",
+    1
+   ],
+   [
+    "culture:dyn:beachball @ world/district:culture/culture:dyn:beachball | inst",
+    1
+   ],
+   [
+    "culture:dyn:crate @ world/district:culture/culture:dyn:crate | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/catalyst:static:matcap:ivory|district_catalyst.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:lod0:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod0 | mesh",
+    1
+   ],
+   [
+    "catalyst:lod0:static:matcap:stone|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod0 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#E86A5C @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#E86A5C | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#FFFFFF @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "catalyst:people:tiles @ world/district:catalyst/district:catalyst:static/catalyst:people:tiles | inst",
+    1
+   ],
+   [
+    "catalyst:people:lamps @ world/district:catalyst/district:catalyst:static/catalyst:people:lamps | inst",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#F4F4F2 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "catalyst:people:matcap:ivory||default|#007680 @ world/district:catalyst/district:catalyst:static/catalyst:people:matcap:ivory||default|#007680 | mesh",
+    1
+   ],
+   [
+    "culture:lod1:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod1 | mesh",
+    1
+   ],
+   [
+    "culture:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/culture:static:matcap:ivory|district_culture.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "culture:lod1:static:matcap:dark|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod1 | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:pictures @ world/district:culture/district:culture:static/culture:memory-lane:pictures | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "area:culture_2 @ areas/area:culture_2 | mesh",
+    1
+   ],
+   [
+    "area:culture_1 @ areas/area:culture_1 | mesh",
+    1
+   ],
+   [
+    "area:culture_4 @ areas/area:culture_4 | mesh",
+    1
+   ],
+   [
+    "area:culture_3 @ areas/area:culture_3 | mesh",
+    1
+   ],
+   [
+    "area:catalyst_team @ areas/area:catalyst_team | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ },
+ "innovation": {
+  "calls": 68,
+  "callsNoCull": 115,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "anim_innovation_ring_1 @ world/district:innovation/district:innovation:static/anim_innovation_ring_1 | mesh",
+    1
+   ],
+   [
+    "anim_innovation_ring_0 @ world/district:innovation/district:innovation:static/anim_innovation_ring_0 | mesh",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "innovation:dyn:eventcube @ world/district:innovation/innovation:dyn:eventcube | inst",
+    1
+   ],
+   [
+    "innovation:dyn:cone @ world/district:innovation/innovation:dyn:cone | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "innovation:newsstand:matcap:brand-green||default| @ world/district:innovation/district:innovation:static/innovation:newsstand:matcap:brand-green||default| | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "innovation:newsstand:matcap:dark||default| @ world/district:innovation/district:innovation:static/innovation:newsstand:matcap:dark||default| | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "innovation:newsstand:matcap:ivory||default|#FFFFFF @ world/district:innovation/district:innovation:static/innovation:newsstand:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "innovation:lod0:static:matcap:ivory|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/district:innovation:lod0 | mesh",
+    1
+   ],
+   [
+    "innovation:static:matcap:ivory|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/innovation:static:matcap:ivory|district_innovation.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "innovation:lod0:static:matcap:glass|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/district:innovation:lod0 | mesh",
+    1
+   ],
+   [
+    "innovation:newsstand:matcap:ivory||default|#00ABAB @ world/district:innovation/district:innovation:static/innovation:newsstand:matcap:ivory||default|#00ABAB | mesh",
+    1
+   ],
+   [
+    "innovation:newsstand:covers @ world/district:innovation/district:innovation:static/innovation:newsstand:covers | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "area:innovation_2 @ areas/area:innovation_2 | mesh",
+    1
+   ],
+   [
+    "area:innovation_1 @ areas/area:innovation_1 | mesh",
+    1
+   ],
+   [
+    "area:innovation_4 @ areas/area:innovation_4 | mesh",
+    1
+   ],
+   [
+    "area:innovation_3 @ areas/area:innovation_3 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ]
+  ]
+ },
+ "rnr": {
+  "calls": 79,
+  "callsNoCull": 121,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "rnr:dyn:pin @ world/district:rnr/rnr:dyn:pin | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "rnr:dyn:bowlingball @ world/district:rnr/rnr:dyn:bowlingball | inst",
+    1
+   ],
+   [
+    "tax:dyn:plane @ world/district:tax/tax:dyn:plane | inst",
+    1
+   ],
+   [
+    "tax:dyn:percent @ world/district:tax/tax:dyn:percent | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "rnr:tree-b @ world/district:rnr/district:rnr:static/rnr:tree-b | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "tax:tree-a @ world/district:tax/district:tax:static/tax:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "innovation:tree-b @ world/district:innovation/district:innovation:static/innovation:tree-b | inst",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "tax:lod1:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/district:tax:lod1 | mesh",
+    1
+   ],
+   [
+    "tax:static:matcap:ivory|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/tax:static:matcap:ivory|district_tax.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "tax:lod1:static:matcap:gold|district_tax.jpg|default||vc @ world/district:tax/district:tax:static/district:tax:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "rnr:trophies:dyn:trophy-spot @ world/district:rnr/rnr:trophies:dyn:trophy-spot | inst",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "rnr:stars:matcap:ivory||default|#FFFFFF @ world/district:rnr/district:rnr:static/rnr:stars:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "rnr:trophies:dyn:trophy-outstanding @ world/district:rnr/rnr:trophies:dyn:trophy-outstanding | inst",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "rnr:brightstar @ world/district:rnr/district:rnr:static/rnr:brightstar | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "innovation:static:matcap:ivory|district_innovation.jpg|default||vc @ world/district:innovation/district:innovation:static/innovation:static:matcap:ivory|district_innovation.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rnr:static:matcap:ivory|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/rnr:static:matcap:ivory|district_rnr.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rnr:lod0:static:matcap:ivory|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/district:rnr:lod0 | mesh",
+    1
+   ],
+   [
+    "rnr:lod0:static:matcap:gold|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/district:rnr:lod0 | mesh",
+    1
+   ],
+   [
+    "rnr:tray:spot:matcap:glass||default| @ world/district:rnr/district:rnr:static/rnr:tray:spot:matcap:glass||default| | mesh",
+    1
+   ],
+   [
+    "rnr:tray:applause:matcap:glass||default| @ world/district:rnr/district:rnr:static/rnr:tray:applause:matcap:glass||default| | mesh",
+    1
+   ],
+   [
+    "rnr:tray:outstanding:matcap:glass||default| @ world/district:rnr/district:rnr:static/rnr:tray:outstanding:matcap:glass||default| | mesh",
+    1
+   ],
+   [
+    "rnr:trophies:dyn:trophy-applause @ world/district:rnr/rnr:trophies:dyn:trophy-applause | inst",
+    1
+   ],
+   [
+    "rnr:stars:matcap:ivory||default|#E3B505 @ world/district:rnr/district:rnr:static/rnr:stars:matcap:ivory||default|#E3B505 | mesh",
+    1
+   ],
+   [
+    "rnr:labels @ world/district:rnr/district:rnr:static/rnr:labels | inst",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:rnr_3 @ areas/area:rnr_3 | mesh",
+    1
+   ],
+   [
+    "area:rnr_1 @ areas/area:rnr_1 | mesh",
+    1
+   ],
+   [
+    "area:rnr_2 @ areas/area:rnr_2 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ]
+  ]
+ },
+ "lnd": {
+  "calls": 102,
+  "callsNoCull": 144,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "decade_drive:collect:golden @ world/district:decade_drive/district:decade_drive:static/decade_drive:collect:golden | inst",
+    1
+   ],
+   [
+    "lnd:dyn:soccer @ world/district:lnd/lnd:dyn:soccer | inst",
+    1
+   ],
+   [
+    "lnd:dyn:jenga @ world/district:lnd/lnd:dyn:jenga | inst",
+    1
+   ],
+   [
+    "consulting:collect:shuriken @ world/district:consulting/district:consulting:static/consulting:collect:shuriken | inst",
+    1
+   ],
+   [
+    "consulting:dyn:sticky @ world/district:consulting/consulting:dyn:sticky | inst",
+    1
+   ],
+   [
+    "consulting:dyn:gear @ world/district:consulting/consulting:dyn:gear | inst",
+    1
+   ],
+   [
+    "decade_drive:dyn:cone @ world/district:decade_drive/decade_drive:dyn:cone | inst",
+    1
+   ],
+   [
+    "base:dyn:fingerpost @ world/district:base/base:dyn:fingerpost | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "hq:dyn:planter @ world/district:hq/hq:dyn:planter | inst",
+    1
+   ],
+   [
+    "lnd:tree-b @ world/district:lnd/district:lnd:static/lnd:tree-b | inst",
+    1
+   ],
+   [
+    "pace:tree-a @ world/district:pace/district:pace:static/pace:tree-a | inst",
+    1
+   ],
+   [
+    "consulting:tree-a @ world/district:consulting/district:consulting:static/consulting:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "rnr:tree-b @ world/district:rnr/district:rnr:static/rnr:tree-b | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "tax:tree-a @ world/district:tax/district:tax:static/tax:tree-a | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "audit:tree-a @ world/district:audit/district:audit:static/audit:tree-a | inst",
+    1
+   ],
+   [
+    "hq:static:matcap:brand-green|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:brand-green|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "hq:static:matcap:ivory|district_hq.jpg|default||vc @ world/district:hq/district:hq:static/hq:static:matcap:ivory|district_hq.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/decade_drive:static:matcap:ivory|district_decade_drive.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "decade_drive:lod1:static:matcap:gold|district_decade_drive.jpg|default||vc @ world/district:decade_drive/district:decade_drive:static/district:decade_drive:lod1 | mesh",
+    1
+   ],
+   [
+    "pace:static:matcap:ivory|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/pace:static:matcap:ivory|district_pace.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "pace:lod1:static:matcap:ivory|district_pace.jpg|default||vc @ world/district:pace/district:pace:static/district:pace:lod1 | mesh",
+    1
+   ],
+   [
+    "consulting:lod1:static:matcap:ivory|district_consulting.jpg|default||vc @ world/district:consulting/district:consulting:static/district:consulting:lod1 | mesh",
+    1
+   ],
+   [
+    "consulting:static:matcap:ivory|district_consulting.jpg|default||vc @ world/district:consulting/district:consulting:static/consulting:static:matcap:ivory|district_consulting.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "consulting:lod1:static:matcap:stone|district_consulting.jpg|default||vc @ world/district:consulting/district:consulting:static/district:consulting:lod1 | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "lnd:garden:matcap:brand-green||default| @ world/district:lnd/district:lnd:static/lnd:garden:matcap:brand-green||default| | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "lnd:garden:matcap:ivory||default|#F27BA5 @ world/district:lnd/district:lnd:static/lnd:garden:matcap:ivory||default|#F27BA5 | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "pace:people:tiles @ world/district:pace/district:pace:static/pace:people:tiles | inst",
+    1
+   ],
+   [
+    "consulting:people:tiles @ world/district:consulting/district:consulting:static/consulting:people:tiles | inst",
+    1
+   ],
+   [
+    "pace:people:lamps @ world/district:pace/district:pace:static/pace:people:lamps | inst",
+    1
+   ],
+   [
+    "consulting:people:lamps @ world/district:consulting/district:consulting:static/consulting:people:lamps | inst",
+    1
+   ],
+   [
+    "pace:people:matcap:ivory||default|#F4F4F2 @ world/district:pace/district:pace:static/pace:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "consulting:people:matcap:ivory||default|#F4F4F2 @ world/district:consulting/district:consulting:static/consulting:people:matcap:ivory||default|#F4F4F2 | mesh",
+    1
+   ],
+   [
+    "pace:people:matcap:ivory||default|#ED8B00 @ world/district:pace/district:pace:static/pace:people:matcap:ivory||default|#ED8B00 | mesh",
+    1
+   ],
+   [
+    "consulting:people:matcap:ivory||default|#26890D @ world/district:consulting/district:consulting:static/consulting:people:matcap:ivory||default|#26890D | mesh",
+    1
+   ],
+   [
+    "rnr:static:matcap:ivory|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/rnr:static:matcap:ivory|district_rnr.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "rnr:lod1:static:matcap:ivory|district_rnr.jpg|default||vc @ world/district:rnr/district:rnr:static/district:rnr:lod1 | mesh",
+    1
+   ],
+   [
+    "rnr:labels @ world/district:rnr/district:rnr:static/rnr:labels | inst",
+    1
+   ],
+   [
+    "lnd:static:matcap:ivory|district_lnd.jpg|default||vc @ world/district:lnd/district:lnd:static/lnd:static:matcap:ivory|district_lnd.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "lnd:lod0:static:matcap:ivory|district_lnd.jpg|default||vc @ world/district:lnd/district:lnd:static/district:lnd:lod0 | mesh",
+    1
+   ],
+   [
+    "lnd:lod0:static:matcap:dark|district_lnd.jpg|default||vc @ world/district:lnd/district:lnd:static/district:lnd:lod0 | mesh",
+    1
+   ],
+   [
+    "lnd:garden:matcap:ivory||default|#7F5BA6 @ world/district:lnd/district:lnd:static/lnd:garden:matcap:ivory||default|#7F5BA6 | mesh",
+    1
+   ],
+   [
+    "lnd:garden:plates @ world/district:lnd/district:lnd:static/lnd:garden:plates | inst",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "area:consulting_designers @ areas/area:consulting_designers | mesh",
+    1
+   ],
+   [
+    "area:pace_managers @ areas/area:pace_managers | mesh",
+    1
+   ],
+   [
+    "area:lnd_1 @ areas/area:lnd_1 | mesh",
+    1
+   ],
+   [
+    "area:lnd_2 @ areas/area:lnd_2 | mesh",
+    1
+   ],
+   [
+    "area:lnd_3 @ areas/area:lnd_3 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ },
+ "toolkit": {
+  "calls": 77,
+  "callsNoCull": 123,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "toolkit:dyn:toolbox @ world/district:toolkit/toolkit:dyn:toolbox | inst",
+    1
+   ],
+   [
+    "toolkit:dyn:spanner @ world/district:toolkit/toolkit:dyn:spanner | inst",
+    1
+   ],
+   [
+    "toolkit:collect:shuriken @ world/district:toolkit/district:toolkit:static/toolkit:collect:shuriken | inst",
+    1
+   ],
+   [
+    "catalyst:collect:shuriken @ world/district:catalyst/district:catalyst:static/catalyst:collect:shuriken | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "toolkit:tree-b @ world/district:toolkit/district:toolkit:static/toolkit:tree-b | inst",
+    1
+   ],
+   [
+    "catalyst:tree-a @ world/district:catalyst/district:catalyst:static/catalyst:tree-a | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:ivory|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "catalyst:lod1:static:matcap:stone|district_catalyst.jpg|default||vc @ world/district:catalyst/district:catalyst:static/district:catalyst:lod1 | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#E86A5C @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#E86A5C | mesh",
+    1
+   ],
+   [
+    "toolkit:signposts:matcap:ivory||default|#FFFFFF @ world/district:toolkit/district:toolkit:static/toolkit:signposts:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#FFFFFF @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "toolkit:lod0:static:matcap:ivory|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/district:toolkit:lod0 | mesh",
+    1
+   ],
+   [
+    "toolkit:static:matcap:ivory|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/toolkit:static:matcap:ivory|district_toolkit.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "toolkit:dyn:brick @ world/district:toolkit/toolkit:dyn:brick | inst",
+    1
+   ],
+   [
+    "toolkit:lod0:static:matcap:red-tape|district_toolkit.jpg|default||vc @ world/district:toolkit/district:toolkit:static/district:toolkit:lod0 | mesh",
+    1
+   ],
+   [
+    "toolkit:signposts:matcap:ivory||default|#53565A @ world/district:toolkit/district:toolkit:static/toolkit:signposts:matcap:ivory||default|#53565A | mesh",
+    1
+   ],
+   [
+    "toolkit:signposts:arms @ world/district:toolkit/district:toolkit:static/toolkit:signposts:arms | inst",
+    1
+   ],
+   [
+    "culture:lod1:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod1 | mesh",
+    1
+   ],
+   [
+    "culture:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/culture:static:matcap:ivory|district_culture.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:pictures @ world/district:culture/district:culture:static/culture:memory-lane:pictures | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "area:toolkit_2 @ areas/area:toolkit_2 | mesh",
+    1
+   ],
+   [
+    "area:toolkit_1 @ areas/area:toolkit_1 | mesh",
+    1
+   ],
+   [
+    "area:toolkit_3 @ areas/area:toolkit_3 | mesh",
+    1
+   ],
+   [
+    "area:toolkit_4 @ areas/area:toolkit_4 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ]
+  ]
+ },
+ "culture": {
+  "calls": 66,
+  "callsNoCull": 112,
+  "groups": [
+   [
+    "wheel_FL_hub @ vehicle/wheel_FL/wheel_FL_hub | mesh",
+    4
+   ],
+   [
+    "wheel_FL @ vehicle/wheel_FL | mesh",
+    4
+   ],
+   [
+    "? @  | mesh",
+    3
+   ],
+   [
+    "base:lamp @ world/district:base/district:base:static/base:lamp | inst",
+    2
+   ],
+   [
+    "sky @ sky | mesh",
+    1
+   ],
+   [
+    "base:collect:dot @ world/district:base/district:base:static/base:collect:dot | inst",
+    1
+   ],
+   [
+    "base:collect:shuriken @ world/district:base/district:base:static/base:collect:shuriken | inst",
+    1
+   ],
+   [
+    "culture:dyn:balloon @ world/district:culture/culture:dyn:balloon | inst",
+    1
+   ],
+   [
+    "culture:dyn:beachball @ world/district:culture/culture:dyn:beachball | inst",
+    1
+   ],
+   [
+    "culture:dyn:crate @ world/district:culture/culture:dyn:crate | inst",
+    1
+   ],
+   [
+    "base:tree-c @ world/district:base/district:base:static/base:tree-c | inst",
+    1
+   ],
+   [
+    "base:tree-a @ world/district:base/district:base:static/base:tree-a | inst",
+    1
+   ],
+   [
+    "base:tree-b @ world/district:base/district:base:static/base:tree-b | inst",
+    1
+   ],
+   [
+    "culture:tree-b @ world/district:culture/district:culture:static/culture:tree-b | inst",
+    1
+   ],
+   [
+    "base:static:matcap:accent-cool|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:accent-cool|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:stone|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:stone|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:ivory|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:ivory|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "base:static:matcap:dark|district_base.jpg|default||vc @ world/district:base/district:base:static/base:static:matcap:dark|district_base.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "ground @ world/district:base/ground | mesh",
+    1
+   ],
+   [
+    "antenna_digits @ vehicle/antenna-pivot/antenna/antenna_digits | mesh",
+    1
+   ],
+   [
+    "antenna_rod @ vehicle/antenna-pivot/antenna/antenna_rod | mesh",
+    1
+   ],
+   [
+    "mascots:blob_percy_hat @ showcase/mascots:blob_percy_hat | inst",
+    1
+   ],
+   [
+    "mascots:blob_lnd_prop @ showcase/mascots:blob_lnd_prop | inst",
+    1
+   ],
+   [
+    "mascots:body @ showcase/mascots:body | inst",
+    1
+   ],
+   [
+    "mascots:arm_L @ showcase/mascots:arm_L | inst",
+    1
+   ],
+   [
+    "mascots:arm_R @ showcase/mascots:arm_R | inst",
+    1
+   ],
+   [
+    "mascots:blob_toolkit_prop @ showcase/mascots:blob_toolkit_prop | inst",
+    1
+   ],
+   [
+    "mascots:blob_culture_hat @ showcase/mascots:blob_culture_hat | inst",
+    1
+   ],
+   [
+    "antenna_pennant @ vehicle/antenna-pivot/antenna/antenna_pennant | mesh",
+    1
+   ],
+   [
+    "cart_body @ vehicle/chassis-visual/Scene/cart_body | mesh",
+    1
+   ],
+   [
+    "cart_rollbar @ vehicle/chassis-visual/Scene/cart_rollbar | mesh",
+    1
+   ],
+   [
+    "cart_lamps @ vehicle/chassis-visual/Scene/cart_lamps | mesh",
+    1
+   ],
+   [
+    "cart_seats @ vehicle/chassis-visual/Scene/cart_seats | mesh",
+    1
+   ],
+   [
+    "cart_trim @ vehicle/chassis-visual/Scene/cart_trim | mesh",
+    1
+   ],
+   [
+    "mascots:face @ showcase/mascots:face | inst",
+    1
+   ],
+   [
+    "mascots:blob_innovation_prop @ showcase/mascots:blob_innovation_prop | inst",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#E86A5C @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#E86A5C | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:matcap:ivory||default|#FFFFFF @ world/district:culture/district:culture:static/culture:memory-lane:matcap:ivory||default|#FFFFFF | mesh",
+    1
+   ],
+   [
+    "mascots:blob_rnr_prop @ showcase/mascots:blob_rnr_prop | inst",
+    1
+   ],
+   [
+    "champions:posts @ showcase/champions:posts | inst",
+    1
+   ],
+   [
+    "champions:plates @ showcase/champions:plates | inst",
+    1
+   ],
+   [
+    "culture:lod0:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod0 | mesh",
+    1
+   ],
+   [
+    "culture:static:matcap:ivory|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/culture:static:matcap:ivory|district_culture.jpg|default||vc | mesh",
+    1
+   ],
+   [
+    "culture:lod0:static:matcap:dark|district_culture.jpg|default||vc @ world/district:culture/district:culture:static/district:culture:lod0 | mesh",
+    1
+   ],
+   [
+    "culture:memory-lane:pictures @ world/district:culture/district:culture:static/culture:memory-lane:pictures | inst",
+    1
+   ],
+   [
+    "vehicle-shadow @ vehicle-shadow | mesh",
+    1
+   ],
+   [
+    "light_brake_L @ vehicle/chassis-visual/Scene/light_brake_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_L @ vehicle/chassis-visual/Scene/light_reverse_L | mesh",
+    1
+   ],
+   [
+    "light_reverse_R @ vehicle/chassis-visual/Scene/light_reverse_R | mesh",
+    1
+   ],
+   [
+    "light_brake_R @ vehicle/chassis-visual/Scene/light_brake_R | mesh",
+    1
+   ],
+   [
+    "blob-shadows @ blob-shadows | inst",
+    1
+   ],
+   [
+    "area:culture_2 @ areas/area:culture_2 | mesh",
+    1
+   ],
+   [
+    "area:culture_1 @ areas/area:culture_1 | mesh",
+    1
+   ],
+   [
+    "area:culture_4 @ areas/area:culture_4 | mesh",
+    1
+   ],
+   [
+    "area:culture_3 @ areas/area:culture_3 | mesh",
+    1
+   ],
+   [
+    "area-fence @ area-markers/area-fence | inst",
+    1
+   ],
+   [
+    "area-labels @ area-markers/area-labels | inst",
+    1
+   ],
+   [
+    "vfx:glow @ vfx/vfx:glow | mesh",
+    1
+   ]
+  ]
+ }
+}

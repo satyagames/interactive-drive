@@ -154,6 +154,7 @@ what was tested, how, and what's still open, with owners.
 | Handbrake drift | `Q` | RB / R1 | — |
 | Horn (the car hops) | `H` | LB / L1 | — |
 | Interact | `Enter` / `E` | A / ✕ | ↵ |
+| Open what you point at | click it (hover shows what it is) · `Tab` to **Things in view**, then `Enter` | — | tap it · press and hold to see what it is |
 | Switch camera (iso / chase) | `C` | Y / △ | — |
 | Respawn at the nearest spawn | `R` | View / Share | ⟲ |
 | Zoom | mouse wheel | — | pinch |
@@ -161,6 +162,16 @@ what was tested, how, and what's still open, with owners.
 | Back to the car | `F` · double-click the floor · the **Back to car** chip · just drive | drive | double-tap the floor · **Back to car** |
 | Overview of the whole arena | `O` (again to return) | — | pinch out |
 | Mute · Passport · Menu | `M` · `P` · `Esc` | — · D-pad up · Menu | Menu button |
+
+**Hover and click** (doc 16 V7, `src/world/pointer.js`): station pads, exhibits
+(boards, frames, covers, signpost arms, team walls, reset pads), the floor arrows
+at the Deadline Loop and the mascots light up under the mouse, with a tooltip and
+a soft tick; a click does what driving there and pressing Enter does (a floor
+arrow looks down its spoke; a mascot waves and speaks). A click is a press under
+6 px and 250 ms; anything longer is a drag. Nothing reacts through the HUD,
+minimap or panels, during the opening or with the menu open. Tunables in
+`settings.pointer` (`#debug` → Iso camera → Hover & click, where the optional
+click-to-nudge for light props lives, off by default).
 
 Nothing moves until **Start** (which also turns the sound on). `M` mutes
 everything; Esc closes the topmost panel, and with nothing open it opens the
@@ -266,6 +277,9 @@ src/
     reveal.js         district reveals + the opening's drops (the "10", then the title in reading order)
     opening.js        the opening's timeline: full / short / reduced versions, skip, control-live (doc 16 V6)
     openingSigns.js   the opening's floor label at the gate and the painted controls
+    pointer.js        hover and click things in the world: analytic target boxes, one pick a
+                      frame at most, the shared hover brighten, tap / long press (doc 16 V7)
+    floorArrows.js    the Deadline Loop floor arrows as "look there" click targets
     impacts.js        Rapier contact-force events -> `impact` events (VFX, SFX)
   game/
     index.js          composes the game layer; main.js feeds it world events
@@ -311,6 +325,8 @@ src/
     gameHud.js        rank/XP/passport ring, counters, dash panel, toasts
     passportScreen.js the Passport (P): stamps, badges, records, skins, Reset
     soundPanel.js     Sound (Menu → Audio): mute + Master/Music/Effects/Ambience sliders
+    pointerTip.js     the hover tooltip ("Click to open …")
+    pointables.js     Things in view: Tab from the game to a button per object on screen
   camera/
     cameraRig.js      owns both cameras, routes to settings.cameraMode (C)
     isoFollowCamera.js  default: the reference's fixed-angle follow + zoom + intro

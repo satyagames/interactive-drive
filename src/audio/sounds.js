@@ -24,6 +24,10 @@ import { noise, note, tone } from './synth.js'
  *   opening ...... whoosh as the world rises, a low thump under the "10",
  *                  a soft knock per title letter, the cart's horn, and a
  *                  blip for the reduced-motion fade (doc 16 V6)
+ *   pointer ...... a short soft tick when the mouse (or keyboard focus) lands on
+ *                  something clickable, at most one per \`pointer.tickGap\` s; a
+ *                  low pop for a prop nudge (doc 16 V7). A click itself is heard
+ *                  as whatever it opens (the station chime)
  *
  * Each sound is one voice (a gain node every part of it goes into); at
  * most \`settings.audio.maxVoices\` play at once and the rest are dropped.
@@ -250,6 +254,20 @@ export function createSounds({ ctx, bus, noiseBuffers, voices, vehicle, camera }
     }
   }
 
+  // ---- hover and click in the world (doc 16 V7) --------------------------------------
+
+  let lastTick = -Infinity
+  function pointer({ type }) {
+    if (type === 'hover') {
+      const now = ctx.currentTime
+      if (now - lastTick < settings.pointer.tickGap) return
+      lastTick = now
+      play((out, at) => tone(ctx, out, { freq: 1760, to: 1480, at, attack: 0.002, decay: 0.035, gain: 0.035 }))
+    } else if (type === 'nudge') {
+      play((out, at) => tone(ctx, out, { freq: 240, to: 150, at, decay: 0.08, gain: 0.08 }))
+    }
+  }
+
   function morse() {
     play((out, at) => {
       let t = 0
@@ -293,6 +311,7 @@ export function createSounds({ ctx, bus, noiseBuffers, voices, vehicle, camera }
       })
       events.on('finale', () => fanfare(true))
       events.on('opening', opening)
+      events.on('pointer', pointer)
     },
   }
 }

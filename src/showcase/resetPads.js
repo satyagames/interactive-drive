@@ -55,6 +55,8 @@ export function createResetPads(ctx) {
         shown: () => info.staticGroup.visible && info.staticGroup.scale.x > 0.5,
       })
       ctx.hotspots.add({
+        district: info.id,
+        box: { x: at.x, y: 0.15, z: at.z, hx: settings.showcase.resetPadSize / 2, hy: 0.15, hz: settings.showcase.resetPadSize / 2, yaw: 0 },
         test: near(at, settings.showcase.resetPadSize),
         label: () => action,
         action: () => action,

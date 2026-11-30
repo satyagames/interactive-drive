@@ -48,6 +48,8 @@ Nothing under an attribution-required or non-commercial licence.
 | `intro_thump.ogg` | the opening: the golden "10" lands | sine drop 73 → 30 Hz + low-passed brown noise | CC0 |
 | `intro_letter_{1..3}.ogg` | the opening: each title letter lands | short sine drop + band-passed noise | CC0 |
 | `ui_blip.ogg` | the opening under reduced motion (fade instead of movement) | sine glide 660 → 990 Hz | commissioned |
+| `ui_hover_tick.ogg` | the pointer lands on something clickable in the world (doc 16 V7); at most one per 0.12 s | sine glide 1760 → 1480 Hz, 35 ms | commissioned |
+| `ui_nudge.ogg` | a prop nudged by a click (optional, off by default) | sine drop 240 → 150 Hz | CC0 |
 | `amb_wind.ogg` | arena air (stereo loop) | brown noise | CC0 |
 | `amb_hq_office.ogg` | HQ office hum (loop) | brown noise + low pad | CC0 |
 | `amb_studio_{pencil,keys}_{1..4}.ogg` | Studio grains | noise grains | CC0 |

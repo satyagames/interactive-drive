@@ -23,13 +23,50 @@ import { t } from '../content/ui.js'
  *
  * `near(position, size)` is the test for a single point, with a fence `size`
  * m square (default `settings.areas.fence.hotspotSize`).
+ *
+ * Mouse and keyboard (doc 16 V7, `world/pointer.js`): a spot that can be clicked gives
+ * `targets() -> [{ item, box }]` (one per board, frame, cover or arm; `box` as in pointer.js) or a single
+ * `box` for the whole exhibit. A click calls `open(item)`, as Enter does; hover lights the item through
+ * `highlight`, which then shows the hovered item, else the one the car is at.
  */
 const MARKER = 'hotspot'
 
-export function createHotspots({ announce, markers = null }) {
+export function createHotspots({ announce, markers = null, pointer = null, isShown = () => true }) {
   const spots = []
   let active = null
   let pressed = false
+  /** The item under the mouse or keyboard focus: { spot, item }. */
+  let hovered = null
+
+  function light(spot) {
+    if (!spot?.highlight) return
+    const item = hovered?.spot === spot ? hovered.item : active?.spot === spot ? active.item : null
+    spot.highlight(item)
+  }
+
+  function register(spot) {
+    if (!pointer) return
+    const list = spot.targets?.() ?? (spot.box ? [{ item: 0, box: spot.box }] : [])
+    const district = spot.district ?? null
+    list.forEach(({ item, box }, index) => {
+      const target = { spot, item }
+      pointer.add({
+        kind: spot.action ? 'act' : 'open',
+        id: `hotspot:${spots.length - 1}:${index}`,
+        tag: spot.tag ?? null,
+        name: () => (spot.action ? spot.action(item) : spot.label(item)),
+        box,
+        enabled: () => !district || isShown(district),
+        activate: () => spot.open(item),
+        hover(on) {
+          const before = hovered?.spot
+          hovered = on ? target : hovered === target ? null : hovered
+          light(spot)
+          if (before && before !== spot) light(before)
+        },
+      })
+    })
+  }
 
   function mark(spot, item) {
     if (!markers) return
@@ -46,10 +83,11 @@ export function createHotspots({ announce, markers = null }) {
   function setActive(spot, item) {
     if (active && active.spot === spot && active.item === item) return
     mark(spot, item)
-    active?.spot.highlight?.(null)
+    const before = active?.spot
     active = spot ? { spot, item } : null
+    if (before && before !== spot) light(before)
     if (active) {
-      active.spot.highlight?.(item)
+      light(spot)
       const action = active.spot.action?.(item)
       announce(action ? t('showcase.actionAnnounce', { action }) : t('showcase.hotspotAnnounce', { label: active.spot.label(item) }))
     }
@@ -58,6 +96,7 @@ export function createHotspots({ announce, markers = null }) {
   return {
     add(spot) {
       spots.push(spot)
+      register(spot)
       return spot
     },
     /**

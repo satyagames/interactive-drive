@@ -682,6 +682,38 @@ export const settings = {
     championPickup: 2.4,
   },
 
+  /**
+   * Mouse, tap and keyboard interaction with things in the world (doc 16 V7, `world/pointer.js`): hover lights an
+   * object (cursor, a soft brighten, a tick, a tooltip); a click does what driving in and pressing Enter does.
+   * Targets are analytic boxes, picked once a frame at most and only when the pointer or the camera moved.
+   */
+  pointer: {
+    enabled: true,
+    /** Things further than this from the camera never hover or click, m. */
+    maxDistance: 90,
+    /** A click is a press and release within `pan.dragThreshold` px and under this many ms. */
+    clickMs: 250,
+    /** Touch: a still press this long shows the tooltip (and never activates), ms. */
+    longPressMs: 450,
+    /** How far the hovered object is lifted toward white (stays <= 1: nothing new blooms), and the ease time, s. */
+    brighten: 0.14,
+    fade: 0.12,
+    /** An area pad's hover box rises this high, so the pod standing on it hovers too, m. */
+    padHeight: 3,
+    /** A mascot clicked waves and speaks for this long, s. */
+    greetTime: 3.5,
+    /** Hover ticks no closer together than this, s. */
+    tickGap: 0.12,
+    /** The keyboard list (Tab from the game): rebuilt this often, s, with at most `listMax` entries. */
+    listInterval: 0.25,
+    listMax: 12,
+    /**
+     * Optional: a click that hits no target but a light dynamic prop gives it a nudge along the ray
+     * (one Rapier ray cast per click). Off by default.
+     */
+    nudge: { enabled: false, impulse: 2.5, maxMass: 40 },
+  },
+
   /** District reveals and the intro (`world/reveal.js`). */
   reveal: {
     /** A district reveals when the car comes within its radius + this, m. */
@@ -1185,6 +1217,12 @@ export const rebuild = {
    * playground, the gateway wings, the plaza rim inside the tree ring.
    * The data itself (names, numbers, covers) is content: content/arena.seed.json `exhibits`.
    */
+  /**
+   * The V5 floor arrows at the Deadline Loop (baked into the base by blender/scripts/gen_base.py), as click targets
+   * (doc 16 V7): one per pillar and the RFP Gate, on its spoke. Keep in step with gen_base.py: the chevron sits at
+   * DEADLINE_LOOP outer (44) + 4.5 m, the name at + 10 m; `halfAlong` covers both, `halfAcross` the name's width.
+   */
+  floorArrows: { from: 46.5, to: 56.5, halfAcross: 3.6, height: 0.4 },
   showcase: {
     mascotsUrl: 'models/mascots.glb',
     mascots: {

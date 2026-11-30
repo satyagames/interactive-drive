@@ -16,6 +16,7 @@
     "explore",
     "areas",
     "touch",
+    "pointer",
     "game",
     "dash",
     "passport",
@@ -237,6 +238,28 @@
         "reverse",
         "interact",
         "respawn"
+      ]
+    },
+    "pointer": {
+      "$ref": "#/$defs/strings",
+      "description": "Hover tooltips and the Things in view list for objects in the world (doc 16 V7, src/world/pointer.js, src/ui/pointables.js).",
+      "required": [
+        "open",
+        "tapOpen",
+        "act",
+        "tapAct",
+        "go",
+        "tapGo",
+        "greet",
+        "tapGreet",
+        "buddyName",
+        "lookAt",
+        "listTitle",
+        "listEmpty",
+        "listOpen",
+        "listAct",
+        "listGo",
+        "listGreet"
       ]
     },
     "game": {

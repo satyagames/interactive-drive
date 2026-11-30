@@ -101,6 +101,12 @@
         "touch": "↵"
       },
       {
+        "action": "Open what you point at",
+        "keyboard": "Click it (hover shows what it is) · Tab to Things in view, then Enter",
+        "gamepad": "—",
+        "touch": "Tap it · press and hold to see what it is"
+      },
+      {
         "action": "Camera",
         "keyboard": "C",
         "gamepad": "Y",
@@ -411,6 +417,24 @@
     "reverse": "Reverse",
     "interact": "Interact",
     "respawn": "Respawn"
+  },
+  "pointer": {
+    "open": "Click to open {label}",
+    "tapOpen": "Tap to open {label}",
+    "act": "Click to {action}",
+    "tapAct": "Tap to {action}",
+    "go": "Click to look at {place}",
+    "tapGo": "Tap to look at {place}",
+    "greet": "Click to say hello to {name}",
+    "tapGreet": "Tap to say hello to {name}",
+    "buddyName": "the {place} buddy",
+    "lookAt": "Looking at {place}.",
+    "listTitle": "Things in view",
+    "listEmpty": "Nothing to open in view. Drive or look around, then come back.",
+    "listOpen": "Open {label}",
+    "listAct": "Reset pad: {action}",
+    "listGo": "Look at {place}",
+    "listGreet": "Say hello to {name}"
   },
   "showcase": {
     "hotspotAnnounce": "{label}. Press Enter to open it.",

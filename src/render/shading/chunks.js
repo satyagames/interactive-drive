@@ -14,6 +14,7 @@
  *   SHADOW_TINT       -> AO bake multiplier mix(uShadowColor, 1, ao), faded by uShadowAlpha
  *   SCREEN_FOG        -> fog factor mixes toward SCREEN_FLOOR instead of a flat colour
  *   shadow quads      -> multiply blend: dst * mix(1, uShadowColor, alpha)
+ *   HOVER             -> mix(colour, 1, amount * insideBox(positionWorld, uHoverBox, uHoverSize))
  */
 
 /** Uniform declarations shared by vertex and fragment stages. */
@@ -37,6 +38,8 @@ export const SHADING_PARS = /* glsl */ `
   uniform float uRevealWidth;
   uniform float uRevealAmplitude;
   uniform float uRevealFloor;
+  uniform vec4 uHoverBox;
+  uniform vec4 uHoverSize;
   varying vec3 vShWorld;
   varying vec3 vShNormal;
 `
@@ -89,6 +92,21 @@ export const BOUNCE = /* glsl */ `
     float height = pow( 1.0 - clamp( worldPosition.y / max( uBounceDistance, 1e-3 ), 0.0, 1.0 ), uBouncePower );
     float facing = clamp( -worldNormal.y * uBounceAngleStrength + uBounceAngleOffset, 0.0, 1.0 );
     return height * facing * uBounceStrength;
+  }
+`
+
+/**
+ * The hovered object (doc 16 V7, `world/pointer.js`): surfaces inside its box (yawed about Y, soft 0.15 m edge)
+ * are lifted toward white by the amount. Mixing toward 1 keeps matcap output <= 1, under the bloom threshold.
+ */
+export const HOVER = /* glsl */ `
+  float shHover( vec3 p ) {
+    if ( uHoverSize.w <= 0.0 ) return 0.0;
+    vec3 d = p - uHoverBox.xyz;
+    float c = cos( uHoverBox.w );
+    float s = sin( uHoverBox.w );
+    vec3 l = abs( vec3( c * d.x - s * d.z, d.y, s * d.x + c * d.z ) ) - uHoverSize.xyz;
+    return uHoverSize.w * ( 1.0 - smoothstep( 0.0, 0.15, max( max( l.x, l.y ), l.z ) ) );
   }
 `
 

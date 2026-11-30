@@ -146,6 +146,8 @@ export function createPeopleWalls(ctx) {
       // Enter at either wing opens the team's roster.
       const rosterStation = d.stations.find((s) => s.roles?.length) ?? d.stations[0]
       ctx.hotspots.add({
+        district: d.id,
+        box: { x: centre.x, y: (wallH + 0.3) / 2, z: centre.z, hx: wingW / 2 + 0.1, hy: (wallH + 0.3) / 2, hz: thick / 2 + 0.1, yaw: yawWorld },
         test: near(frame.toWorld(lx, L.lz - 2.2)),
         label: () => t('showcase.openWall', { team }),
         open: () => ctx.openStation(rosterStation.id),

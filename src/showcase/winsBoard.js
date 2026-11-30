@@ -132,7 +132,10 @@ export function createWinsBoard(ctx) {
     board = { strips, labelIndex, labelMesh, flapMesh, glyphRect, group, clock: 0 }
     show(0, { instant: true })
 
+    const boardTop = lift + H + 0.12
     ctx.hotspots.add({
+      district: data.district,
+      box: { x: at.x, y: boardTop / 2, z: at.z, hx: W / 2 + 0.1, hy: boardTop / 2, hz: D / 2 + 0.25, yaw },
       // The board is up on legs: you can park right under it.
       test: near({ x: at.x, z: at.z }),
       label: () => t('showcase.openWins'),

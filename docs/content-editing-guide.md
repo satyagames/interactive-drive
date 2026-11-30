@@ -162,6 +162,15 @@ Menu items, hints, badge names and descriptions, messages. Change the text in
 quotes; keep the `{braces}` — `{xp}`, `{title}` and the like are filled in by
 the game.
 
+The hover tooltips and the keyboard list "Things in view" are under `pointer`:
+`open` / `tapOpen` ("Click to open {label}"), `act` / `tapAct` (reset pads,
+"{action}"), `go` / `tapGo` (floor arrows, "{place}"), `greet` / `tapGreet`
+(mascots, "{name}"), the list's button words `listOpen`, `listAct`, `listGo`,
+`listGreet`, its heading `listTitle` and `listEmpty`, `lookAt` (announced after
+a floor arrow is clicked) and `buddyName` (what an unnamed buddy is called,
+"the {place} buddy"). What fills `{label}` is the same text the HUD hint uses
+(a station's title, or the exhibit's `showcase.*Open` wording).
+
 ## 6. Check it, then publish it
 
 Content is built into the arena, so after editing someone with the project

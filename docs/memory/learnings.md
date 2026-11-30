@@ -163,3 +163,11 @@
   not under the reveal shader (trees' crowns, floor plates, area rings) shows. Hide the scene's top-level groups for
   that render (`drawCurtained`) rather than chasing each material.
 - Name tunables the same in `settings` and in the function that takes them (`distanceScale` vs `scale` gave a NaN camera).
+- A per-frame DOM read after the HUD has written text forces a layout: V7's pointer first cost 0.10 ms a frame at
+  1080p just from `getBoundingClientRect` / `offsetWidth`. Cache the canvas rect on resize, the HUD blocker rects at
+  4 Hz (and on panel open/close), the tooltip size per new text: 0.04 ms. Headless Chrome coarsens
+  `performance.now()` to 0.1 ms, so report the mean, not the median.
+- A page without window focus (the browser pane, a background tab) moves `document.activeElement` on `focus()` but
+  fires no focus events; tests of focus-driven UI must send them or run where the page has focus.
+- A gallery whose items stand round a pole (signpost arms) hides the far items behind the near ones: pick with the
+  nearest box along the ray, and in tests aim at an item that picks itself.

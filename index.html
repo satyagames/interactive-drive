@@ -16,7 +16,12 @@
     <main id="arena" aria-labelledby="arena-title">
       <h1 id="arena-title" class="sr-only" data-ui="start.title"></h1>
       <canvas id="app" tabindex="-1"></canvas>
+      <!-- Tab from the game: the things in view as buttons, the keyboard twin of hover and click
+           (src/ui/pointables.js, doc 16 V7). Out of sight until focus enters it. -->
+      <nav id="pointables"></nav>
     </main>
+    <!-- The hover tooltip for things in the world (src/ui/pointerTip.js). -->
+    <div id="pointer-tip" class="pointer-tip" hidden></div>
 
     <!-- All visible copy is filled from content/ui.json at start-up (data-ui*). -->
     <!-- Loading + Start (src/ui/startScreen.js): a light layer over the warm floor while the

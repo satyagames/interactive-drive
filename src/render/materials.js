@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { rendering, settings } from '../config.js'
-import { BOUNCE, REVEAL_DISCARD, REVEAL_VERTEX, SCREEN_FLOOR, SCREEN_FOG, SHADING_PARS, SHADOW_TINT, shadingUniforms } from './shading/index.js'
+import { BOUNCE, HOVER, REVEAL_DISCARD, REVEAL_VERTEX, SCREEN_FLOOR, SCREEN_FOG, SHADING_PARS, SHADOW_TINT, shadingUniforms } from './shading/index.js'
 
 /**
  * The prototype's shading model, in one place.
@@ -208,6 +208,7 @@ ${SHADING_PARS}`)
 ${SHADING_PARS}
 ${SCREEN_FLOOR}
 ${BOUNCE}
+${HOVER}
 ${SHADOW_TINT}`,
       )
       .replace(
@@ -246,6 +247,7 @@ ${REVEAL_DISCARD}`)
         float animatedAccent = mix( 0.35, 1.0, pulse ) * ( 0.35 + 0.65 * uInteraction );
         outgoingLight += uAccentColor * fresnel * uFresnelStrength;
         outgoingLight += uAccentColor * animatedAccent * uEmissionStrength * ( 0.25 + 0.75 * uSpeed );
+        outgoingLight = mix( outgoingLight, max( outgoingLight, vec3( 1.0 ) ), shHover( vShWorld ) );
         #include <opaque_fragment>
         `,
       )

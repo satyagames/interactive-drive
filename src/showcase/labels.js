@@ -365,6 +365,18 @@ export function quadMatrix(x, y, z, yaw, w, h, out = new THREE.Matrix4()) {
  * of due south). Floor text laid with `floorMatrix` at this yaw reads upright
  * on screen; a standing plate at it faces the viewer.
  */
+const ROMAN = new Set(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'])
+/**
+ * A district's short sign name from its content name, as blender/scripts/_common.py `sign_name` writes it on
+ * gateways and floor arrows: 'Audit: Assurance Citadel' -> 'Audit', 'III. R&R Arena' -> 'R&R Arena'.
+ */
+export function signName(name) {
+  let head = name.split(':')[0].split(' — ')[0].trim()
+  const space = head.indexOf(' ')
+  if (space > 0 && ROMAN.has(head.slice(0, space).replace(/\.+$/, '').toUpperCase())) head = head.slice(space + 1)
+  return head
+}
+
 export function viewYaw() {
   return (settings.isoCamera.azimuth * Math.PI) / 180
 }

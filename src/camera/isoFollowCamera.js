@@ -40,7 +40,43 @@ const MIN_USER_ZOOM = 0
 const PAN_BLOCKERS = '#game-hud, .hud__top-right, #hint, #minimap, #pan-home, #dash-hud, #hud, #station-panel, #touch [data-action]'
 const JOYSTICK = '#touch [data-joystick]'
 
+const inside = (el, x, y, margin = 0) => {
+  const r = el.getBoundingClientRect()
+  if (r.width === 0 || r.height === 0) return false
+  return x >= r.left - margin && x <= r.right + margin && y >= r.top - margin && y <= r.bottom + margin
+}
+
+/**
+ * True when a press at x, y belongs to the HUD, a panel, the minimap or the touch pad: no pan starts there, and
+ * (doc 16 V7, `world/pointer.js`) nothing in the world under it hovers or clicks.
+ */
+export function pointerBlocked(x, y) {
+  const joystick = document.querySelector(JOYSTICK)
+  if (joystick && inside(joystick, x, y, settings.isoCamera.pan.joystickMargin)) return true
+  for (const el of document.querySelectorAll(PAN_BLOCKERS)) if (inside(el, x, y)) return true
+  return false
+}
+
+/**
+ * The same blockers as plain rectangles ({ left, top, right, bottom }, margins applied), for a caller that tests
+ * many points between layout changes (`world/pointer.js` on every mouse move): one layout read per call.
+ */
+export function pointerBlockerRects(out = []) {
+  out.length = 0
+  const push = (el, margin = 0) => {
+    const r = el.getBoundingClientRect()
+    if (r.width === 0 || r.height === 0) return
+    out.push({ left: r.left - margin, top: r.top - margin, right: r.right + margin, bottom: r.bottom + margin })
+  }
+  const joystick = document.querySelector(JOYSTICK)
+  if (joystick) push(joystick, settings.isoCamera.pan.joystickMargin)
+  for (const el of document.querySelectorAll(PAN_BLOCKERS)) push(el)
+  return out
+}
+
 export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => false } = {}) {
+  /** Doc 16 V7: a short still press (a click or tap) goes here first; true = it hit something, so it is not a floor tap. */
+  let tapHandler = null
   const s = rebuild.worldScale
 
   /** What the camera follows: the car (plus its lead) or the Explore focus point. */
@@ -98,7 +134,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
   const grabbed = new THREE.Vector3()
   const under = new THREE.Vector3()
   const pointers = new Map() // pointerId -> { x, y }, canvas pointers only
-  let drag = null // { id, startX, startY, active }
+  let drag = null // { id, startX, startY, time, active }
   let pinch = null // { startDistance, startZoom }
   let lastTap = null // { time, x, y }
   let pitchCurrent = settings.isoCamera.pitch
@@ -116,19 +152,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     return raycaster.ray.intersectPlane(floorPlane, out)
   }
 
-  const inside = (el, x, y, margin = 0) => {
-    const r = el.getBoundingClientRect()
-    if (r.width === 0 || r.height === 0) return false
-    return x >= r.left - margin && x <= r.right + margin && y >= r.top - margin && y <= r.bottom + margin
-  }
-
-  /** True when a press at x, y belongs to the HUD, a panel, the minimap or the touch pad. */
-  function blocked(x, y) {
-    const joystick = document.querySelector(JOYSTICK)
-    if (joystick && inside(joystick, x, y, settings.isoCamera.pan.joystickMargin)) return true
-    for (const el of document.querySelectorAll(PAN_BLOCKERS)) if (inside(el, x, y)) return true
-    return false
-  }
+  const blocked = pointerBlocked
 
   const pinchDistance = () => {
     const [a, b] = [...pointers.values()]
@@ -160,7 +184,7 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
       return
     }
     if (pointers.size > 2) return
-    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, active: false }
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, time: event.timeStamp, active: false }
   }
 
   const onPointerMove = (event) => {
@@ -210,8 +234,14 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
     }
     if (!drag || event.pointerId !== drag.id) return
     const tapped = !drag.active && event.type === 'pointerup'
+    const held = event.timeStamp - drag.time
     endDrag()
     if (!tapped) {
+      lastTap = null
+      return
+    }
+    // A click on something in the world acts on it and never counts towards the double-click recentre.
+    if (tapHandler?.(event, held)) {
       lastTap = null
       return
     }
@@ -513,6 +543,14 @@ export function createIsoFollowCamera(camera, canvas, { reducedMotion = () => fa
   return {
     update,
     reset,
+    /** Doc 16 V7: `fn(event, heldMs) -> boolean`, offered every tap first (see `tapHandler`). */
+    onTap(fn) {
+      tapHandler = fn
+    },
+    /** A drag-to-pan is under way. */
+    get dragging() {
+      return Boolean(drag?.active)
+    },
     holdIntro,
     crane,
     endIntro,

@@ -29,6 +29,9 @@ export const shadingUniforms = {
   uRevealWidth: { value: 1 },
   uRevealAmplitude: { value: 0 },
   uRevealFloor: { value: -0.05 },
+  /** The hovered object's box (doc 16 V7): centre xyz + yaw, then half extents xyz + amount (0 = nothing hovered). */
+  uHoverBox: { value: new THREE.Vector4() },
+  uHoverSize: { value: new THREE.Vector4() },
 }
 
 const hexCache = new Map()

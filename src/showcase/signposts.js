@@ -82,7 +82,8 @@ export function createSignposts(ctx) {
             color: white,
           })
         }
-        entries.push({ link, dir, first })
+        // Doc 16 V7: the arm's board, for hover and click.
+        entries.push({ link, dir, first, box: { x: cx, y, z: cz, hx: ARM / 2, hy: ARM_H / 2 + 0.06, hz: 0.12, yaw: dir - Math.PI / 2 } })
       })
       poles.push({ centre: new THREE.Vector3(p.x, 0, p.z), group, entries })
     })
@@ -91,6 +92,9 @@ export function createSignposts(ctx) {
     info.staticGroup.add(arms)
 
     ctx.hotspots.add({
+      district: data.district,
+      tag: 'signpost',
+      targets: () => poles.flatMap((pole) => pole.entries.map((entry) => ({ item: { pole, entry }, box: entry.box }))),
       test(car) {
         let best = null
         for (const pole of poles) {

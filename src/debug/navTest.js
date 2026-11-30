@@ -16,6 +16,10 @@ import { settings } from '../config.js'
  *   F  interaction areas (R3) the fence and the ENTER floor label at stations and
  *                             exhibits, the reset pads, board pictures fading in,
  *                             and the draw calls all of that costs
+ *   G  hover and click (V7)   each kind of target hovers (tooltip, within a frame) and clicks
+ *                             through its real path; misses, drags, slow presses, the HUD,
+ *                             the menu and open panels never act; touch tap and long press;
+ *                             the keyboard list; what a pick costs
  *   C  camera zones           pitch and tilt-shift ease in and out, never snap
  *   D  flicker sweep          3 renders with 4 mm camera nudges at every gateway
  *
@@ -34,7 +38,8 @@ import { settings } from '../config.js'
 export async function runNavTest({
   loop, vehicle, cameraRig, camera, canvas, renderer, scene, post, world, RAPIER, gameWorld, reveal,
   menu = null, panChip = null, announcer = null, areaMarkers = null, areas = null, showcase = null,
-  isReady = () => true, sections = 'ABEFCD', restart = true, captureFlicker = false,
+  pointer: picker = null, pointables = null, stationPanel = null,
+  isReady = () => true, sections = 'ABEFGCD', restart = true, captureFlicker = false,
 }) {
   const rows = []
   const notes = []
@@ -832,6 +837,292 @@ export async function runNavTest({
       }
       void label
       await pause()
+    }
+
+    // ---- G: hover and click (doc 16 V7) ------------------------------------------
+    if (sections.includes('G') && picker && stationPanel) {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+      const v = new THREE.Vector3()
+      const boxOf = (target) => (typeof target.box === 'function' ? target.box() : target.box)
+      /** The target's box centre on screen (client px), or null. */
+      const screenAt = (target) => {
+        const box = boxOf(target)
+        v.set(box.x, box.y, box.z).project(camera)
+        if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.95) return null
+        return { x: rect.left + (v.x * 0.5 + 0.5) * rect.width, y: rect.top + (-v.y * 0.5 + 0.5) * rect.height }
+      }
+      const closeAll = () => {
+        if (stationPanel.isOpen) stationPanel.hide()
+        cameraRig.recenter()
+        cameraRig.reset()
+        loop.step(1 / 60)
+      }
+      /** Park the car beside `target` so it is in view, then return where to point at it (or null). */
+      function approach(target) {
+        const box = boxOf(target)
+        const spot = findSpot(box.x, box.z + 3, 18) ?? findSpot(box.x, box.z, 24)
+        if (!spot) return null
+        settleAt(spot)
+        stepFor(1.5, 30) // the district reveals
+        for (let i = 0; i < 4; i++) loop.step(1 / 60)
+        return screenAt(target)
+      }
+      const click = (at, options) => {
+        pointer('pointerdown', at.x, at.y, options)
+        pointer('pointerup', at.x, at.y, options)
+        loop.step(1 / 60)
+      }
+      const acted = () => picker.stats.activations
+      const T = picker.targets
+      const pickFirst = (test) => T.find(test)
+      const cases = [
+        ['G1', 'station pad', pickFirst((t) => t.id === 'area:gate_how_to_drive') ?? pickFirst((t) => t.id?.startsWith('area:')), () => stationPanel.isOpen],
+        ['G2', 'Memory Lane frame', pickFirst((t) => t.tag === 'album'), () => stationPanel.isOpen],
+        ['G3', 'signpost arm', pickFirst((t) => t.tag === 'signpost'), () => stationPanel.isOpen],
+        ['G3b', 'newsstand cover', pickFirst((t) => t.tag === 'issue'), () => stationPanel.isOpen],
+        ['G3c', 'exhibit board (people wall)', pickFirst((t) => t.id?.startsWith('hotspot:') && /roster/.test(t.name())), () => stationPanel.isOpen],
+        ['G4', 'reset pad', pickFirst((t) => t.kind === 'act'), () => true],
+        ['G5', 'floor arrow', pickFirst((t) => t.kind === 'go'), () => cameraRig.panned && !document.getElementById('pan-home').hidden],
+        ['G6', 'mascot', pickFirst((t) => t.kind === 'greet'), () => Boolean(showcase?.modules.find((m) => m.name === 'mascots')?.speaking)],
+      ]
+      let latencyWorst = 0
+      let sample = null
+      for (let [id, what, target, effect] of cases) { // eslint-disable-line prefer-const
+        if (!target) {
+          row(id, `Hover + click: ${what}`, 'no such target', '-', false)
+          continue
+        }
+        closeAll()
+        let at = approach(target)
+        // In a gallery, aim at an item nothing else of it stands in front of (a signpost's far arms hide behind its near ones).
+        if (target.tag && (!at || picker.pick(at.x, at.y) !== target)) {
+          for (const other of T.filter((u) => u.tag === target.tag)) {
+            const p = screenAt(other)
+            if (p && picker.pick(p.x, p.y) === other) {
+              target = other
+              at = p
+              break
+            }
+          }
+        }
+        if (!at) {
+          row(id, `Hover + click: ${what}`, 'not on screen from a clear spot', '-', false)
+          continue
+        }
+        if (id === 'G1') sample = { target, at }
+        // Hover: one frame after the move, timed.
+        const t0 = performance.now()
+        pointer('pointermove', at.x, at.y)
+        loop.step(1 / 60)
+        const hoverMs = performance.now() - t0 + 1000 / 60
+        latencyWorst = Math.max(latencyWorst, hoverMs)
+        const hovered = picker.hovered === target
+        const tip = picker.tipShown
+        const expect = picker.tipText(target, false)
+        const lit = canvas.classList.contains('is-pointing')
+        const before = acted()
+        click(at)
+        stepFor(0.3, 30)
+        const ok = acted() === before + 1 && picker.stats.last === target && effect()
+        row(id, `${what}: hover within a frame (pointer cursor, tooltip), then a click acts`,
+          `hover ${hovered}${hovered ? '' : ` (got ${picker.hovered?.id ?? picker.hovered?.kind ?? 'none'})`}, cursor ${lit}, tip "${tip}", ${round(hoverMs, 1)} ms, acted ${ok}`,
+          `true, true, "${expect}", <= 100 ms, true`,
+          hovered && lit && tip === expect && hoverMs <= 100 && ok)
+        canvas.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+        loop.step(1 / 60)
+      }
+      closeAll()
+
+      if (sample) {
+        const { target } = sample
+        const at = approach(target)
+        // G7: a click on empty floor acts on nothing.
+        let empty = null
+        for (let gy = 0.25; gy <= 0.75 && !empty; gy += 0.05) {
+          for (let gx = 0.15; gx <= 0.85 && !empty; gx += 0.05) {
+            const x = rect.left + rect.width * gx
+            const y = rect.top + rect.height * gy
+            if (document.elementFromPoint(x, y) === canvas && !picker.pick(x, y)) empty = { x, y }
+          }
+        }
+        let before = acted()
+        if (empty) click(empty)
+        row('G7', 'A click on empty floor acts on nothing', empty ? `+${acted() - before}, panel ${stationPanel.isOpen}` : 'no empty spot found', '+0, false',
+          Boolean(empty) && acted() === before && !stationPanel.isOpen)
+        closeAll()
+
+        // G8: press on a target, move 20 px, release: a pan, not a click.
+        if (at) {
+          const at1 = approach(target)
+          before = acted()
+          const viewBefore = viewCentre()
+          pointer('pointerdown', at1.x, at1.y)
+          for (let i = 1; i <= 5; i++) {
+            pointer('pointermove', at1.x + i * 4, at1.y)
+            loop.step(1 / 60)
+          }
+          pointer('pointerup', at1.x + 20, at1.y)
+          loop.step(1 / 60)
+          const moved = flat(viewCentre(), viewBefore)
+          row('G8', 'Press on a target, drag 20 px, release: the view pans (m), nothing opens', `${round(moved, 2)}, +${acted() - before}`, '> 0.1, +0', moved > 0.1 && acted() === before)
+          closeAll()
+
+          // G9: a still press longer than the click limit acts on nothing.
+          const at2 = approach(target)
+          before = acted()
+          pointer('pointerdown', at2.x, at2.y)
+          await wait(settings.pointer.clickMs + 60)
+          pointer('pointerup', at2.x, at2.y)
+          loop.step(1 / 60)
+          row('G9', `A still press of ${settings.pointer.clickMs + 60} ms is not a click`, `+${acted() - before}`, '+0', acted() === before)
+          closeAll()
+        }
+
+        // G10: the floor double-click still brings a panned view home.
+        if (empty) {
+          approach(target)
+          dragBy(-rect.width * 0.2, 0)
+          stepFor(0.2, 30)
+          const away = cameraRig.panned
+          let free = null
+          for (let gx = 0.15; gx <= 0.85 && !free; gx += 0.05) {
+            const x = rect.left + rect.width * gx
+            const y = rect.top + rect.height * 0.5
+            if (document.elementFromPoint(x, y) === canvas && !picker.pick(x, y)) free = { x, y }
+          }
+          if (free) {
+            pointer('pointerdown', free.x, free.y)
+            pointer('pointerup', free.x, free.y)
+            pointer('pointerdown', free.x, free.y)
+            pointer('pointerup', free.x, free.y)
+          }
+          stepFor(1.6, 30)
+          row('G10', 'Double-click on empty floor still returns a panned view to the car', `panned ${away} -> ${cameraRig.panned}`, 'true -> false', Boolean(free) && away && !cameraRig.panned)
+          closeAll()
+        }
+
+        // G11: nothing hovers or acts through the HUD, the minimap, the menu button or an open panel.
+        approach(target)
+        const results = []
+        const probe = (x, y) => {
+          before = acted()
+          pointer('pointermove', x, y)
+          loop.step(1 / 60)
+          const hov = picker.hovered
+          click({ x, y })
+          results.push(!hov && acted() === before)
+        }
+        for (const selector of ['#game-hud', '#minimap figcaption', '#menu-open']) {
+          const r = document.querySelector(selector)?.getBoundingClientRect()
+          if (r?.width) probe(r.left + r.width / 2, r.top + r.height / 2)
+        }
+        stationPanel.show({ id: 'nav-test', kind: 'exhibit', title: 'Nav test', body: '', images: [], links: [], roles: [], feed: null, placeholder: false, group: { id: 'rfp_gate', name: '', color: '#86BC25' } })
+        loop.step(1 / 60)
+        const pr = document.getElementById('station-panel').getBoundingClientRect()
+        if (pr.width) probe(pr.left + pr.width / 2, pr.top + pr.height / 2)
+        closeAll()
+        row('G11', 'Over the HUD, the minimap, the menu button or an open panel: no hover, no click', `${results.filter(Boolean).length} / ${results.length} blocked`, 'all (>= 3)', results.length >= 3 && results.every(Boolean))
+
+        // G12: the menu switches it off.
+        if (menu) {
+          const at3 = approach(target)
+          menu.show()
+          loop.step(1 / 60)
+          before = acted()
+          pointer('pointermove', at3.x, at3.y)
+          loop.step(1 / 60)
+          const hov = picker.hovered
+          click(at3)
+          menu.hide()
+          loop.step(1 / 60)
+          row('G12', 'With the menu open: no hover, no click', `hover ${Boolean(hov)}, +${acted() - before}`, 'false, +0', !hov && acted() === before)
+          closeAll()
+        }
+
+        // G13 / G14: touch (no mouse over the canvas).
+        canvas.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+        const at4 = approach(target)
+        before = acted()
+        click(at4, { id: 61, kind: 'touch' })
+        stepFor(0.2, 30)
+        row('G13', 'Touch: a tap acts like a click', `+${acted() - before}`, '+1', acted() === before + 1)
+        closeAll()
+        const at5 = approach(target)
+        before = acted()
+        pointer('pointerdown', at5.x, at5.y, { id: 62, kind: 'touch' })
+        await wait(settings.pointer.longPressMs + 80)
+        loop.step(1 / 60)
+        const tipHeld = picker.tipShown
+        const want = picker.tipText(target, true)
+        pointer('pointerup', at5.x, at5.y, { id: 62, kind: 'touch' })
+        loop.step(1 / 60)
+        row('G14', 'Touch: a long press shows the tooltip ("Tap to ..."); lifting acts on nothing and hides it',
+          `"${tipHeld}", +${acted() - before}, then "${picker.tipShown}"`, `"${want}", +0, ""`, tipHeld === want && acted() === before && picker.tipShown === '')
+        closeAll()
+
+        // G15: the keyboard list.
+        if (pointables) {
+          approach(target)
+          // A page without window focus (a background test tab) moves focus but fires no focus events: send them.
+          const focusOn = (el) => {
+            const from = document.activeElement
+            el.focus()
+            if (!document.hasFocus()) {
+              el.dispatchEvent(new FocusEvent('focus', { relatedTarget: from }))
+              el.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from }))
+              if (document.activeElement !== el && document.activeElement !== from) {
+                const now = document.activeElement
+                now.dispatchEvent(new FocusEvent('focus', { relatedTarget: el }))
+                now.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: el }))
+              }
+            }
+          }
+          focusOn(document.querySelector('#pointables .pointables__entry'))
+          loop.step(1 / 60)
+          const buttons = pointables.buttons
+          const focusedIn = buttons.includes(document.activeElement)
+          loop.step(1 / 60)
+          const lit = Boolean(picker.hovered)
+          before = acted()
+          document.activeElement?.click?.()
+          stepFor(0.2, 30)
+          const clicked = acted() === before + 1
+          if (stationPanel.isOpen) stationPanel.hide()
+          pointables.buttons[0]?.focus()
+          key('keydown', 'Escape')
+          loop.step(1 / 60)
+          key('keyup', 'Escape')
+          loop.step(1 / 60)
+          const back = document.activeElement === canvas && !menu?.isOpen
+          if (menu?.isOpen) menu.hide()
+          row('G15', 'Tab into Things in view: buttons for what is on screen, focus lights one, Enter acts, Esc returns to the game',
+            `${buttons.length} buttons, focus ${focusedIn}, lit ${lit}, acted ${clicked}, back ${back}`, '>= 1, true, true, true, true',
+            buttons.length >= 1 && focusedIn && lit && clicked && back)
+          closeAll()
+        }
+
+        // G16: what picking costs: the pointer swept round a circle, one update per frame.
+        approach(target)
+        const times = []
+        for (let i = 0; i < 600; i++) {
+          const a = (i / 600) * Math.PI * 8
+          pointer('pointermove', centre.x + Math.cos(a) * rect.width * 0.3, centre.y + Math.sin(a) * rect.height * 0.3)
+          const t0 = performance.now()
+          picker.update(1 / 60)
+          times.push(performance.now() - t0)
+        }
+        times.sort((a, b) => a - b)
+        const p50 = times[300]
+        const p95 = times[570]
+        row('G16', `Pointer update per frame while it moves (${picker.count} targets, ${Math.round(rect.width)} x ${Math.round(rect.height)} px): median, p95 (ms)`,
+          `${round(p50, 3)}, ${round(p95, 3)}`, 'p95 < 0.2', p95 < 0.2)
+        notes.push(`G: worst hover latency ${round(latencyWorst, 1)} ms (one 60 Hz frame plus the handler).`)
+        canvas.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+        loop.step(1 / 60)
+        closeAll()
+      } else {
+        row('G7', 'Misses, drags, blocks, touch, keyboard, cost', 'no sample target on screen', '-', false)
+      }
     }
 
     // ---- C: zone camera angles ----------------------------------------------

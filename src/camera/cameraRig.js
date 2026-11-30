@@ -157,6 +157,11 @@ export function createCameraRig(camera, canvas) {
     get introActive() {
       return modes.iso.introActive
     },
+    /** World clicks (doc 16 V7): taps in the iso view are offered to `fn(event, heldMs)` first. */
+    onTap: (fn) => modes.iso.onTap(fn),
+    get dragging() {
+      return settings.cameraMode === 'iso' && modes.iso.dragging
+    },
     focusOn,
     clearFocus,
     get focused() {

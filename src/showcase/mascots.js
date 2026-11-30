@@ -4,6 +4,7 @@ import { settings } from '../config.js'
 import { t } from '../content/ui.js'
 import { loadGLTF } from '../core/gltf.js'
 import { applyMatcapMaterials, createMatcapMaterial } from '../render/materials.js'
+import { signName } from './labels.js'
 
 /**
  * Percy and the blob family (doc 10 §2.1): the 2D community's own mascots as
@@ -130,8 +131,26 @@ export async function createMascots(ctx) {
       wave: 0,
       hop: null,
       travel: null,
+      greetUntil: -1,
     })
-    batchParts(characters[characters.length - 1])
+    const c = characters[characters.length - 1]
+    batchParts(c)
+    // Doc 16 V7: hover and click a character; it waves, hops and says its line.
+    const box = { x: 0, y: 0, z: 0, hx: 0.85 * scale, hy: 1.15 * scale, hz: 0.85 * scale, yaw: 0 }
+    const home = ctx.district(spec.district)
+    ctx.pointer?.add({
+      kind: 'greet',
+      name: () => spec.name ?? t('pointer.buddyName', { place: home ? signName(home.name) : '' }),
+      box() {
+        box.x = c.root.position.x
+        box.y = c.root.position.y + box.hy
+        box.z = c.root.position.z
+        box.yaw = c.yaw
+        return box
+      },
+      enabled: () => c.root.parent === ctx.group || c.info.staticGroup.visible,
+      activate: () => greet(c),
+    })
   }
 
   // --- the Decade Finale: everyone gathers round the HQ tower -------------
@@ -155,6 +174,12 @@ export async function createMascots(ctx) {
     })
   }
   game.events.on('finale', () => gather({ animate: true }))
+
+  /** A click (doc 16 V7): wave, hop (not under reduced motion) and speak for `pointer.greetTime` s. */
+  function greet(c) {
+    c.greetUntil = clock + settings.pointer.greetTime
+    if (!c.hop && !c.travel) hop(c)
+  }
 
   function hop(c, delay = 0) {
     if (reducedMotion()) return
@@ -273,15 +298,18 @@ export async function createMascots(ctx) {
         c.yaw = dampAngle(c.yaw, target, s.mascotTurnRate, dt)
         c.root.rotation.y = c.yaw
         if (c.body) c.body.scale.set(1 - squash / 2, 1 + squash, 1 - squash / 2)
-        const waving = d < s.mascotWaveRadius ? 1 : 0
+        const greeting = c.greetUntil > clock
+        const waving = d < s.mascotWaveRadius || greeting ? 1 : 0
         c.wave += (waving - c.wave) * (1 - Math.exp(-6 * dt))
         if (c.armR) c.armR.rotation.z = c.wave * (1.25 + (calm ? 0 : 0.45 * Math.sin(clock * 10 + c.phase)))
         if (c.armL) c.armL.rotation.z = calm ? 0 : -0.12 * Math.sin(clock * 2.4 + c.phase)
 
         writeBatches(c, visible)
-        if (visible && d < s.mascotTalkRadius && d < speakerD) {
+        // A character just clicked speaks first, wherever the car is.
+        const score = greeting ? -1 : d
+        if (visible && (greeting || d < s.mascotTalkRadius) && score < speakerD) {
           speaker = c
-          speakerD = d
+          speakerD = score
         }
       }
       for (const batch of batches.values()) batch.mesh.instanceMatrix.needsUpdate = true
@@ -289,6 +317,14 @@ export async function createMascots(ctx) {
     },
     get count() {
       return characters.length
+    },
+    greet,
+    /** The character speaking now, by id (the nav test), or null. */
+    get speaking() {
+      return speaking?.spec.id ?? null
+    },
+    get characters() {
+      return characters
     },
   }
 }

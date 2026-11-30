@@ -89,9 +89,11 @@ export function createNewsstand(ctx) {
     baseYaw = viewYaw()
     const w = Math.min(((2 * Math.PI * r) / n) * 0.88, 0.95)
     const h = w * (352 / 256)
+    const coverBoxes = []
     const items = issues.map((_, i) => {
       const yaw = baseYaw + (i * Math.PI * 2) / n
       const out = r + 0.03
+      coverBoxes.push({ x: p.x + Math.sin(yaw) * out, y: H * 0.42, z: p.z + Math.cos(yaw) * out, hx: w / 2, hy: h / 2, hz: 0.1, yaw })
       return {
         matrix: new THREE.Matrix4().compose(
           new THREE.Vector3(p.x + Math.sin(yaw) * out, H * 0.42, p.z + Math.cos(yaw) * out),
@@ -109,6 +111,9 @@ export function createNewsstand(ctx) {
     reveal = createBoardReveal(material, centre)
 
     ctx.hotspots.add({
+      district: data.district,
+      tag: 'issue',
+      targets: () => coverBoxes.map((box, i) => ({ item: i, box })),
       test(car) {
         const dx = car.position.x - centre.x
         const dz = car.position.z - centre.z

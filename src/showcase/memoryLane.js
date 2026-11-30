@@ -125,7 +125,8 @@ export function createMemoryLane(ctx) {
           color: white,
         })
       }
-      frames.push({ position: new THREE.Vector3(p.x, 0, p.z), index: i })
+      const top = y + size / 2 + 0.07
+      frames.push({ position: new THREE.Vector3(p.x, 0, p.z), index: i, box: { x: p.x, y: top / 2, z: p.z, hx: (size + 0.14) / 2, hy: top / 2, hz: 0.2, yaw } })
     }
     // The lane's title: one standing sign above the middle frame, facing the camera (V5 sign kit c).
     {
@@ -163,6 +164,9 @@ export function createMemoryLane(ctx) {
     reveal = createBoardReveal(material, lane)
 
     ctx.hotspots.add({
+      district: data.district,
+      tag: 'album',
+      targets: () => frames.map((f) => ({ item: f.index, box: f.box })),
       test(car) {
         let best = null
         let bestD = settings.showcase.galleryReach

@@ -49,7 +49,10 @@ export function createLearningGarden(ctx) {
     info.staticGroup.add(createLabelQuads({ items: plates, material: createAtlasMaterial(atlas.texture), name: 'lnd:garden:plates' }))
 
     const mid = frame.toWorld(L.lx + ((n - 1) / 2) * L.spacing, L.lz - 2.2)
+    const tallest = Math.max(...data.bars.map((bar) => L.base + L.perDecade * Math.log10(Math.max(bar.value, 1))))
     ctx.hotspots.add({
+      district: data.district,
+      box: frame.box(L.lx - 0.9, L.lx + (n - 1) * L.spacing + 0.9, L.lz - 1.3, L.lz + 0.9, 0, 0.6 + tallest + 0.35),
       test: near(mid),
       label: () => t('showcase.openGarden'),
       open: () => ctx.openStation(data.station),

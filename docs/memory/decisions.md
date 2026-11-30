@@ -272,3 +272,12 @@ a `localStorage` flag (`pursuit-arena/opening-seen`), so the full opening plays 
 ## 2026-11-30 — V6: cart released at 1.3 s
 The storyboard's "drops at 2.5 s, lands 0.45 s later" was wrong: a 12 u drop under the arcade gravity takes ~1.7 s.
 Released at 1.3 s it enters frame ~2.5 s and lands as control goes live at 3.0 s. `respawnDrop` unchanged.
+
+## 2026-11-30 — V7: hover and click
+Owner's choices: a click on a Toolkit signpost arm opens that link's card (the arms are quick links, not
+districts); the V5 floor arrows at the Deadline Loop are the "fly there" targets (pan + Back to car). A click opens
+anything on screen within 90 m of the camera (`settings.pointer.maxDistance`) and counts as visited, as Explore
+already did; passport stamps still need driving through the gateways. Targets are analytic boxes registered by the
+system that owns the object, never a mesh raycast; hover is one shared shading uniform (no pass, no draw); the
+optional click-to-nudge for light props is off by default. Unnamed buddies are called "the {district} buddy"
+(`pointer.buddyName`): no names invented.

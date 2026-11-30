@@ -135,6 +135,17 @@ export function createDebugGui({ vehicle, camera, hud, resize, respawn, RAPIER, 
   panFolder.add({ overview: () => camera.toggleOverview() }, 'overview').name('Toggle overview (O)')
   panFolder.add({ home: () => camera.recenter() }, 'home').name('Back to car (F)')
   isoFolder.add({ intro: () => { camera.holdIntro(settings.opening.full); camera.crane(settings.opening.full.craneTime) } }, 'intro').name('Replay opening crane')
+  // Hover and click things in the world (doc 16 V7).
+  const pointerFolder = isoFolder.addFolder('Hover & click').close()
+  const pt = settings.pointer
+  pointerFolder.add(pt, 'enabled').name('enabled')
+  pointerFolder.add(pt, 'maxDistance', 20, 200, 1).name('reach from camera (m)')
+  pointerFolder.add(pt, 'clickMs', 100, 600, 10).name('click: max press (ms)')
+  pointerFolder.add(pt, 'longPressMs', 200, 1200, 10).name('touch: long press (ms)')
+  pointerFolder.add(pt, 'brighten', 0, 0.5, 0.01).name('hover brighten')
+  pointerFolder.add(pt, 'fade', 0, 0.5, 0.01).name('hover fade (s)')
+  pointerFolder.add(pt.nudge, 'enabled').name('click nudges light props')
+  pointerFolder.add(pt.nudge, 'impulse', 0, 8, 0.1).name('nudge impulse (m/s)')
 
   // ---- car sound (doc 11 R2) -----------------------------------------------
   const soundFolder = gui.addFolder('Car sound').close()

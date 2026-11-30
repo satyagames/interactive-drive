@@ -39,6 +39,8 @@ import { createMenu } from './ui/menu.js'
 import { createMinimap } from './ui/minimap.js'
 import { createPanChip } from './ui/panChip.js'
 import { createPassportScreen } from './ui/passportScreen.js'
+import { createPointables } from './ui/pointables.js'
+import { createPointerTip } from './ui/pointerTip.js'
 import { createScreenFade } from './ui/screenFade.js'
 import { createSoundPanel } from './ui/soundPanel.js'
 import { createStartScreen } from './ui/startScreen.js'
@@ -47,6 +49,8 @@ import { createVfx } from './vfx/index.js'
 import { createLighting } from './world/lighting.js'
 import { createAreaMarkers } from './world/areaMarkers.js'
 import { createAreas } from './world/areas.js'
+import { addFloorArrowTargets } from './world/floorArrows.js'
+import { createPointer } from './world/pointer.js'
 import { createImpacts } from './world/impacts.js'
 import { createReveal } from './world/reveal.js'
 import { createOpening, openingMode } from './world/opening.js'
@@ -234,9 +238,25 @@ async function bootstrap() {
     totalEl: document.getElementById('progress-total'),
   })
 
+  const announcer = document.getElementById('announcer')
+
+  // Hover and click things in the world (doc 16 V7): areas, exhibits, floor arrows and mascots register their
+  // boxes as they are built. Live only once the opening hands over control and nothing modal is open.
+  const isShown = (id) => Boolean(gameWorld.districts.find((d) => d.id === id)?.staticGroup.visible)
+  const pointer = createPointer({
+    camera, canvas, world, RAPIER,
+    props: gameWorld.props,
+    events: { emit: (name, payload) => game.events.emit(name, payload) },
+    tip: createPointerTip(document.getElementById('pointer-tip')),
+    isEnabled: () => started && opening.live && !menu.isOpen && !passport.isOpen && !explore.isOpen && !soundPanel.isOpen && settings.cameraMode === 'iso',
+    isDragging: () => cameraRig.dragging,
+    isTouch: () => document.body.classList.contains('has-touch-pad'),
+    reducedMotion: motionReduced,
+  })
+  cameraRig.onTap((event, held) => pointer.tap(event, held))
+
   // Enter areas (doc 05 §4): drive in, the border fills, then Enter / wait
   // opens the station. Areas of streamed districts are added as they load.
-  const announcer = document.getElementById('announcer')
   // The fence and the ENTER / TAP floor label for whichever area or exhibit is active.
   const areaMarkers = createAreaMarkers({ scene, reducedMotion: motionReduced })
   const areas = createAreas({
@@ -253,6 +273,8 @@ async function bootstrap() {
       stationPanel.hide()
     },
     isShowing: (id) => stationPanel.currentId === id,
+    pointer,
+    isShown,
   })
   areas.add(gameWorld.areas)
   gameWorld.onDistrictLoaded(() => areas.add(gameWorld.areas))
@@ -264,6 +286,8 @@ async function bootstrap() {
   // Hard knocks -> `impact` events on the game bus (VFX now, SFX in Phase 8).
   const impacts = createImpacts({ world, queue: eventQueue, props: gameWorld.props, vehicle, events: game.events })
   for (const id of Object.keys(game.store.state.opened)) progress.markFound(id)
+  // The panel covers part of the canvas: the pointer re-reads what it covers (doc 16 V7).
+  stationPanel.onChange(() => pointer.invalidateLayout())
   stationPanel.onChange((node) => {
     if (!node) return
     // Exhibit cards (an album, an issue, a signpost) aren't stations: they
@@ -317,7 +341,10 @@ async function bootstrap() {
     },
     overlayRoot: document.getElementById('speech'),
     markers: areaMarkers,
+    pointer,
+    isShown,
   })
+  addFloorArrowTargets({ pointer, seed: arena, cameraRig, announce: (text) => { announcer.textContent = text } })
 
   // District reveals; the opening (letters falling at the RFP Gate) plays below.
   const reveal = createReveal({
@@ -412,6 +439,9 @@ async function bootstrap() {
     },
   })
 
+  // Tab from the game: the things in view, as buttons (doc 16 V7).
+  const pointables = createPointables({ root: document.getElementById('pointables'), pointer, gameFocus: canvas })
+
   /** R: fade out, drop back in at the nearest `spawn_`, fade in. */
   const respawnVehicle = () => {
     screenFade.run(() => {
@@ -425,7 +455,7 @@ async function bootstrap() {
   const navTest = import.meta.env.DEV
     ? async (options) => (await import('./debug/navTest.js')).runNavTest({
       loop, vehicle, cameraRig, camera, canvas, renderer, scene, post, world, RAPIER, gameWorld, reveal, menu, input,
-      panChip, announcer, areaMarkers, areas, showcase,
+      panChip, announcer, areaMarkers, areas, showcase, pointer, pointables, stationPanel,
       isReady: () => started && !menu.isOpen,
       ...options,
     })
@@ -507,7 +537,7 @@ async function bootstrap() {
     window.__proto = {
       vehicle, world, scene, camera, settings, input, stationPanel, explore, content, progress, gameWorld,
       renderer, renderAssets, post, shadowBlob, sky, fps, cameraRig, floor, blobs, propStress, areas, reveal, shading,
-      game, passport, vfx, impacts, audio, soundPanel, menu, hud, minimap, showcase, panChip, areaMarkers, openingSigns,
+      game, passport, vfx, impacts, audio, soundPanel, menu, hud, minimap, showcase, panChip, areaMarkers, openingSigns, pointer, pointables,
       benchmark: {
         run: (options) => runPostBenchmark({ renderer, scene, camera }, options),
         vfx: (options) => runVfxBenchmark({ renderer, scene, camera, vfx }, options),
@@ -553,7 +583,8 @@ async function bootstrap() {
     // Esc peels back one layer at a time: station panel, Sound, Passport,
     // Explore, a menu sub-view, the menu; with nothing open it opens the menu.
     if (!openingHold && input.consume('menu') && started) {
-      if (stationPanel.isOpen) stationPanel.hide()
+      if (pointables.hasFocus) pointables.leave()
+      else if (stationPanel.isOpen) stationPanel.hide()
       else if (soundPanel.isOpen) soundPanel.hide()
       else if (passport.isOpen) passport.hide()
       else if (explore.isOpen) explore.hide()
@@ -567,6 +598,7 @@ async function bootstrap() {
       return
     }
     if (menu.isOpen) {
+      pointer.update(delta) // switched off: drops any hover and its tooltip
       post.render(delta)
       return
     }
@@ -622,6 +654,8 @@ async function bootstrap() {
     cameraRig.update(delta, vehicle, cameraInput)
     post.setTiltShiftScale(cameraRig.tiltShift)
     panChip.update()
+    pointer.update(delta)
+    pointables.update(delta)
     sky.update(camera)
     shadowBlob.update()
     gameWorld.props.update(delta, step.alpha)

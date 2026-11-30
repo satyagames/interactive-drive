@@ -2,6 +2,25 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V7 — Mouse interactions (2026-11-30)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V7 (approved 2026-11-30: a signpost arm click opens its link;
+the floor arrows fly the view; a click reaches 90 m from the camera). Board: `docs/pursuit-arena/lookdev/V7/README.md`.
+
+- **Hover and click in the world** (`src/world/pointer.js`, `settings.pointer`): 145 analytic target boxes registered by
+  areas, exhibit hotspots (per frame, cover and signpost arm), the floor arrows and the mascots. Hover gives the
+  pointer cursor, a shared-uniform brighten (no pass, no draw, under the bloom threshold), a tick and an HTML tooltip;
+  a click (< 6 px, < 250 ms) does what Enter does there, a floor arrow pans the view down its spoke, a mascot waves
+  and speaks. Nothing reacts through the HUD, minimap or panels, during the opening or with a menu open; a fixed
+  collider in front stops a hover through buildings.
+- **Touch and keyboard**: tap = click, long press = tooltip; Tab from the game opens "Things in view" (a button per
+  object on screen; focus lights it, Enter acts, Esc back to the game). Optional click-to-nudge for light props, off.
+- **Measured**: hover in one frame (17.6 ms worst); 0.042 ms mean per frame at 1080p with the mouse moving; hover adds
+  0 draw calls; 14 views × 3 tiers and the 101-position sweep unchanged against V6 (`vfx:glow` transient only); first
+  load 9.66 MB; Lighthouse a11y 100.
+- **Gates**: nav 86/86 (new section G, 18 checks), audio 23/23 (hover tick), probe:feel within tolerance,
+  probe:colliders, content:check, privacy:scan, test:privacy, test:serve, build OK; console clean on all tiers.
+
 ## V6 — The grand entry at the RFP Gate (2026-11-30)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V6; storyboard `docs/pursuit-arena/lookdev/V6/storyboard.md`

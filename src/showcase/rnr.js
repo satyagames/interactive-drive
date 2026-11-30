@@ -74,6 +74,8 @@ export function createRnr(ctx) {
     const ranked = [...tif.awards].sort((a, b) => a.count - b.count)
     const roots = []
     const trayEdges = []
+    /** The trays' extent in the district frame (doc 16 V7 hover box). */
+    const span = { lx0: Infinity, lx1: -Infinity, lz0: Infinity, lz1: -Infinity, top: 0 }
     for (const award of tif.awards) {
       const tray = L.trays[award.id]
       if (!tray) {
@@ -109,6 +111,11 @@ export function createRnr(ctx) {
       // The glass tray: a low rim round the rows (visual only).
       const rimW = width + tray.pitch + 0.3
       const rimD = depth + tray.pitch + 0.3
+      span.lx0 = Math.min(span.lx0, tray.lx - rimW / 2)
+      span.lx1 = Math.max(span.lx1, tray.lx + rimW / 2)
+      span.lz0 = Math.min(span.lz0, tray.lz - rimD / 2)
+      span.lz1 = Math.max(span.lz1, tray.lz + rimD / 2)
+      span.top = Math.max(span.top, spec.h + 0.1)
       const c = frame.toWorld(tray.lx, tray.lz)
       const b = createBuilder({ world: ctx.world, RAPIER: ctx.RAPIER, renderAssets: ctx.renderAssets, name: `rnr:tray:${award.id}` })
       b.box('glass', null, [c.x, 0.03, c.z], [rimW, 0.06, rimD], yawWorld)
@@ -139,6 +146,8 @@ export function createRnr(ctx) {
 
     const centre = frame.toWorld(L.trays.applause?.lx ?? 0, (L.trays.applause?.lz ?? 0) + 2)
     ctx.hotspots.add({
+      district,
+      box: Number.isFinite(span.lx0) ? frame.box(span.lx0, span.lx1, span.lz0, span.lz1, 0, span.top) : null,
       test: near(centre),
       label: () => t('showcase.openTrophies'),
       open: () => ctx.openStation(tif.station),
@@ -186,7 +195,12 @@ export function createRnr(ctx) {
     writeStars(0)
 
     const mid = frame.toWorld((L.stars[0].lx + L.stars[1].lx) / 2, L.stars[0].lz - 1.6)
+    const sx = L.stars.slice(0, count).map((q) => q.lx)
+    const sz = L.stars.slice(0, count).map((q) => q.lz)
     ctx.hotspots.add({
+      district: info.id,
+      // The six stars and the title in front of them.
+      box: frame.box(Math.min(...sx) - 1, Math.max(...sx) + 1, Math.min(...sz) - 2.4, Math.max(...sz) + 1, 0, hi + 2.2),
       test: near(mid),
       label: () => t('showcase.openStars'),
       open: () => ctx.openStation(stars.station),

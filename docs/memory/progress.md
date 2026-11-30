@@ -22,6 +22,10 @@
   - first load 9.63 MB; probe:colliders, nav 68/68, audio 22/22; no 14-view rise (vfx:glow excluded). lookdev/V5.
 - 2026-11-30: **V6 done** (doc 16, grand entry): floor loading label, the opening timeline (`world/opening.js`),
   skip/cancel, full/short/reduced versions; control at 3.08 s; Lighthouse a11y 100; no draw rise after the intro. lookdev/V6.
+- 2026-11-30: **V7 done** (doc 16, mouse interactions):
+  - hover (cursor, shared-uniform brighten, tick, tooltip) and click on pads, exhibits, floor arrows and mascots;
+  - touch tap / long press; Tab → "Things in view"; nav 86/86 (section G), audio 23/23; 0.042 ms/frame at 1080p;
+    no draw-call change; first load 9.66 MB; Lighthouse a11y 100. lookdev/V7.
 
 - 2026-11-29: **V3 done** (doc 16, colliders):
   - `npm run probe:colliders` (V2: 130 fails, V3: passes), a fit gate in `art:validate`, `#debug` → Physics → Show colliders;
@@ -449,7 +453,7 @@ error seen: `favicon.ico` 404 from the PDF viewer tab (Python run); a strict con
 - AGENTS.md: accurate, but doesn't mention the stale `pursuit-arena-share/` or `dist.zip`.
 
 ## Next
-0. Doc 16: V0–V6 done (V6 2026-11-30, lookdev/V6); next V7. Hand checks in lookdev/V5 §5 and lookdev/V6 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
+0. Doc 16: V0–V7 done (V7 2026-11-30, lookdev/V7); next V8 (QA and records). Hand checks in lookdev/V5 §5, lookdev/V6 §4 and lookdev/V7 §4; typeface approval pending (Inter is a placeholder). V1 human checks in lookdev/V1 §6
    (DPR 2 on a 2020 iGPU, glow alpha, bounce strength, tilt-shift on a phone); V2's in lookdev/V2 §7 (bevel softness,
    tree families, the regenerated cart, prop pop-in at screen edges, iGPU frame rate in pace/studio). Doc 15: decisions answered and F1 done (baseline below); next F2 (docs hygiene), F3 (verify gate from F1 numbers), F4. Was: F1 (ground-truth
    refresh, measure only). Owner's human checks in QA §8. F7:toolkit (reset-pad brick) is a Dev item, F4 or earlier.

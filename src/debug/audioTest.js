@@ -22,7 +22,8 @@ import { rebuild, settings } from '../config.js'
  *   V  voices and mute   an offline render of the loudest case (the engine at
  *                        full progress plus more one-shots than there are
  *                        voices) never clips; M toggles; a hidden tab
- *                        suspends the sound and coming back restores it
+ *                        suspends the sound and coming back restores it; the hover tick (doc 16 V7)
+ *                        plays once per tick gap, quietly
  *
  * The car sound model (`audio/carSoundModel.js`) holds no AudioContext, so P
  * and S run on a private copy of it fed by the real car and the real input,
@@ -387,6 +388,22 @@ export async function runAudioTest({
           `${round(peak)}, ${over}`, '< 1, 0', peak < 1 && over === 0)
       } else {
         row('V1', 'Offline render', 'OfflineAudioContext not available', '-', false)
+      }
+
+      // V5 (doc 16 V7): the hover tick. Five hovers inside the tick gap play once, and it is quiet.
+      if (Offline) {
+        const ctx = new Offline(2, Math.ceil(44100 * 0.3), 44100)
+        const mixer = createMixer(ctx)
+        const voices = createVoices(() => a.maxVoices)
+        const handlers = new Map()
+        const sounds = createSounds({ ctx, bus: mixer.buses.sfx, noiseBuffers: createNoiseBuffers(ctx), voices, vehicle, camera: new THREE.PerspectiveCamera() })
+        sounds.listen({ on: (type, fn) => handlers.set(type, [...(handlers.get(type) ?? []), fn]) })
+        for (let i = 0; i < 5; i++) handlers.get('pointer')?.forEach((fn) => fn({ type: 'hover', kind: 'open' }))
+        const live = voices.live
+        const rendered = await ctx.startRendering()
+        let peak = 0
+        for (let c = 0; c < rendered.numberOfChannels; c++) for (const v of rendered.getChannelData(c)) peak = Math.max(peak, Math.abs(v))
+        row('V5', `Hover tick: five hovers inside ${settings.pointer.tickGap} s play once; peak sample`, `${live}, ${round(peak)}`, '1, < 0.1', live === 1 && peak > 0 && peak < 0.1)
       }
 
       // M toggles (the mute is a preference, so it works before sound is unlocked too).
