@@ -171,3 +171,11 @@
   fires no focus events; tests of focus-driven UI must send them or run where the page has focus.
 - A gallery whose items stand round a pole (signpost arms) hides the far items behind the near ones: pick with the
   nearest box along the ray, and in tests aim at an item that picks itself.
+- CDP `Input.dispatchKeyEvent` `rawKeyDown` carries no character: a focused button ignores Enter. Send `keyDown` with
+  `text: "\r"` for activation keys.
+- From the RFP Gate spawn the car hits the title letters ~1.2 s after a standing start: read the top speed during a
+  held key, not the speed after it.
+- GPU timer queries on a fast desktop GPU: a whole frame is 0.5–1 ms and the clock state wanders; per-effect costs
+  need interleaved on/off pairs and still carry ±0.3 ms noise. Use the 2020 laptop for real costs.
+- A test that parks the car "near" an exhibit must follow the reach rule the game uses (V3: the drawn square), or a
+  diagonal spot silently misses it.

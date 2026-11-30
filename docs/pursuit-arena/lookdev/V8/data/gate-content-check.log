@@ -1,0 +1,4 @@
+npm notice run driving-portfolio-prototype@0.1.0 content:check
+npm notice run node tools/content-check.mjs
+43 content nodes, 23 still marked placeholder.
+Content OK.

@@ -1,0 +1,14 @@
+npm notice run driving-portfolio-prototype@0.1.0 build
+npm notice run vite build
+[36mvite v8.3.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 139 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/build-info.json                        0.10 kB │ gzip:     0.10 kB
+dist/index.html                             8.80 kB │ gzip:     2.86 kB
+dist/assets/inter-latin-DpVpGSnS.woff2     51.98 kB
+dist/assets/index-DL4occ4c.css             24.52 kB │ gzip:     5.52 kB
+dist/assets/index-BR0GWmAp.js           3,980.18 kB │ gzip: 1,440.20 kB
+
+[32m✓ built in 367ms[39m

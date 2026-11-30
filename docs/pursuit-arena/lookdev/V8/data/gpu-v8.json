@@ -1,0 +1,46 @@
+{
+ "high": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "frame": 0.52,
+    "bloom": 0.329,
+    "tiltShift": 0.196,
+    "glow": 0.019,
+    "aaMode": "smaa",
+    "aa": 0.092,
+    "allPost": 0.02
+   },
+   "hq_plaza": {
+    "frame": 0.591,
+    "bloom": 0.111,
+    "tiltShift": 0.1,
+    "glow": 0.079,
+    "aaMode": "smaa",
+    "aa": 0.156,
+    "allPost": 0.165
+   }
+  },
+  "console": []
+ },
+ "low": {
+  "dpr": 1,
+  "views": {
+   "rfp_gate": {
+    "frame": 0.619,
+    "glow": 0.043,
+    "aaMode": "fxaa",
+    "aa": 0.145,
+    "allPost": 0.097
+   },
+   "hq_plaza": {
+    "frame": 0.951,
+    "glow": 0.221,
+    "aaMode": "fxaa",
+    "aa": 0.106,
+    "allPost": 0.145
+   }
+  },
+  "console": []
+ }
+}

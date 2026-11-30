@@ -2,6 +2,24 @@
 
 Pursuit Arena build log. One entry per phase (see `docs/pursuit-arena/06-phased-prompts.md`).
 
+## V8 — QA and records (2026-11-30)
+
+Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V8 (approved 2026-11-30: one-off Lighthouse; reference
+three-ups kept outside the repo). Board: `docs/pursuit-arena/lookdev/V8/README.md`. App measured at `afc4f45`.
+
+- **Full set re-run**: probe:feel, probe:colliders, content:check, privacy:scan, test:privacy, test:serve, build all
+  OK; nav **86/86** (flicker sweep 0/16), audio **23/23**, badges **22/22**, console clean on every tier.
+- **Budgets**: draw calls worst **114** of 101 positions (V0: 175), 0 at 150 or over; triangles 146k; first load
+  9.66 MB; GPU 0.5–1.0 ms a frame on this machine (per-effect costs within its noise).
+- **Lighthouse**: accessibility 100 on the start screen (mobile, desktop) and on all 11 menu steps at 1280 and 360 px;
+  performance 82 desktop, **35 mobile** (open item: start-screen copy waits for the 4 MB bundle).
+- **Modes**: reduced motion, touch at 360 px, keyboard only and a gamepad stand-in each pass end to end.
+- **Share packages** from `afc4f45`: full 17.1 MB, lite 7.4 MB, every gate and 30/30 smoke checks each (local only).
+- **Fixed**: the badge test's newsstand step parked outside V3's drawn reach on a diagonal cover (dev-only test).
+- **Records**: QA-checklist re-statused (draw calls ✅, nav ✅, new V5–V7 rows and hand checks), doc 08 rows 23–31 and
+  34–40, V0 → V8 board, human checklist. New open items: mobile perf, Toolkit reset-pad label overlap, Toolkit floor
+  title hidden behind a house.
+
 ## V7 — Mouse interactions (2026-11-30)
 
 Plan: `docs/pursuit-arena/16-visual-polish-prompt.md` V7 (approved 2026-11-30: a signpost arm click opens its link;

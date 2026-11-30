@@ -281,3 +281,9 @@ already did; passport stamps still need driving through the gateways. Targets ar
 system that owns the object, never a mesh raycast; hover is one shared shading uniform (no pass, no draw); the
 optional click-to-nudge for light props is off by default. Unnamed buddies are called "the {district} buddy"
 (`pointer.buddyName`): no names invented.
+
+## 2026-11-30 — V8: QA scope
+V8 measured `afc4f45` and changed no app code; only the dev-only badge test was fixed. Findings that need design
+judgement (Toolkit reset-pad label overlap, Toolkit floor title occluded, mobile Lighthouse perf 35) are open items in
+QA-checklist.md, not V8 fixes. Reference three-ups live outside the repo (`../_reference/lookdev-V8/`); Lighthouse was
+a one-off fetch outside the repo (owner OK).

@@ -1,0 +1,242 @@
+{
+ "high": {
+  "rows": [
+   {
+    "kind": "pad",
+    "target": "How to drive",
+    "hovered": "How to drive",
+    "tip": "Click to open How to drive",
+    "cursor": true,
+    "offCalls": 101,
+    "onCalls": 101,
+    "sameFrame": {
+     "off": 101,
+     "on": 101
+    }
+   },
+   {
+    "kind": "album",
+    "target": "the Team dinner, March 2025 album",
+    "hovered": "the Team dinner, March 2025 album",
+    "tip": "Click to open the Team dinner, March 2025 album",
+    "cursor": true,
+    "offCalls": 82,
+    "onCalls": 82,
+    "sameFrame": {
+     "off": 82,
+     "on": 82
+    }
+   },
+   {
+    "kind": "issue",
+    "target": "the Jun 2025 issue",
+    "hovered": "the Jun 2025 issue",
+    "tip": "Click to open the Jun 2025 issue",
+    "cursor": true,
+    "offCalls": 81,
+    "onCalls": 80,
+    "sameFrame": {
+     "off": 80,
+     "on": 80
+    }
+   },
+   {
+    "kind": "signpost",
+    "target": "Pursuit Vault",
+    "hovered": "Pursuit Vault",
+    "tip": "Click to open Pursuit Vault",
+    "cursor": true,
+    "offCalls": 92,
+    "onCalls": 92,
+    "sameFrame": {
+     "off": 92,
+     "on": 92
+    }
+   },
+   {
+    "kind": "wall",
+    "target": "the Audit roster",
+    "hovered": "the Audit roster",
+    "tip": "Click to open the Audit roster",
+    "cursor": true,
+    "offCalls": 107,
+    "onCalls": 106,
+    "sameFrame": {
+     "off": 106,
+     "on": 106
+    }
+   },
+   {
+    "kind": "reset",
+    "target": "set the Strike-a-Win pins back up",
+    "hovered": "set the Strike-a-Win pins back up",
+    "tip": "Click to set the Strike-a-Win pins back up",
+    "cursor": true,
+    "offCalls": 89,
+    "onCalls": 89,
+    "sameFrame": {
+     "off": 89,
+     "on": 89
+    }
+   },
+   {
+    "kind": "arrow",
+    "target": "Innovation Lab",
+    "hovered": "Innovation Lab",
+    "tip": "Click to look at Innovation Lab",
+    "cursor": true,
+    "offCalls": 112,
+    "onCalls": 112,
+    "sameFrame": {
+     "off": 112,
+     "on": 112
+    }
+   },
+   {
+    "kind": "mascot",
+    "target": "the R&R Arena buddy",
+    "hovered": "the R&R Arena buddy",
+    "tip": "Click to say hello to the R&R Arena buddy",
+    "cursor": true,
+    "offCalls": 109,
+    "onCalls": 109,
+    "sameFrame": {
+     "off": 109,
+     "on": 109
+    }
+   }
+  ],
+  "list": {
+   "open": true,
+   "buttons": [
+    "Say hello to Percy",
+    "Open Deadline Dash",
+    "Open How to drive",
+    "Open Milestone 2"
+   ],
+   "focused": "Say hello to Percy",
+   "hovered": "Percy"
+  },
+  "console": []
+ },
+ "low": {
+  "rows": [
+   {
+    "kind": "pad",
+    "target": "How to drive",
+    "hovered": "How to drive",
+    "tip": "Click to open How to drive",
+    "cursor": true,
+    "offCalls": 84,
+    "onCalls": 84,
+    "sameFrame": {
+     "off": 84,
+     "on": 84
+    }
+   },
+   {
+    "kind": "album",
+    "target": "the Team dinner, March 2025 album",
+    "hovered": "the Team dinner, March 2025 album",
+    "tip": "Click to open the Team dinner, March 2025 album",
+    "cursor": true,
+    "offCalls": 67,
+    "onCalls": 66,
+    "sameFrame": {
+     "off": 66,
+     "on": 66
+    }
+   },
+   {
+    "kind": "issue",
+    "target": "the Jun 2025 issue",
+    "hovered": "the Jun 2025 issue",
+    "tip": "Click to open the Jun 2025 issue",
+    "cursor": true,
+    "offCalls": 65,
+    "onCalls": 65,
+    "sameFrame": {
+     "off": 66,
+     "on": 66
+    }
+   },
+   {
+    "kind": "signpost",
+    "target": "Pursuit Vault",
+    "hovered": "Pursuit Vault",
+    "tip": "Click to open Pursuit Vault",
+    "cursor": true,
+    "offCalls": 75,
+    "onCalls": 75,
+    "sameFrame": {
+     "off": 75,
+     "on": 75
+    }
+   },
+   {
+    "kind": "wall",
+    "target": "the Audit roster",
+    "hovered": "the Audit roster",
+    "tip": "Click to open the Audit roster",
+    "cursor": true,
+    "offCalls": 90,
+    "onCalls": 89,
+    "sameFrame": {
+     "off": 89,
+     "on": 89
+    }
+   },
+   {
+    "kind": "reset",
+    "target": "set the Strike-a-Win pins back up",
+    "hovered": "set the Strike-a-Win pins back up",
+    "tip": "Click to set the Strike-a-Win pins back up",
+    "cursor": true,
+    "offCalls": 72,
+    "onCalls": 72,
+    "sameFrame": {
+     "off": 72,
+     "on": 72
+    }
+   },
+   {
+    "kind": "arrow",
+    "target": "Innovation Lab",
+    "hovered": "Innovation Lab",
+    "tip": "Click to look at Innovation Lab",
+    "cursor": true,
+    "offCalls": 95,
+    "onCalls": 95,
+    "sameFrame": {
+     "off": 95,
+     "on": 95
+    }
+   },
+   {
+    "kind": "mascot",
+    "target": "the L&D Campus buddy",
+    "hovered": "the L&D Campus buddy",
+    "tip": "Click to say hello to the L&D Campus buddy",
+    "cursor": true,
+    "offCalls": 99,
+    "onCalls": 99,
+    "sameFrame": {
+     "off": 99,
+     "on": 99
+    }
+   }
+  ],
+  "list": {
+   "open": true,
+   "buttons": [
+    "Say hello to Percy",
+    "Open Deadline Dash",
+    "Open How to drive",
+    "Open Milestone 2"
+   ],
+   "focused": "Say hello to Percy",
+   "hovered": "Percy"
+  },
+  "console": []
+ }
+}

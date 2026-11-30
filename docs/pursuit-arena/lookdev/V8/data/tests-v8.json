@@ -1,0 +1,24 @@
+{
+ "nav": {
+  "passed": true,
+  "fails": [],
+  "n": 86,
+  "notes": [
+   "A: mean rendered speed 15.59 m/s on a straight from (70.7, 70.7).",
+   "G: worst hover latency 17.6 ms (one 60 Hz frame plus the handler).",
+   "D: with the overlay depth offsets off and the near plane at 0.1 m, 0 of 16 views flicker."
+  ]
+ },
+ "audio": {
+  "passed": true,
+  "fails": [],
+  "n": 23,
+  "notes": [
+   "S: peak smoothed forward acceleration: standing start 21.7 m/s², boost start 35.5 m/s², re-applied at speed 21.8 m/s² (threshold 18)."
+  ]
+ },
+ "badges": [],
+ "console_high": [],
+ "console_medium": [],
+ "console_low": []
+}

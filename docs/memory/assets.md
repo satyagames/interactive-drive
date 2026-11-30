@@ -106,3 +106,7 @@ berm, floor paint, collectibles, Champions posts (pickups), R&R trays (drive-in)
 
 `blender/fonts/Inter-ExtraBold.ttf` and `src/assets/fonts/inter-latin.woff2` (+ `OFL.txt`) come from
 `tools/make-fonts.py`. Sign meshes (`sign_*`, `decal_*_title`, `road_arrows`) are not AO-baked.
+
+## V8 (2026-11-30, `afc4f45`)
+No art change since V5: all GLBs 3,001,060 B (core 1,982,096 B), AO bakes 2,189,216 B, Inter subset 51,988 B. First
+load (production, decoded) 9.66 MB. Share zips: full 17.1 MB (128 files), lite 7.4 MB (109 files).
